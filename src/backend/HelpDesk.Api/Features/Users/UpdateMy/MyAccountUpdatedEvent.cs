@@ -3,6 +3,6 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Users.UpdateMy;
 
-public sealed record MyUserAccountUpdatedEvent(
+public sealed record MyAccountUpdatedEvent(
     ApplicationUser User,
     DateTimeOffset OccurredAt) : IDomainEvent;

@@ -2,7 +2,7 @@
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Mvc;
 
-namespace HelpDesk.Presentation.Api;
+namespace HelpDesk.Presentation.Controllers.Api;
 
 [ApiController]
 [Route("/")]
@@ -11,6 +11,10 @@ public sealed class ApiController(IDateTimeService dateTimeService) : Controller
     // Api info
 
     [HttpGet]
+    [ProducesResponseType<ApiResponse<ApiResponse<ApiInfo>>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetApiInfo)]
     public IActionResult GetApiInfo()
     {
         return Ok(new ApiResponse<ApiInfo>(
@@ -27,6 +31,10 @@ public sealed class ApiController(IDateTimeService dateTimeService) : Controller
     // API health
 
     [HttpGet("health")]
+    [ProducesResponseType<ApiResponse<ApiResponse<ApiHealth>>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetApiHealth)]
     public IActionResult GetHealth()
     {
         return Ok(new ApiResponse<ApiHealth>(

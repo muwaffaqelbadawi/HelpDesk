@@ -2,5 +2,5 @@
 
 namespace HelpDesk.Features.Users.GetMy;
 
-public sealed record GetMyUserAccountResponse(
+public sealed record GetMyAccountResponse(
     UserAccountData UserAccountData);

@@ -2,13 +2,13 @@
 
 namespace HelpDesk.Features.Users.GetMy;
 
-public sealed class GetMyUserAccountHandler(
+public sealed class GetMyAccountHandler(
     IUserContext userContext,
     IUserReader userReader,
-    ILogger<GetMyUserAccountHandler> logger)
-        : IQueryHandler<GetMyUserAccountResponse>
+    ILogger<GetMyAccountHandler> logger)
+        : IQueryHandler<GetMyAccountResponse>
 {
-    public async Task<GetMyUserAccountResponse> HandleAsync(
+    public async Task<GetMyAccountResponse> HandleAsync(
         CancellationToken cancellationToken)
     {
         var userId = userContext.GuidUserId;
@@ -22,6 +22,6 @@ public sealed class GetMyUserAccountHandler(
             "User {UserId} retrieved their own account information.",
             userId);
 
-        return new GetMyUserAccountResponse(user);
+        return new GetMyAccountResponse(user);
     }
 }

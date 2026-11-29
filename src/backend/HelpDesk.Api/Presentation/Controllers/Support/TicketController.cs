@@ -15,6 +15,10 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     [HttpGet("assigned")]
     [Authorize(Policy = "Permission:Tickets.Assigned")]
+    [ProducesResponseType<ApiResponse<AssignedTicketsResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAssignedTickets)]
     public async Task<IActionResult> GetAssignedTickets(
         [FromServices] IQueryHandler<AssignedTicketsResponse> handler,
         CancellationToken cancellationToken)

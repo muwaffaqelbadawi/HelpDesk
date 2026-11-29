@@ -24,12 +24,12 @@ public sealed class MyUserAccountUpdatedEventTests
         var user = new ApplicationUser { Id = userId };
 
         // Domain event
-        var @event = new MyUserAccountUpdatedEvent(
+        var @event = new MyAccountUpdatedEvent(
             user,
             now);
 
         // SUT (System Under Test)
-        var sut = new MyUserAccountUpdatedEventHandler(repository.Object);
+        var sut = new MyAccountUpdatedEventHandler(repository.Object);
 
         // Act
         await sut.HandleAsync(

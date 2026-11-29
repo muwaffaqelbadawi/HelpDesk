@@ -1,6 +1,6 @@
 ﻿namespace HelpDesk.Infrastructure.Services.Email;
 
-public sealed class SmtpSettings
+public sealed class SmtpOptions
 {
     public string Host { get; set; } = null!;
     public int Port { get; set; } = 587;

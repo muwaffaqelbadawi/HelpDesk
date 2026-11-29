@@ -15,10 +15,10 @@ public sealed class GetMyUserAccountTests
         // Arrange
         var userContext = new Mock<IUserContext>();
         var userReader = new Mock<IUserReader>();
-        var logger = new Mock<ILogger<GetMyUserAccountHandler>>();
+        var logger = new Mock<ILogger<GetMyAccountHandler>>();
 
         // SUT (System Under Test)
-        var handler = new GetMyUserAccountHandler(
+        var handler = new GetMyAccountHandler(
             userContext.Object,
             userReader.Object,
             logger.Object);
@@ -34,7 +34,7 @@ public sealed class GetMyUserAccountTests
             .Returns(userId);
 
         // Prepare expected user data for assertion
-        var expectedUser = new GetMyUserAccountResponse(userAccountData);
+        var expectedUser = new GetMyAccountResponse(userAccountData);
 
         // Mock user reader to return the expected user account data
         userReader

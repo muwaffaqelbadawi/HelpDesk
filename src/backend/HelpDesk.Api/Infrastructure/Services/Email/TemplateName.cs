@@ -15,7 +15,8 @@ public static class TemplateName
     public const string PasswordResetLinkEmail = "PasswordResetLinkEmail.html";
 
     // PasswordResetSuccessfullyEmail
-    public const string PasswordResetSuccessfullyEmail = "PasswordResetSuccessfullyEmail.html";
+    public const string PasswordResetSuccessfullyEmail =
+        "PasswordResetSuccessfullyEmail.html";
 
     // PasswordChangedEmail
     public const string PasswordChangedEmail = "PasswordChangedEmail.html";

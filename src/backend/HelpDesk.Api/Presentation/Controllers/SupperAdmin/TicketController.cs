@@ -18,9 +18,13 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     // Role: "SuperAdmin"
 
     // GetAll
-    [Authorize(Policy = "Permission:Tickets.View")]
     [HttpGet("summary")]
-    public async Task<IActionResult> TicketSummary(
+    [Authorize(Policy = "Permission:Tickets.View")]
+    [ProducesResponseType<ApiResponse<TicketSummaryResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.TicketSummary)]
+    public async Task<ActionResult<ApiResponse<TicketSummaryResponse>>> TicketSummary(
         [FromServices] IQueryHandler<TicketSummaryQuery, TicketSummaryResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -35,14 +39,20 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     }
 
     // GetAll
-    [Authorize(Policy = "Permission:Tickets.View")]
     [HttpGet]
-    public async Task<IActionResult> GetTickets(
+    [Authorize(Policy = "Permission:Tickets.View")]
+    [ProducesResponseType<ApiResponse<GetTicketsResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllTickets)]
+    public async Task<ActionResult<ApiResponse<GetTicketsResponse>>> GetTickets(
         [FromQuery] QueryParameters query,
         [FromServices] IQueryHandler<QueryParameters, GetTicketsResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(query, cancellationToken);
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
 
         return Ok(new ApiResponse<GetTicketsResponse>(
             message: ApiMessages.TicketsRetrieved,
@@ -51,8 +61,12 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     }
 
     // GetById
-    [Authorize(Policy = "Permission:Tickets.View")]
     [HttpGet("{ticketId:guid}", Name = nameof(GetByIdTicket))]
+    [Authorize(Policy = "Permission:Tickets.View")]
+    [ProducesResponseType<ApiResponse<GetByIdTicketResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetTicketById)]
     public async Task<IActionResult> GetByIdTicket(
         [FromServices] IQueryHandler<GetByIdTicketQuery, GetByIdTicketResponse> handler,
         [FromRoute] Guid ticketId,
@@ -71,9 +85,13 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     }
 
     // AssignTicket
-    [Authorize(Policy = "Permission:Tickets.Assign")]
     [HttpPost("{userId:guid}/tickets")]
-    public async Task<IActionResult> AssignTicket(
+    [Authorize(Policy = "Permission:Tickets.Assign")]
+    [ProducesResponseType<ApiResponse<AssignTicketResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.AssignTicket)]
+    public async Task<ActionResult<ApiResponse<AssignTicketResponse>>> AssignTicket(
          [FromServices] ICommandHandler<AssignTicketCommand, AssignTicketResponse> handler,
          [FromRoute] Guid userId,
          [FromBody] AssignTicketBody body,
@@ -84,7 +102,9 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
             TicketId: body.TicketId,
             TicketRowVersion: body.TicketRowVersion);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         return Ok(new ApiResponse<AssignTicketResponse>(
             message: ApiMessages.TicketAssigned,

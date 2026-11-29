@@ -1,5 +1,4 @@
-﻿using HelpDesk.Presentation.Docs;
-using Microsoft.OpenApi;
+﻿using Microsoft.OpenApi;
 
 namespace HelpDesk.Infrastructure.Extensions;
 
@@ -30,8 +29,6 @@ public static class SwaggerServicesExtension
                         []
                     }
                 });
-
-            options.OperationFilter<AuthenticationResponsesOperationFilter>();
         });
 
         return builder;

@@ -1,5 +1,6 @@
 ﻿using HelpDesk.Features.Tickets.Attachments;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,7 +12,11 @@ public sealed class DownloadController : ControllerBase
 {
     // Download ticket attachment
     [HttpGet("api/me/tickets/{ticketId:guid}/attachments/{attachmentId:guid}")]
-    public async Task<IActionResult> GetTicketAttachment(
+    [ProducesResponseType<ApiResponse<GetTicketAttachmentResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.DownloadAttachment)]
+    public async Task<ActionResult<ApiResponse<GetTicketAttachmentResponse>>> GetTicketAttachment(
         [FromServices] IQueryHandler<GetTicketAttachmentQuery, GetTicketAttachmentResponse> handler,
         [FromRoute] Guid ticketId,
         [FromRoute] Guid attachmentId,

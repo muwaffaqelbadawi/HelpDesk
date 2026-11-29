@@ -20,8 +20,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Role: "Customer"
 
     // TimeZone
+    // Get
     [HttpGet("get-time-zones")]
-    public async Task<IActionResult> GetAllTimeZones(
+    [ProducesResponseType<ApiResponse<GetAllTimeZonesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllTimeZones)]
+    public async Task<ActionResult<ApiResponse<GetAllTimeZonesResponse>>> GetAllTimeZones(
         [FromServices] IQueryHandler<GetAllTimeZonesResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -33,15 +38,24 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             data: result));
     }
 
+    // TimeZone
+    // Set
     [HttpPut("set-time-zone")]
-    public async Task<IActionResult> SetTimeZone(
+    [ProducesResponseType<ApiResponse<SetTimeZoneResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetTimeZone)]
+    public async Task<ActionResult<ApiResponse<SetTimeZoneResponse>>> SetTimeZone(
         [FromServices] ICommandHandler<SetTimeZoneCommand, SetTimeZoneResponse> handler,
         [FromBody] SetTimeZoneBody body,
         CancellationToken cancellationToken)
     {
-        var command = new SetTimeZoneCommand(body.TimeZoneId);
+        var command = new SetTimeZoneCommand(
+            body.TimeZoneId);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         return Ok(new ApiResponse<SetTimeZoneResponse>(
             message: ApiMessages.UserTimeZoneSet,
@@ -50,8 +64,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Languages
+    // Get
     [HttpGet("get-languages")]
-    public async Task<IActionResult> GetAllLanguages(
+    [ProducesResponseType<ApiResponse<GetAllLanguagesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllLanguages)]
+    public async Task<ActionResult<ApiResponse<GetAllLanguagesResponse>>> GetAllLanguages(
         [FromServices] IQueryHandler<GetAllLanguagesResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -63,15 +82,24 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             data: result));
     }
 
+    // Languages
+    // Set
     [HttpPut("set-language")]
-    public async Task<IActionResult> SetPreferredLanguage(
+    [ProducesResponseType<ApiResponse<SetPreferredLanguageResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetLanguage)]
+    public async Task<ActionResult<ApiResponse<SetPreferredLanguageResponse>>> SetPreferredLanguage(
         [FromServices] ICommandHandler<SetPreferredLanguageCommand, SetPreferredLanguageResponse> handler,
         [FromBody] SetPreferredLanguageBody body,
         CancellationToken cancellationToken)
     {
-        var command = new SetPreferredLanguageCommand(body.PreferredLanguageId);
+        var command = new SetPreferredLanguageCommand(
+            body.PreferredLanguageId);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         return Ok(new ApiResponse<SetPreferredLanguageResponse>(
             message: ApiMessages.UserPreferredLanguageSet,
@@ -80,8 +108,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Country
+    // Get
     [HttpGet("get-countries")]
-    public async Task<IActionResult> GetAllCountries(
+    [ProducesResponseType<ApiResponse<GetAllCountriesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllCountries)]
+    public async Task<ActionResult<ApiResponse<GetAllCountriesResponse>>> GetAllCountries(
         [FromServices] IQueryHandler<GetAllCountriesResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -93,15 +126,23 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             data: result));
     }
 
+    // Country
+    // Set
     [HttpPut("set-country")]
-    public async Task<IActionResult> SetCountry(
+    [ProducesResponseType<ApiResponse<SetCountryResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetCountry)]
+    public async Task<ActionResult<ApiResponse<SetCountryResponse>>> SetCountry(
         [FromServices] ICommandHandler<SetCountryCommand, SetCountryResponse> handler,
         [FromBody] SetCountryBody body,
         CancellationToken cancellationToken)
     {
         var command = new SetCountryCommand(body.CountryId);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         return Ok(new ApiResponse<SetCountryResponse>(
             message: ApiMessages.UserCountrySet,
@@ -110,15 +151,23 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // PhoneNumber
+    // Set
     [HttpPut("set-phone-number")]
-    public async Task<IActionResult> SetPhoneNumber(
+    [ProducesResponseType<ApiResponse<SetPhoneNumberResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetPhoneNumber)]
+    public async Task<ActionResult<ApiResponse<SetPhoneNumberResponse>>> SetPhoneNumber(
         [FromServices] ICommandHandler<SetPhoneNumberCommand, SetPhoneNumberResponse> handler,
         [FromBody] SetPhoneNumberBody body,
         CancellationToken cancellationToken)
     {
-        var command = new SetPhoneNumberCommand(body.PhoneNumber);
+        var command = new SetPhoneNumberCommand(
+            body.PhoneNumber);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         return Ok(new ApiResponse<SetPhoneNumberResponse>(
             message: ApiMessages.UserPhoneNumberSet,

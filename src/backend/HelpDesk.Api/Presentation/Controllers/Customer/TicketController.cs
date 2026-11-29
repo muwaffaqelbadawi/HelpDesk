@@ -16,22 +16,33 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 {
     // Role: "Customer"
 
+    // Tickets
+    // GetMy
     [HttpGet]
-    public async Task<IActionResult> GetCurrentTickets(
+    [ProducesResponseType<ApiResponse<GetMyTicketsResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetTickets)]
+    public async Task<ActionResult<ApiResponse<GetMyTicketsResponse>>> GetMyTickets(
         [FromServices] IQueryHandler<GetMyTicketsResponse> handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetMyTicketsResponse>(
-            message: ApiMessages.TicketsRetrieved,
+            message: ApiMessages.MyTicketsRetrieved,
             time: dateTimeService,
             data: result));
     }
 
+    // Tickets
     // Create
     [HttpPost]
-    public async Task<IActionResult> CreateTicket(
+    [ProducesResponseType<ApiResponse<CreateTicketResponse>>(
+        statusCode: StatusCodes.Status201Created,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.CreateTicket)]
+    public async Task<ActionResult<ApiResponse<CreateTicketResponse>>> CreateTicket(
         [FromServices] ICommandHandler<CreateTicketCommand, CreateTicketResponse> handler,
         [FromForm] CreateTicketForm form,
         CancellationToken cancellationToken)
@@ -60,6 +71,10 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // Update
     [HttpPut("{ticketId:guid}")]
+    [ProducesResponseType<ApiResponse<UpdateTicketResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.UpdateTicket)]
     public async Task<IActionResult> UpdateTicket(
         [FromServices] ICommandHandler<UpdateTicketCommand, UpdateTicketResponse> handler,
         [FromRoute] Guid ticketId,
@@ -84,6 +99,9 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // Delete
     [HttpDelete("{ticketId:guid}")]
+    [ProducesResponseType(
+        statusCode: StatusCodes.Status204NoContent,
+        Description = ApiEndpointsDescriptions.DeleteTicket)]
     public async Task<IActionResult> DeleteTicket(
         [FromServices] ICommandHandler<DeleteTicketCommand> handler,
         [FromRoute] Guid ticketId,

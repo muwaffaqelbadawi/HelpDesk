@@ -215,7 +215,6 @@ namespace HelpDesk.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("FullEnName")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 

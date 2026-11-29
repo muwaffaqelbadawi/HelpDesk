@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HelpDesk.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261125133733_InitialCreate")]
+    [Migration("20261129090633_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -218,7 +218,6 @@ namespace HelpDesk.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("FullEnName")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 

@@ -3,7 +3,7 @@
 namespace HelpDesk.Features.Settings.Users.Languages.Get;
 
 public sealed class GetAllLanguagesHandler(
-    IUserReader userReader,
+    ILanguageCacheStore languageCacheStore,
     IUserContext userContext,
     ILogger<GetAllLanguagesHandler> logger)
         : IQueryHandler<GetAllLanguagesResponse>
@@ -13,9 +13,8 @@ public sealed class GetAllLanguagesHandler(
     {
         var userId = userContext.UserId;
 
-        var languages = await userReader
-            .GetAllActiveLanguagesAsync(
-                cancellationToken);
+        var languages = await languageCacheStore.GetAsync(
+            cancellationToken);
 
         logger.LogInformation("All languages retrieved successfully by user: {userId}",
             userId);

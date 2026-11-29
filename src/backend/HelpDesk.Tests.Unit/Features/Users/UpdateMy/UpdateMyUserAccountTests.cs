@@ -19,10 +19,10 @@ public sealed class UpdateMyUserAccountTests
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
-        var logger = new Mock<ILogger<UpdateMyUserAccountHandler>>();
+        var logger = new Mock<ILogger<UpdateMyAccountHandler>>();
 
         // SUT (System Under Test)
-        var handler = new UpdateMyUserAccountHandler(
+        var handler = new UpdateMyAccountHandler(
             userContext.Object,
             userRepository.Object,
             userReader.Object,
@@ -61,7 +61,7 @@ public sealed class UpdateMyUserAccountTests
         var fullArName = string.Empty;
 
         // Create command
-        var command = new UpdateMyUserAccountCommand(
+        var command = new UpdateMyAccountCommand(
             UserName: userName,
             Email: email,
             FullEnName: fullEnName,

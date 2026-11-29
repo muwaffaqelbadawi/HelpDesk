@@ -1,9 +1,9 @@
 ﻿namespace HelpDesk.Features.Users.UpdateMy;
 
-public sealed record UpdateMyUserAccountCommand(
-    string UserName,
-    string Email,
+public sealed record UpdateMyAccountBody(
     string FullEnName,
     string FullArName,
+    string UserName,
+    string Email,
     byte[] UserRowVersion,
     byte[] EmployeeRowVersion);

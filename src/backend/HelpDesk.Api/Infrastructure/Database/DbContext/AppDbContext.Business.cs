@@ -300,8 +300,7 @@ public partial class AppDbContext
 
             // FullEnName (Property)
             entity.Property(e => e.FullEnName)
-                .HasMaxLength(200)
-                .IsRequired();
+                .HasMaxLength(200);
 
             // FullArName (Property)
             entity.Property(e => e.FullArName)

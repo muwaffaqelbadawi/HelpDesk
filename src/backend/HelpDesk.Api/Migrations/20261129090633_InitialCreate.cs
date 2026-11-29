@@ -412,7 +412,7 @@ namespace HelpDesk.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PhotoUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    FullEnName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    FullEnName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     FullArName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     Number = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     LanguageId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),

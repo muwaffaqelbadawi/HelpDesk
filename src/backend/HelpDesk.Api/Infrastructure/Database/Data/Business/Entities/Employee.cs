@@ -12,7 +12,7 @@ public sealed class Employee
 
     // Domain link
     public string? PhotoUrl { get; set; }
-    public string FullEnName { get; set; } = null!;
+    public string? FullEnName { get; set; } = null!;
     public string? FullArName { get; set; } = null!;
     public string Number { get; set; } = null!;
 

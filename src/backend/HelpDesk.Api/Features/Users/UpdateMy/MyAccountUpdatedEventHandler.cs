@@ -3,11 +3,11 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Users.UpdateMy;
 
-public sealed class MyUserAccountUpdatedEventHandler(IUserRepository repository)
-    : IDomainEventHandler<MyUserAccountUpdatedEvent>
+public sealed class MyAccountUpdatedEventHandler(IUserRepository repository)
+    : IDomainEventHandler<MyAccountUpdatedEvent>
 {
     public Task HandleAsync(
-        MyUserAccountUpdatedEvent @event,
+        MyAccountUpdatedEvent @event,
         CancellationToken cancellationToken = default)
     {
         return repository.AddToHistory(

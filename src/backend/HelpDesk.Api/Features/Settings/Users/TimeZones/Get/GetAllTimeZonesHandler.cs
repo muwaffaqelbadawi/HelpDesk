@@ -4,7 +4,7 @@ using HelpDesk.Shared.Interfaces;
 namespace HelpDesk.Features.Settings.Users.TimeZones.Get;
 
 public sealed class GetAllTimeZonesHandler(
-    IUserReader userReader,
+    ITimeZoneCacheStore timeZoneCacheStore,
     IUserContext userContext,
     ILogger<GetAllLanguagesHandler> logger)
         : IQueryHandler<GetAllTimeZonesResponse>
@@ -14,9 +14,8 @@ public sealed class GetAllTimeZonesHandler(
     {
         var userId = userContext.UserId;
 
-        var timeZones = await userReader
-            .GetAllActiveTimeZonesAsync(
-                cancellationToken);
+        var timeZones = await timeZoneCacheStore.GetAsync(
+            cancellationToken);
 
         logger.LogInformation("All TimeZones retrieved successfully by user: {userId}",
             userId);

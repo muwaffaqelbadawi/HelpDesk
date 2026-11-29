@@ -9,7 +9,7 @@ using MimeKit.Text;
 namespace HelpDesk.Infrastructure.Services.Email;
 
 public sealed class EmailService(
-    IOptions<SmtpSettings> smtpSettings,
+    IOptions<SmtpOptions> smtpSettings,
     IEmailTemplateRenderer templateRenderer,
     ILogger<EmailService> logger)
         : IEmailService

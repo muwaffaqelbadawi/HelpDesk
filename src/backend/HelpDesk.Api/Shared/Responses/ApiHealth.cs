@@ -1,4 +1,4 @@
-﻿namespace HelpDesk.Presentation.Api;
+﻿namespace HelpDesk.Shared.Responses;
 
 public sealed record ApiHealth
 {

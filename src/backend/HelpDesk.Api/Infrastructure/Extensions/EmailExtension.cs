@@ -11,7 +11,7 @@ public static class EmailExtension
         var smtpSection = builder.Configuration.GetSection("Smtp");
 
         builder.Services
-            .AddOptions<SmtpSettings>()
+            .AddOptions<SmtpOptions>()
             .Bind(smtpSection)
             .ValidateOnStart();
 
@@ -22,6 +22,14 @@ public static class EmailExtension
         this WebApplicationBuilder builder)
     {
         builder.AddSmtpConfigs();
+
+        builder.Services
+            .AddOptions<EmailTemplateOptions>()
+            .Bind(builder.Configuration.GetSection("Email"))
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(options.TemplatePath),
+                "Email:TemplatePath must be configured.")
+            .ValidateOnStart();
 
         // Register SmtpEmailService as Singleton
         builder.Services.AddSingleton<IEmailService, EmailService>();

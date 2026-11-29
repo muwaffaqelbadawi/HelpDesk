@@ -31,7 +31,11 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // AssignRole
     [Authorize(Policy = "Permission:Settings.Assign")]
     [HttpPost("users/{userId:guid}/roles")]
-    public async Task<IActionResult> AssignRole(
+    [ProducesResponseType<ApiResponse<AssignRoleResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.AssignRole)]
+    public async Task<ActionResult<ApiResponse<AssignRoleResponse>>> AssignRole(
         [FromServices] ICommandHandler<AssignRoleCommand, AssignRoleResponse> handler,
         [FromRoute] Guid userId,
         [FromBody] AssignRoleBody body,
@@ -52,10 +56,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Roles
-    // GetAll
+    // Get
     [HttpGet("users/{userId:guid}/roles")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllUserRoles(
+    [ProducesResponseType<ApiResponse<GetAllUserRolesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetRoles)]
+    public async Task<ActionResult<ApiResponse<GetAllUserRolesResponse>>> GetAllUserRoles(
         [FromServices] IQueryHandler<GetAllUserRolesQuery, GetAllUserRolesResponse> handler,
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
@@ -76,7 +84,11 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Update
     [Authorize(Policy = "Permission:Settings.Update")]
     [HttpPut("users/{userId:guid}/roles")]
-    public async Task<IActionResult> UpdateRole(
+    [ProducesResponseType<ApiResponse<UpdateRoleResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.UpdateRole)]
+    public async Task<ActionResult<ApiResponse<UpdateRoleResponse>>> UpdateRole(
          [FromServices] ICommandHandler<UpdateRoleCommand, UpdateRoleResponse> handler,
          [FromRoute] Guid userId,
          [FromBody] UpdateRoleBody body,
@@ -100,6 +112,9 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Delete
     [Authorize(Policy = "Permission:Settings.Delete")]
     [HttpDelete("{userId:guid}/roles")]
+    [ProducesResponseType(
+        statusCode: StatusCodes.Status204NoContent,
+        Description = ApiEndpointsDescriptions.DeleteRole)]
     public async Task<IActionResult> DeleteRole(
         [FromServices] ICommandHandler<DeleteRoleCommand> handler,
         [FromRoute] Guid userId,
@@ -118,10 +133,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Modules
-    // GetAll
+    // Get
     [HttpGet("users/{userId:guid}/modules")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllUserModules(
+    [ProducesResponseType<ApiResponse<GetAllUserModulesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetModules)]
+    public async Task<ActionResult<ApiResponse<GetAllUserModulesResponse>>> GetAllUserModules(
         [FromServices] IQueryHandler<GetAllUserModulesQuery, GetAllUserModulesResponse> handler,
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
@@ -139,10 +158,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Permissions
-    // GetAll
+    // Get
     [HttpGet("users/{userId:guid}/permissions")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllUserPermissions(
+    [ProducesResponseType<ApiResponse<GetAllUserPermissionsResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetPermissions)]
+    public async Task<ActionResult<ApiResponse<GetAllUserPermissionsResponse>>> GetAllUserPermissions(
         [FromServices] IQueryHandler<GetAllUserPermissionsQuery, GetAllUserPermissionsResponse> handler,
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
@@ -160,10 +183,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Branches
-    // GetAll
+    // Get
     [HttpGet("get-branches")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllBranches(
+    [ProducesResponseType<ApiResponse<GetAllBranchesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetBranches)]
+    public async Task<ActionResult<ApiResponse<GetAllBranchesResponse>>> GetAllBranches(
         [FromServices] IQueryHandler<GetAllBranchesResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -179,6 +206,10 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Set
     [HttpPut("{userId:guid}/set-branch")]
     [Authorize(Policy = "Permission:Settings.Set")]
+    [ProducesResponseType<ApiResponse<SetBranchResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetBranch)]
     public async Task<IActionResult> SetBranche(
         [FromServices] ICommandHandler<SetBranchCommand, SetBranchResponse> handler,
         [FromRoute] Guid userId,
@@ -200,10 +231,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Departments
-    // GetAll
+    // Get
     [HttpGet("get-departments")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllDepartments(
+    [ProducesResponseType<ApiResponse<GetAllDepartmentsResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllDepartments)]
+    public async Task<ActionResult<ApiResponse<GetAllDepartmentsResponse>>> GetAllDepartments(
         [FromServices] IQueryHandler<GetAllDepartmentsResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -219,7 +254,11 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Set
     [HttpPut("{userId:guid}/set-department")]
     [Authorize(Policy = "Permission:Settings.Set")]
-    public async Task<IActionResult> SetDepartment(
+    [ProducesResponseType<ApiResponse<SetDepartmentResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetDepartment)]
+    public async Task<ActionResult<ApiResponse<SetDepartmentResponse>>> SetDepartment(
         [FromServices] ICommandHandler<SetDepartmentCommand, SetDepartmentResponse> handler,
         [FromRoute] Guid userId,
         [FromBody] SetDepartmentBody body,
@@ -240,10 +279,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Sectors
-    // GetAll
+    // Get
     [HttpGet("get-sectors")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllSectors(
+    [ProducesResponseType<ApiResponse<GetAllSectorsResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllSectors)]
+    public async Task<ActionResult<ApiResponse<GetAllSectorsResponse>>> GetAllSectors(
         [FromServices] IQueryHandler<GetAllSectorsResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -259,7 +302,11 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Set
     [HttpPut("{userId:guid}/set-sector")]
     [Authorize(Policy = "Permission:Settings.Set")]
-    public async Task<IActionResult> SetSector(
+    [ProducesResponseType<ApiResponse<SetSectorResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetSector)]
+    public async Task<ActionResult<ApiResponse<SetSectorResponse>>> SetSector(
         [FromServices] ICommandHandler<SetSectorCommand, SetSectorResponse> handler,
         [FromRoute] Guid userId,
         [FromBody] SetSectorBody body,
@@ -280,10 +327,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // Companies
-    // GetAll
+    // Get
     [HttpGet("get-companies")]
     [Authorize(Policy = "Permission:Settings.View")]
-    public async Task<IActionResult> GetAllCompanies(
+    [ProducesResponseType<ApiResponse<GetAllCompaniesResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllCompanies)]
+    public async Task<ActionResult<ApiResponse<GetAllCompaniesResponse>>> GetAllCompanies(
         [FromServices] IQueryHandler<GetAllCompaniesResponse> handler,
         CancellationToken cancellationToken)
     {
@@ -299,7 +350,11 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Set
     [HttpPut("{userId:guid}/set-company")]
     [Authorize(Policy = "Permission:Settings.Set")]
-    public async Task<IActionResult> SetCompany(
+    [ProducesResponseType<ApiResponse<SetCompanyResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetCompany)]
+    public async Task<ActionResult<ApiResponse<SetCompanyResponse>>> SetCompany(
         [FromServices] ICommandHandler<SetCompanyCommand, SetCompanyResponse> handler,
         [FromRoute] Guid userId,
         [FromBody] SetCompanyBody body,
@@ -323,7 +378,11 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Set
     [HttpPut("{userId:guid}/set-ticket-priority")]
     [Authorize(Policy = "Permission:Settings.Set")]
-    public async Task<IActionResult> SetTicketPriority(
+    [ProducesResponseType<ApiResponse<SetTicketPriorityResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetTicketPriority)]
+    public async Task<ActionResult<ApiResponse<SetTicketPriorityResponse>>> SetTicketPriority(
         [FromServices] ICommandHandler<SetTicketPriorityCommand, SetTicketPriorityResponse> handler,
         [FromRoute] Guid userId,
         [FromBody] SetTicketPriorityBody body,

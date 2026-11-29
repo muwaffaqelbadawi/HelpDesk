@@ -161,26 +161,28 @@ public sealed class UserReader(
         int pageSize,
         CancellationToken cancellationToken)
     {
-        var query = dbContext.Users
-            .AsNoTracking();
+        //var query = dbContext.Users
+        //    .AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            query = query.Where(u =>
-                (u.UserName != null && u.UserName.Contains(search)) ||
-                (u.Email != null && u.Email.Contains(search)) ||
-                (u.Employee != null && (
-                    u.Employee.Number.Contains(search) ||
-                    u.Employee.FullEnName.Contains(search) ||
-                    (u.Employee.FullArName != null &&
-                     u.Employee.FullArName.Contains(search)))));
-        }
+        //if (!string.IsNullOrWhiteSpace(search))
+        //{
+        //    query = query.Where(u =>
+        //        (u.UserName != null && u.UserName.Contains(search)) ||
+        //        (u.Email != null && u.Email.Contains(search)) ||
+        //        (u.Employee != null && (
+        //            u.Employee.Number.Contains(search) ||
+        //            u.Employee.FullEnName.Contains(search) ||
+        //            (u.Employee.FullArName != null &&
+        //             u.Employee.FullArName.Contains(search)))));
+        //}
 
-        return await query
-            .SelectUserAccount()
-            .Skip(offset)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
+        //return await query
+        //    .SelectUserAccount()
+        //    .Skip(offset)
+        //    .Take(pageSize)
+        //    .ToListAsync(cancellationToken);
+
+        throw new NotImplementedException();
     }
 
     public async Task<UserAccountData> GetByIdAsync(

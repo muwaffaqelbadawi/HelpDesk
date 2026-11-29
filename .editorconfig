@@ -2,26 +2,19 @@ root = true
 
 # All files
 [*]
+end_of_line = lf
+insert_final_newline = true
 indent_style = space
 
 # Xml files
 [*.xml]
 indent_size = 2
 
-# C# files
-[*.cs]
-
 #### Core EditorConfig Options ####
 
 # Indentation and spacing
 indent_size = 4
 tab_width = 4
-
-# New line preferences
-insert_final_newline = false
-
-#### .NET Coding Conventions ####
-[*.{cs,vb}]
 
 # Organize usings
 dotnet_separate_import_directive_groups = false
@@ -75,9 +68,6 @@ dotnet_code_quality_unused_parameters = all
 
 # Suppression preferences
 dotnet_remove_unnecessary_suppression_exclusions = none
-
-#### C# Coding Conventions ####
-[*.cs]
 
 # var preferences
 csharp_style_var_elsewhere = false:silent
@@ -375,4 +365,3 @@ dotnet_naming_style.s_camelcase.required_prefix = s_
 dotnet_naming_style.s_camelcase.required_suffix =
 dotnet_naming_style.s_camelcase.word_separator =
 dotnet_naming_style.s_camelcase.capitalization = camel_case
-

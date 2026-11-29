@@ -22,12 +22,18 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     // GetAll
     [HttpGet]
     [Authorize(Policy = "Permission:Users.View")]
-    public async Task<IActionResult> GetUsersAccount(
+    [ProducesResponseType<ApiResponse<GetAllUsersResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetAllUsers)]
+    public async Task<ActionResult<ApiResponse<GetAllUsersResponse>>> GetUsersAccount(
         [FromQuery] QueryParameters query,
         [FromServices] IQueryHandler<QueryParameters, GetAllUsersResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(query, cancellationToken);
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
 
         return Ok(new ApiResponse<GetAllUsersResponse>(
             message: ApiMessages.UsersRetrieved,
@@ -38,6 +44,10 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     // GetById
     [HttpGet("{userId:guid}", Name = nameof(GetByIdUserAccount))]
     [Authorize(Policy = "Permission:Users.View")]
+    [ProducesResponseType<ApiResponse<GetByIdUserResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetUserById)]
     public async Task<IActionResult> GetByIdUserAccount(
         [FromServices] IQueryHandler<GetByIdUserQuery, GetByIdUserResponse> handler,
         [FromServices] IDateTimeService dateTimeService,
@@ -46,7 +56,9 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     {
         var query = new GetByIdUserQuery(userId);
 
-        var result = await handler.HandleAsync(query, cancellationToken);
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
 
         return Ok(new ApiResponse<UserAccountData>(
             message: ApiMessages.UserRetrieved,
@@ -57,7 +69,11 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     // Create
     [HttpPost]
     [Authorize(Policy = "Permission:Users.Create")]
-    public async Task<IActionResult> CreateUserAccount(
+    [ProducesResponseType<ApiResponse<CreateUserAccountResponse>>(
+        statusCode: StatusCodes.Status201Created,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.CreateUser)]
+    public async Task<ActionResult<ApiResponse<CreateUserAccountResponse>>> CreateUserAccount(
         [FromServices] ICommandHandler<CreateUserAccountCommand, CreateUserAccountResponse> handler,
         [FromBody] CreateUserAccountBody body,
         CancellationToken cancellationToken)
@@ -68,7 +84,9 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
             FullEnName: body.FullEnName,
             FullArName: body.FullArName);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         var value = new ApiResponse<CreateUserAccountResponse>(
             message: ApiMessages.UsersCreated,
@@ -84,7 +102,11 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     // Update
     [HttpPut("{userId:guid}")]
     [Authorize(Policy = "Permission:Users.Update")]
-    public async Task<IActionResult> UpdateUserAccount(
+    [ProducesResponseType<ApiResponse<UpdateUserAccountResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.UpdateUserAccount)]
+    public async Task<ActionResult<ApiResponse<UpdateUserAccountResponse>>> UpdateUserAccount(
         [FromServices] ICommandHandler<UpdateUserAccountCommand, UpdateUserAccountResponse> handler,
         [FromServices] IDateTimeService dateTimeService,
         [FromRoute] Guid userId,
@@ -111,6 +133,9 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     // Delete
     [HttpDelete("{userId:guid}")]
     [Authorize(Policy = "Permission:Users.Delete")]
+    [ProducesResponseType(
+        statusCode: StatusCodes.Status204NoContent,
+        Description = ApiEndpointsDescriptions.DeleteUser)]
     public async Task<IActionResult> DeleteUserAccount(
         [FromServices] ICommandHandler<DeleteUserAccountCommand> handler,
         [FromBody] DeleteUserAccountBody body,

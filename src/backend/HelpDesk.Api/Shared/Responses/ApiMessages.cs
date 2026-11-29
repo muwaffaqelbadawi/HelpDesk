@@ -33,7 +33,8 @@ public static class ApiMessages
 
     // Ticket messages
     public const string TicketRetrieved = "Ticket retrieved successfully.";
-    public const string TicketsRetrieved = "Tickets retrieved successfully.";
+    public const string TicketsRetrieved = "All tickets retrieved successfully.";
+    public const string MyTicketsRetrieved = "My tickets retrieved successfully.";
     public const string TicketSummary = "Ticket summary retrieved successfully.";
     public const string TicketAssigned = "Ticket assigned successfully.";
     public const string TicketCreated = "Ticket created successfully.";
@@ -63,7 +64,7 @@ public static class ApiMessages
     public const string AuthenticationRequired = "Authentication is required.";
     public const string ValidationException = "One or more validation errors occurred.";
 
-    // ----- Seeders -----
+    // ----- Settings -----
     public const string TimeZonesRetrieved = "All TimeZones retrieved successfully.";
     public const string LanguagesRetrieved = "All languages retrieved successfully.";
     public const string DepartmentsRetrieved = "All departments retrieved successfully.";

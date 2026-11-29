@@ -3,23 +3,23 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Users.UpdateMy;
 
-public sealed class UpdateMyUserAccountHandler
-    : ICommandHandler<UpdateMyUserAccountCommand, UpdateMyUserAccountResponse>
+public sealed class UpdateMyAccountHandler
+    : ICommandHandler<UpdateMyAccountCommand, UpdateMyAccountResponse>
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
     private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
-    private readonly ILogger<UpdateMyUserAccountHandler> _logger;
+    private readonly ILogger<UpdateMyAccountHandler> _logger;
 
-    public UpdateMyUserAccountHandler(
+    public UpdateMyAccountHandler(
         IUserContext userContext,
         IUserRepository userRepository,
         IUserReader userReader,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
-        ILogger<UpdateMyUserAccountHandler> logger)
+        ILogger<UpdateMyAccountHandler> logger)
     {
         _userContext = userContext;
         _userRepository = userRepository;
@@ -29,8 +29,8 @@ public sealed class UpdateMyUserAccountHandler
         _logger = logger;
     }
 
-    public async Task<UpdateMyUserAccountResponse> HandleAsync(
-        UpdateMyUserAccountCommand command,
+    public async Task<UpdateMyAccountResponse> HandleAsync(
+        UpdateMyAccountCommand command,
         CancellationToken cancellationToken)
     {
         var userId = _userContext.GuidUserId;
@@ -77,12 +77,12 @@ public sealed class UpdateMyUserAccountHandler
 
         // Domain event
         await _dispatcher.DispatchAsync(
-            @event: new MyUserAccountUpdatedEvent(
+            @event: new MyAccountUpdatedEvent(
                 user,
                 now),
             cancellationToken);
 
-        return new UpdateMyUserAccountResponse(
+        return new UpdateMyAccountResponse(
             userRowVersion,
             employeeRowVersion);
     }

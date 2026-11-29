@@ -8,7 +8,7 @@ namespace HelpDesk.Shared.DataAccess.Queries;
 public static class TicketQueries
 {
     public static IQueryable<AdminTicketData> SelectAdminTicketData(
-    this IQueryable<Ticket> query)
+        this IQueryable<Ticket> query)
     {
         return query.Select(t => new AdminTicketData
         {
@@ -49,8 +49,8 @@ public static class TicketQueries
             CreatedById = t.CreatedById,
 
             CreatedByName = t.CreatedBy == null || t.CreatedBy.Employee == null
-                ? null!
-                : t.CreatedBy.Employee.FullEnName,
+                ? string.Empty
+                : t.CreatedBy.Employee.FullEnName ?? string.Empty,
 
             CreatedAt = t.CreatedAt,
             TicketRowVersion = t.RowVersion
@@ -102,6 +102,7 @@ public static class TicketQueries
                     StorageKey = attachment.StorageKey,
                     UploadedById = attachment.UploadedById,
                     UploadedAt = attachment.UploadedAt
-                });
+                }
+            );
     }
 }

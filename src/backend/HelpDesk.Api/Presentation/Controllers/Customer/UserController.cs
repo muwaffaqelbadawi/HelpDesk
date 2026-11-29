@@ -16,13 +16,17 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
 
     // Get
     [HttpGet]
-    public async Task<IActionResult> GetMytUserAccount(
-        [FromServices] IQueryHandler<GetMyUserAccountResponse> handler,
+    [ProducesResponseType<ApiResponse<GetMyAccountResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetUserAccount)]
+    public async Task<ActionResult<ApiResponse<GetMyAccountResponse>>> GetMytUserAccount(
+        [FromServices] IQueryHandler<GetMyAccountResponse> handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(cancellationToken);
 
-        return Ok(new ApiResponse<GetMyUserAccountResponse>(
+        return Ok(new ApiResponse<GetMyAccountResponse>(
             message: ApiMessages.UserRetrieved,
             time: dateTimeService,
             data: result));
@@ -30,22 +34,30 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
 
     // Update
     [HttpPut]
-    public async Task<IActionResult> UpdateMyUserAccount(
-        [FromServices] ICommandHandler<UpdateMyUserAccountCommand, UpdateMyUserAccountResponse> handler,
-        [FromBody] UpdateMyUserAccountBody body,
+    [ProducesResponseType<ApiResponse<UpdateMyAccountResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.UpdateUserAccount)]
+    public async Task<ActionResult<ApiResponse<UpdateMyAccountResponse>>> UpdateMyUserAccount(
+        [FromServices] ICommandHandler<UpdateMyAccountCommand, UpdateMyAccountResponse> handler,
+        [FromBody] UpdateMyAccountBody body,
         CancellationToken cancellationToken)
     {
-        var command = new UpdateMyUserAccountCommand(
-            body.FullEnName,
-            body.FullArName,
-            body.UserName,
-            body.Email,
-            body.UserRowVersion,
-            body.EmployeeRowVersion);
+        var command = new UpdateMyAccountCommand(
+            UserName: body.UserName,
+            Email: body.Email,
+            FullEnName: body.FullEnName,
+            FullArName: body.FullArName,
+            UserRowVersion: body.UserRowVersion,
+            EmployeeRowVersion: body.EmployeeRowVersion);
 
-        await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
-        // Return 204 No Content
-        return NoContent();
+        return Ok(new ApiResponse<UpdateMyAccountResponse>(
+            message: ApiMessages.UserRetrieved,
+            time: dateTimeService,
+            data: result));
     }
 }

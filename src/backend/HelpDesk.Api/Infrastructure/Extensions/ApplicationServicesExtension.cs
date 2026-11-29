@@ -19,7 +19,7 @@ public static class ApplicationServicesExtension
             .AddUserSession()
             .AddAuthentication()
             .AddAuthorization()
-            .AddTimeProvider()
+            .AddTime()
             .AddHttpResilienceServices()
             .AddRateLimitServices()
             .AddSeeders()
@@ -33,7 +33,8 @@ public static class ApplicationServicesExtension
             .AddScrutor()
             .AddCommandHandlerBehavior()
             .AddQueryHandlerBehavior()
-            .AddOptions();
+            .AddOptions()
+            .AddLanguages();
 
         return builder;
     }

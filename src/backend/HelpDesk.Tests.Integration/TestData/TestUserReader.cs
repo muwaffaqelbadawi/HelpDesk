@@ -81,18 +81,6 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyCollection<string>> GetAllActiveTimeZonesAsync(
-        CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<IReadOnlyCollection<string>> GetAllActiveLanguagesAsync(
-        CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
-
     public Task<ApplicationUser?> GetUserWithPreferredLanguageAsync(
         Guid userId, CancellationToken cancellationToken)
     {
@@ -101,18 +89,6 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
 
     public Task<bool> IsLanguageExistAndActiveAsync(
         Guid languageId, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<IReadOnlyCollection<SeedData>> IUserReader.GetAllActiveTimeZonesAsync(
-        CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<IReadOnlyCollection<SeedData>> IUserReader.GetAllActiveLanguagesAsync(
-        CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }
@@ -226,6 +202,18 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
 
     public Task<ApplicationUser?> GetUserWithCompanyAsync(
         Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IReadOnlyCollection<SeedData>> GetAllActiveTimeZonesAsync(
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IReadOnlyCollection<SeedData>> GetAllActiveLanguagesAsync(
         CancellationToken cancellationToken)
     {
         throw new NotImplementedException();

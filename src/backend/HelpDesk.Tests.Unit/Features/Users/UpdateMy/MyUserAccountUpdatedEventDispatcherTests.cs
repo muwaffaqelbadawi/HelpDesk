@@ -29,17 +29,17 @@ public sealed class MyUserAccountUpdatedEventDispatcherTests
             .Setup(x => x.UtcNow)
             .Returns(now);
 
-        var userUpdatedEvent = new MyUserAccountUpdatedEvent(
+        var userUpdatedEvent = new MyAccountUpdatedEvent(
             user,
             now);
 
         // Handler
-        var handler = new Mock<IDomainEventHandler<MyUserAccountUpdatedEvent>>();
+        var handler = new Mock<IDomainEventHandler<MyAccountUpdatedEvent>>();
 
         // Mock service provider
         serviceProvider
             .Setup(x => x.GetService(
-                typeof(IEnumerable<IDomainEventHandler<MyUserAccountUpdatedEvent>>)))
+                typeof(IEnumerable<IDomainEventHandler<MyAccountUpdatedEvent>>)))
             .Returns(new[]
             {
                 handler.Object
@@ -56,7 +56,7 @@ public sealed class MyUserAccountUpdatedEventDispatcherTests
         // Assert
         handler.Verify(
             x => x.HandleAsync(
-                    It.IsAny<MyUserAccountUpdatedEvent>(),
+                    It.IsAny<MyAccountUpdatedEvent>(),
                     It.IsAny<CancellationToken>()),
                 Times.Once);
     }
