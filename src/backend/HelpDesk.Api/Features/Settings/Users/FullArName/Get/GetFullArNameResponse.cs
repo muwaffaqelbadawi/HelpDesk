@@ -1,3 +1,6 @@
-﻿namespace HelpDesk.Features.Settings.Users.FullArName.Get;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 
-public sealed record GetFullArNameResponse();
+namespace HelpDesk.Features.Settings.Users.FullArName.Get;
+
+public sealed record GetFullArNameResponse(
+    UserInformationData DisplayName);

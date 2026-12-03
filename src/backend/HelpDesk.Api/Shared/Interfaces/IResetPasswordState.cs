@@ -2,5 +2,6 @@
 
 public interface IResetPasswordState
 {
-    bool MustResetPassword { get; }
+    Task<bool> MustResetPasswordAsync(
+        CancellationToken cancellationToken);
 }

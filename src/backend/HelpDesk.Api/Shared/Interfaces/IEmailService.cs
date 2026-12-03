@@ -11,7 +11,7 @@ public interface IEmailService
         string linkExpiration,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task SendSuperadminWelcomeEmailAsync(
         Guid userId,
@@ -21,7 +21,7 @@ public interface IEmailService
         string changePasswordLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task SendConfirmationLinkAsync(
         Guid userId,
@@ -30,7 +30,7 @@ public interface IEmailService
         string confirmationLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task SendPasswordResetLinkAsync(
         Guid userId,
@@ -39,7 +39,7 @@ public interface IEmailService
         string resetLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task SendPasswordResetCodeAsync(
         Guid userId,
@@ -48,14 +48,14 @@ public interface IEmailService
         string resetCode,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task SendTestEmailAsync(
         Guid userId,
         string recipientEmail,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
 
     Task SendLoginEmailAsync(
@@ -67,7 +67,7 @@ public interface IEmailService
         string changePasswordLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task PasswordResetSuccessfullyEmailAsync(
         Guid userId,

@@ -11,7 +11,6 @@ public sealed class ModulesReader(AppDbContext dbContext) : IModulesReader
         CancellationToken cancellationToken)
     {
         return await dbContext.UserRoles
-            .AsNoTracking()
             .Where(ur => ur.UserId == userId)
             .SelectMany(ur => ur.Role.RolePermissionModules)
             .Select(rpm => rpm.Module.Name)

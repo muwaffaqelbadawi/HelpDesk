@@ -91,8 +91,9 @@ public sealed class AssignTicketHandler
 
         // ticket reader
         var ticketData = await _ticketReader.GetByIdAsync(
-            ticketId: ticketId,
-            cancellationToken: cancellationToken);
+            ticketId,
+            cancellationToken)
+                ?? throw new TicketNotFoundException();
 
         // Retrieve current user for domain event
         var user = await _userReader.GetUserAsync(userId.ToString())

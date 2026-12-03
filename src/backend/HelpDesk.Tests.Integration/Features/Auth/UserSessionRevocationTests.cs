@@ -378,7 +378,7 @@ public sealed class UserSessionRevocationTests
 
         public Task<ApplicationUserSession?> GetCurrentAsync(
             Guid sessionId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken)
         {
             lock (_sync)
             {
@@ -392,7 +392,7 @@ public sealed class UserSessionRevocationTests
 
         public Task<DateTimeOffset?> GetExpiresAtAsync(
             Guid userId,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken)
         {
             lock (_sync)
             {
@@ -593,7 +593,7 @@ public sealed class UserSessionRevocationTests
     {
         public Task DispatchAsync(
             IDomainEvent @event,
-            CancellationToken cancellationToken = default) =>
+            CancellationToken cancellationToken) =>
             Task.CompletedTask;
     }
 }

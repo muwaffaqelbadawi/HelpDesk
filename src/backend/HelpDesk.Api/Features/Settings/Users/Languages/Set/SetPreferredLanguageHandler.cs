@@ -39,22 +39,26 @@ public sealed class SetPreferredLanguageHandler
         // Preferred language ID
         var preferredLanguageId = command.PreferredLanguageId;
 
-        // user repository
-        var rows = await _userRepository.UpdatePreferredLanguageAsync(
-            userId,
-            preferredLanguageId,
-            cancellationToken);
-
-        if (rows == 0)
-        {
-            throw new UserNotFoundException();
-        }
-
         // user 
         var user = await _userReader.GetUserWithPreferredLanguageAsync(
             userId,
             cancellationToken)
                 ?? throw new UserNotFoundException();
+
+        // user repository
+        var updatedUserPreferredLanguageRows = await _userRepository.UpdatePreferredLanguageAsync(
+            userId,
+            preferredLanguageId,
+            cancellationToken);
+
+        if (updatedUserPreferredLanguageRows == 0)
+        {
+            _logger.LogWarning(
+               "Cannot update the company because the user: {userId} does not have an associated employee record.",
+               user.Id);
+
+            throw new EmployeeNotFoundException();
+        }
 
         if (user.PreferredLanguage is null)
         {

@@ -6,7 +6,28 @@ namespace HelpDesk.Shared.Interfaces;
 
 public interface IUserReader
 {
+    // MustResetPassword flag
+    Task<bool> GetMustResetPasswordAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    // User
     Task<ApplicationUser?> GetUserAsync(string userId);
+
+    // User + FullEnName
+    Task<UserWithFullEnNameData?> GetUserWithFullEnNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    // User + FullArName
+    Task<UserWithFullArNameData?> GetUserWithFullArNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    // User + Status
+    Task<ApplicationUser?> GetUserWithStatusAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
 
     // User + TimeZone
     Task<ApplicationUser?> GetUserWithTimeZoneAsync(
@@ -48,16 +69,16 @@ public interface IUserReader
         Guid userId,
         CancellationToken cancellationToken);
 
+    // User + TicketStatus
+    Task<UserTicketStatus?> GetUserWithTicketStatusAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken);
+
     Task<ApplicationUser?> GetUserByEmailAsync(string email);
 
     Task<PagedResult<UserAccountData>> GetAllAsync(
         QueryParameters query,
-        CancellationToken cancellationToken);
-
-    Task<IReadOnlyList<UserAccountData>> GetAsync(
-        string? search,
-        int offset,
-        int pageSize,
         CancellationToken cancellationToken);
 
     Task<UserAccountData> GetByIdAsync(
@@ -75,6 +96,15 @@ public interface IUserReader
 
     // ----- Settings -----
 
+    // FullEnName
+    Task<string?> GetFullEnNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    // FirstArName
+    Task<string?> GetFullArNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
 
     // TimeZone
     Task<IReadOnlyCollection<SeedData>> GetAllActiveTimeZonesAsync(
@@ -135,4 +165,9 @@ public interface IUserReader
     Task<bool> IsCountryExistAndActiveAsync(
        Guid countryId,
        CancellationToken cancellationToken);
+
+    // Status
+    Task<string?> GetStatusNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
 }

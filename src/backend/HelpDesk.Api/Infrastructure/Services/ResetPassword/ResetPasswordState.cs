@@ -7,10 +7,11 @@ public sealed class ResetPasswordState(
     IUserReader userReader)
         : IResetPasswordState
 {
-    public bool MustResetPassword
-        => userReader
-            .GetUserAsync(userContext.UserId)
-            .GetAwaiter()
-            .GetResult()
-            ?.MustResetPassword ?? false;
+    public async Task<bool> MustResetPasswordAsync(
+        CancellationToken cancellationToken)
+    {
+        return await userReader.GetMustResetPasswordAsync(
+            userContext.GuidUserId,
+            cancellationToken);
+    }
 }

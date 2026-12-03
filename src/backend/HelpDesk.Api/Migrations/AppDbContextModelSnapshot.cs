@@ -457,7 +457,7 @@ namespace HelpDesk.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<Guid>("PriorityId")
+                    b.Property<Guid?>("PriorityId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<byte[]>("RowVersion")
@@ -466,7 +466,7 @@ namespace HelpDesk.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<Guid>("StatusId")
+                    b.Property<Guid?>("StatusId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Subject")
@@ -1451,14 +1451,12 @@ namespace HelpDesk.Migrations
                     b.HasOne("HelpDesk.Infrastructure.Database.Data.Business.Entities.TicketPriority", "Priority")
                         .WithMany("Tickets")
                         .HasForeignKey("PriorityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("HelpDesk.Infrastructure.Database.Data.Business.Entities.TicketStatus", "Status")
                         .WithMany("Tickets")
                         .HasForeignKey("StatusId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("HelpDesk.Infrastructure.Database.Identity.Auth.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany("UpdatedTickets")

@@ -1,3 +1,3 @@
 ﻿namespace HelpDesk.Features.Settings.Users.FullArName.Set;
 
-public sealed record SetFullArNameCommand();
+public sealed record SetFullArNameCommand(string FullArName);

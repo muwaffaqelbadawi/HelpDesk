@@ -53,7 +53,7 @@ public sealed class SetTicketPriorityHandler
 
         var user = ticket.CreatedBy;
 
-        var rows = await _ticketRepository.UpdateTicketPriorityAsync(
+        var rows = await _ticketRepository.UpdatePriorityAsync(
             userId,
             ticketId,
             priorityId,
@@ -74,20 +74,26 @@ public sealed class SetTicketPriorityHandler
             cancellationToken)
                 ?? throw new TicketNotFoundException();
 
+        var previousPriority = ticket.Priority?.Name;
+
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TicketPrioritySetEvent(
                 UpdaterId: updaterId,
                 TicketId: ticketId,
-                PreviousPriority: ticket.Priority.Name,
+                PreviousPriority: previousPriority,
                 NewPriority: newPriority,
                 User: user,
                 OccurredAt: _dateTimeService.UtcNow),
             cancellationToken: cancellationToken);
 
         // Successful log
-        _logger.LogInformation("User: {userId} TicketPriority changed successfully",
-            userId);
+        _logger.LogInformation(
+             "Ticket {TicketId} priority changed from {PreviousPriority} to {NewPriority} by user {UpdaterId}",
+             ticketId,
+             previousPriority,
+             newPriority ?? "Unassigned",
+             updaterId);
 
         return new SetTicketPriorityResponse(newPriority);
     }

@@ -6,7 +6,7 @@ public interface IBackgroundTaskQueue
 {
     Task QueueBackgroundWorkItemAsync(
         BackgroundWorkItem workItem,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task<BackgroundWorkItem> DequeueAsync(
         CancellationToken cancellationToken);

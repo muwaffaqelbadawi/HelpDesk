@@ -11,11 +11,14 @@ public sealed class GetByIdTicketHandler(
         GetByIdTicketQuery query,
         CancellationToken cancellationToken)
     {
+        var ticketId = query.TicketId;
+
         var ticketData = await ticketReader.GetByIdAsync(
-            ticketId: query.TicketId,
+            ticketId: ticketId,
             cancellationToken: cancellationToken);
 
-        logger.LogInformation("");
+        logger.LogInformation("Ticket: {TicketId} is retrieved successfully",
+            ticketId);
 
         return new GetByIdTicketResponse(ticketData);
     }

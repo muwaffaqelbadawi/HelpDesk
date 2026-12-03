@@ -10,7 +10,7 @@ public sealed class PasswordForgottenEventHandler(
 {
     public Task HandleAsync(
         PasswordForgottenEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var userId = @event.User.Id;
         var resetToken = @event.ResetToken;

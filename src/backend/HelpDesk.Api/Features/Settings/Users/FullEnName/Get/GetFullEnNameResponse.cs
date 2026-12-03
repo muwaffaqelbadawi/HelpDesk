@@ -1,3 +1,6 @@
-﻿namespace HelpDesk.Features.Settings.Users.FullEnName.Get;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 
-public sealed record GetFullEnNameResponse();
+namespace HelpDesk.Features.Settings.Users.FullEnName.Get;
+
+public sealed record GetFullEnNameResponse(
+    UserInformationData UserInformation);

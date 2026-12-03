@@ -19,7 +19,7 @@ public interface IUserRepository
         Guid userId,
         UserHistoryType type,
         DateTimeOffset occurredAt,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task DeleteAsync(
         ApplicationUser user,
@@ -64,13 +64,31 @@ public interface IUserRepository
         DateTimeOffset now,
         CancellationToken cancellationToken);
 
-
-    // ----- Settings -----
-
     // UpdateById (after settings)
     Task<int> UpdateByIdAsync(
         Guid userId,
         Guid updaterUserId,
+        CancellationToken cancellationToken);
+
+
+    // ----- Settings -----
+
+    // UpdateFullEnName
+    Task<int> UpdateFullEnNameAsync(
+        Guid userId,
+        string fullEnName,
+        CancellationToken cancellationToken);
+
+    // UpdateFullArName
+    Task<int> UpdateFullArNameAsync(
+        Guid userId,
+        string fullEnName,
+        CancellationToken cancellationToken);
+
+    // Status
+    Task<int> UpdateStatusAsync(
+        Guid userId,
+        Guid statusId,
         CancellationToken cancellationToken);
 
     // TimeZone
@@ -114,19 +132,6 @@ public interface IUserRepository
         Guid userId,
         Guid countryId,
         CancellationToken cancellationToken);
-
-
-
-
-    // TicketPriority
-    //Task<int> UpdateTicketPriorityAsync(
-    //    Guid userId,
-    //    Guid ticketId,
-    //    Guid priorityId,
-    //    CancellationToken cancellationToken);
-
-
-
 
     // PhoneNumber
     Task<int> UpdatePhoneNumberAsync(

@@ -27,7 +27,6 @@ public sealed class PermissionsReader(AppDbContext dbContext) : IPermissionsRead
         CancellationToken cancellationToken)
     {
         return await dbContext.RolePermissionModules
-            .AsNoTracking()
             .Where(x => roles.Contains(x.Role.Name))
             .Select(x => $"{x.Module.Name}.{x.Permission.Name}")
             .Distinct()

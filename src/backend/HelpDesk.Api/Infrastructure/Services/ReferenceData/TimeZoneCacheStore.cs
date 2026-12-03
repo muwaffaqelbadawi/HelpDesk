@@ -15,7 +15,7 @@ public sealed class TimeZoneCacheStore(
     private readonly HybridCache _cache = cache;
 
     public async Task<IReadOnlyCollection<SeedData>> GetAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return await _cache.GetOrCreateAsync(
             TimeZoneCacheKey,

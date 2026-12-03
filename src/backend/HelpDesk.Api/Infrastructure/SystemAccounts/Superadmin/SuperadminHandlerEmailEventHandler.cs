@@ -18,7 +18,7 @@ public sealed class SuperadminHandlerEmailEventHandler(
 {
     public async Task HandleAsync(
         SuperadminCreatedEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         // In the production environment for Superadmin Prefer controlled
         // bootstrap/provisioning process SSO

@@ -18,7 +18,7 @@ public sealed class UserLoggedInEmailEventHandler(
 {
     public async Task HandleAsync(
         LoginEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         // post-operation handler
 

@@ -12,7 +12,7 @@ public sealed class CountrySeederService(
     public int Order => DataSeederOrder.Country;
 
     public async Task SeedAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var command = new ImportCountriesCommand();
 

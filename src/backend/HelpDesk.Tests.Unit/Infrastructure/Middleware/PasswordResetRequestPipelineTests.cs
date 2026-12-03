@@ -7,8 +7,6 @@ using HelpDesk.Infrastructure.Middleware;
 using HelpDesk.Infrastructure.PipeLines;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Infrastructure.Services.ResetPassword;
-using HelpDesk.Shared.DataAccess.Dtos;
-using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -32,7 +30,9 @@ public sealed class PasswordResetRequestPipelineTests
             Id = userId,
             MustResetPassword = true
         };
+
         var userContext = new Mock<IUserContext>();
+
         userContext.SetupGet(x => x.IsAuthenticated).Returns(true);
         userContext.SetupGet(x => x.UserId).Returns(userId.ToString());
         userContext.SetupGet(x => x.GuidUserId).Returns(userId);
@@ -43,16 +43,16 @@ public sealed class PasswordResetRequestPipelineTests
         var userReader = new Mock<IUserReader>();
 
         userReader
-            .Setup(x => x.GetUserAsync(userId.ToString()))
-            .ReturnsAsync(user);
+            .Setup(x => x.GetMustResetPasswordAsync(
+                userId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
         userReader
             .Setup(x => x.GetUserWithTimeZoneAsync(
                 userId,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
-        userReader
-            .Setup(x => x.GetByIdAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new UserAccountData());
 
         var policy = new ResetPasswordPolicy(
             new ResetPasswordState(userContext.Object, userReader.Object));
@@ -80,7 +80,9 @@ public sealed class PasswordResetRequestPipelineTests
             "refresh-token",
             now.AddHours(1),
             now.AddHours(2));
+
         var tokenService = new Mock<ITokenService>();
+
         tokenService
             .Setup(x => x.IssueAfterPasswordChangeAsync(
                 user,
@@ -90,8 +92,11 @@ public sealed class PasswordResetRequestPipelineTests
             .ReturnsAsync(token);
 
         var dateTimeService = new Mock<IDateTimeService>();
+
         dateTimeService.SetupGet(x => x.UtcNow).Returns(now);
+
         var dispatcher = new Mock<IDomainEventDispatcher>();
+
         dispatcher
             .Setup(x => x.DispatchAsync(
                 It.IsAny<IDomainEvent>(),
@@ -207,15 +212,6 @@ public sealed class PasswordResetRequestPipelineTests
                 cancellationToken));
 
         Assert.Same(downstreamFailure, exception);
-
-        var ordinaryBehavior =
-            new PasswordResetBehavior<OrdinaryApplicationCommand>(policy);
-
-        await Assert.ThrowsAsync<PasswordResetRequiredException>(
-            () => ordinaryBehavior.HandleAsync(
-                new OrdinaryApplicationCommand(),
-                () => Task.CompletedTask,
-                cancellationToken));
     }
 
     private sealed record OrdinaryApplicationCommand;

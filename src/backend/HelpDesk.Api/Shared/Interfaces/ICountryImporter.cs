@@ -5,5 +5,5 @@ namespace HelpDesk.Shared.Interfaces;
 public interface ICountryImporter
 {
     Task<ImportResult> ImportAsync(
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

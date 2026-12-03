@@ -48,7 +48,7 @@ public sealed class GetTicketAttachmentHandler(
 
             isAuthorized =
                 adminDepartmentId.HasValue &&
-                attachment.TicketDepartmentId == adminDepartmentId;
+                attachment.DepartmentId == adminDepartmentId;
         }
 
         // Support: assigned tickets
@@ -58,7 +58,7 @@ public sealed class GetTicketAttachmentHandler(
                 RoleIds.Support,
                 cancellationToken))
         {
-            isAuthorized = attachment.TicketAssignedToId == userId;
+            isAuthorized = attachment.AssignedToId == userId;
         }
 
         // Customer: own tickets
@@ -68,7 +68,7 @@ public sealed class GetTicketAttachmentHandler(
                 RoleIds.Customer,
                 cancellationToken))
         {
-            isAuthorized = attachment.TicketCreatedById == userId;
+            isAuthorized = attachment.CreatedById == userId;
         }
 
         if (!isAuthorized)

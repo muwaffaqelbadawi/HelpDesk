@@ -21,7 +21,7 @@ public sealed class UserAccountCreatedEmailEventHandler(
 {
     public async Task HandleAsync(
         UserAccountCreatedEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var userId = @event.User.Id;
 

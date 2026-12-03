@@ -62,7 +62,7 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
             time: dateTimeService,
             data: result);
 
-        var ticketId = result.TicketData.TicketId;
+        var ticketId = result.TicketData.Id;
 
         return CreatedAtRoute(
             routeValues: new { ticketId },

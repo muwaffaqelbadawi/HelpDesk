@@ -5,13 +5,13 @@ namespace HelpDesk.Infrastructure.Extensions;
 
 public static class ApplicationMiddlewareExtension
 {
-    public static async Task<WebApplication> UseApplication(
+    public static WebApplication UseApplication(
         this WebApplication app)
     {
-        var corsOptions = app.Services.GetRequiredService<IOptions<CorsOptions>>().Value;
+        var corsOptions = app.Services
+            .GetRequiredService<IOptions<CorsOptions>>()
+            .Value;
 
-        await app.InitializeDatabaseAsync();
-        app.UseScrutorTestsServices();
         app.UseApplicationLogging();
         app.UseExceptionHandling();
         app.UseSwaggerDocumentation();

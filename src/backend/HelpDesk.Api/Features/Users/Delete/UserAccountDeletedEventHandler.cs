@@ -8,7 +8,7 @@ public sealed class UserAccountDeletedEventHandler(IUserRepository repository)
 {
     public Task HandleAsync(
         UserAccountDeletedEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return repository.AddToHistory(
            userId: @event.User.Id,

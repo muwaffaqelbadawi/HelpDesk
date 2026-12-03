@@ -7,7 +7,7 @@ public sealed class DomainEventDispatcher(
 {
     public async Task DispatchAsync(
         IDomainEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var eventType = @event.GetType();
 

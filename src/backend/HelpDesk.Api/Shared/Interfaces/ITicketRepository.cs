@@ -24,7 +24,7 @@ public interface ITicketRepository
         Guid ticketId,
         TicketHistoryType type,
         DateTimeOffset occurredAt,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task<int> DeleteAsync(
         Guid userId,
@@ -44,8 +44,15 @@ public interface ITicketRepository
         DateTimeOffset now,
         CancellationToken cancellationToken);
 
-    // TicketPriority
-    Task<int> UpdateTicketPriorityAsync(
+    // Status
+    Task<int> UpdateStatusAsync(
+        Guid userId,
+        Guid ticketId,
+        Guid statusId,
+        CancellationToken cancellationToken);
+
+    // Priority
+    Task<int> UpdatePriorityAsync(
         Guid userId,
         Guid ticketId,
         Guid priorityId,

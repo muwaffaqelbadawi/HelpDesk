@@ -12,7 +12,6 @@ public sealed class RolesReader(AppDbContext dbContext) : IRolesReader
         CancellationToken cancellationToken)
     {
         return await dbContext.Roles
-            .AsNoTracking()
             .Where(r => r.Id == roleId)
             .Select(r => r.Name)
             .FirstOrDefaultAsync(cancellationToken);
@@ -23,7 +22,6 @@ public sealed class RolesReader(AppDbContext dbContext) : IRolesReader
         CancellationToken cancellationToken)
     {
         return await dbContext.UserRoles
-            .AsNoTracking()
             .Where(ur => ur.UserId == userId)
             .Select(ur => ur.Role.Name ?? string.Empty)
             .ToListAsync(cancellationToken);

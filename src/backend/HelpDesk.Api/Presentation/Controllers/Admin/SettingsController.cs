@@ -12,7 +12,12 @@ using HelpDesk.Features.Settings.Admin.Roles.GetAll;
 using HelpDesk.Features.Settings.Admin.Roles.Update;
 using HelpDesk.Features.Settings.Admin.Sectors.Get;
 using HelpDesk.Features.Settings.Admin.Sectors.Set;
+using HelpDesk.Features.Settings.Admin.Tickets.Priorities.Get;
 using HelpDesk.Features.Settings.Admin.Tickets.Priorities.Set;
+using HelpDesk.Features.Settings.Admin.Tickets.Status.Get;
+using HelpDesk.Features.Settings.Admin.Tickets.Status.Set;
+using HelpDesk.Features.Settings.Admin.Users.Status.Get;
+using HelpDesk.Features.Settings.Admin.Users.Status.Set;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authorization;
@@ -375,6 +380,34 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // TicketPriority
+    // Get
+    [HttpGet("{userId:guid}/get-ticket-priority")]
+    [Authorize(Policy = "Permission:Settings.Get")]
+    [ProducesResponseType<ApiResponse<GetTicketPriorityResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetTicketPriority)]
+    public async Task<ActionResult<ApiResponse<GetTicketPriorityResponse>>> GetTicketPriority(
+        [FromServices] IQueryHandler<GetTicketPriorityQuery, GetTicketPriorityResponse> handler,
+        [FromRoute] Guid userId,
+        [FromRoute] Guid ticketId,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetTicketPriorityQuery(
+            userId,
+            ticketId);
+
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
+
+        return Ok(new ApiResponse<GetTicketPriorityResponse>(
+            message: ApiMessages.TicketPriorityRetrieved,
+            time: dateTimeService,
+            data: result));
+    }
+
+    // TicketPriority
     // Set
     [HttpPut("{userId:guid}/set-ticket-priority")]
     [Authorize(Policy = "Permission:Settings.Set")]
@@ -385,12 +418,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     public async Task<ActionResult<ApiResponse<SetTicketPriorityResponse>>> SetTicketPriority(
         [FromServices] ICommandHandler<SetTicketPriorityCommand, SetTicketPriorityResponse> handler,
         [FromRoute] Guid userId,
+        [FromRoute] Guid ticketId,
         [FromBody] SetTicketPriorityBody body,
         CancellationToken cancellationToken)
     {
         var command = new SetTicketPriorityCommand(
             userId,
-            body.TicketId,
+            ticketId,
             body.PriorityId);
 
         var result = await handler.HandleAsync(
@@ -398,7 +432,118 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             cancellationToken);
 
         return Ok(new ApiResponse<SetTicketPriorityResponse>(
-            message: ApiMessages.UserCompanySet,
+            message: ApiMessages.TicketPrioritySet,
+            time: dateTimeService,
+            data: result));
+    }
+
+    // TicketStatus
+    // Get
+    [HttpGet("{userId:guid}/get-ticket-status")]
+    [Authorize(Policy = "Permission:Settings.Get")]
+    [ProducesResponseType<ApiResponse<GetTicketStatusResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetTicketStatus)]
+    public async Task<ActionResult<ApiResponse<GetTicketStatusResponse>>> GetTicketStatus(
+        [FromServices] IQueryHandler<GetTicketStatusQuery, GetTicketStatusResponse> handler,
+        [FromRoute] Guid userId,
+        [FromRoute] Guid ticketId,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetTicketStatusQuery(
+            userId,
+            ticketId);
+
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
+
+        return Ok(new ApiResponse<GetTicketStatusResponse>(
+            message: ApiMessages.TicketStatusRetrieved,
+            time: dateTimeService,
+            data: result));
+    }
+
+    // TicketStatus
+    // Set
+    [HttpPut("{userId:guid}/set-ticket-status")]
+    [Authorize(Policy = "Permission:Settings.Set")]
+    [ProducesResponseType<ApiResponse<SetTicketStatusResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetTicketStatus)]
+    public async Task<ActionResult<ApiResponse<SetTicketStatusResponse>>> SetTicketStatus(
+        [FromServices] ICommandHandler<SetTicketStatusCommand, SetTicketStatusResponse> handler,
+        [FromRoute] Guid userId,
+        [FromRoute] Guid ticketId,
+        [FromBody] SetTicketStatusBody body,
+        CancellationToken cancellationToken)
+    {
+        var command = new SetTicketStatusCommand(
+            userId,
+            ticketId,
+            body.StatusId);
+
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
+
+        return Ok(new ApiResponse<SetTicketStatusResponse>(
+            message: ApiMessages.TicketStatusSet,
+            time: dateTimeService,
+            data: result));
+    }
+
+    // UserStatus
+    // Get
+    [HttpGet("{userId:guid}/get-user-status")]
+    [Authorize(Policy = "Permission:Settings.Get")]
+    [ProducesResponseType<ApiResponse<GetUserStatusResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.GetUserStatus)]
+    public async Task<ActionResult<ApiResponse<GetUserStatusResponse>>> GetUserStatus(
+        [FromServices] IQueryHandler<GetUserStatusQuery, GetUserStatusResponse> handler,
+        [FromRoute] Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var query = new GetUserStatusQuery(userId);
+
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
+
+        return Ok(new ApiResponse<GetUserStatusResponse>(
+            message: ApiMessages.UserStatusRetrieved,
+            time: dateTimeService,
+            data: result));
+    }
+
+    // UserStatus
+    // Set
+    [HttpPut("{userId:guid}/set-user-status")]
+    [Authorize(Policy = "Permission:Settings.Set")]
+    [ProducesResponseType<ApiResponse<SetUserStatusResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.SetUserStatus)]
+    public async Task<ActionResult<ApiResponse<SetUserStatusResponse>>> SetUserStatus(
+        [FromServices] ICommandHandler<SetUserStatusCommand, SetUserStatusResponse> handler,
+        [FromRoute] Guid userId,
+        [FromBody] SetUserStatusBody body,
+        CancellationToken cancellationToken)
+    {
+        var command = new SetUserStatusCommand(
+            userId,
+            body.StatusId);
+
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
+
+        return Ok(new ApiResponse<SetUserStatusResponse>(
+            message: ApiMessages.UserStatusSet,
             time: dateTimeService,
             data: result));
     }

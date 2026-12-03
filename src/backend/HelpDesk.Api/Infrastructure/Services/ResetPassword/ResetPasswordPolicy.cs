@@ -7,11 +7,12 @@ public sealed class ResetPasswordPolicy(
     IResetPasswordState state)
         : IResetPasswordPolicy
 {
-    public Task EnsurePasswordResetNotRequiredAsync(
+    public async Task EnsurePasswordResetNotRequiredAsync(
         CancellationToken cancellationToken)
     {
-        return state.MustResetPassword
-            ? throw new PasswordResetRequiredException()
-            : Task.CompletedTask;
+        if (await state.MustResetPasswordAsync(cancellationToken))
+        {
+            throw new PasswordResetRequiredException();
+        }
     }
 }

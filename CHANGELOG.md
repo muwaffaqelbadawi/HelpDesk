@@ -16,6 +16,8 @@ All notable changes to HelpDesk are documented here.
 
 ### Fixed
 
+- Fixed an Identity tracking conflict that could occur when changing a password.
+
 - Fixed email template rendering by binding and validating the configured email template path.
 
 ### Security

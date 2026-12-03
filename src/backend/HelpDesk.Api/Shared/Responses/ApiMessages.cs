@@ -39,13 +39,23 @@ public static class ApiMessages
     public const string TicketAssigned = "Ticket assigned successfully.";
     public const string TicketCreated = "Ticket created successfully.";
     public const string TicketUpdated = "Ticket updated successfully.";
+    public const string TicketStatusSet = "Ticket status set successfully.";
+    public const string TicketPrioritySet = "Ticket priority set successfully.";
+    public const string TicketPriorityRetrieved = "Ticket priority retrieved successfully.";
+    public const string TicketStatusRetrieved = "Ticket status retrieved successfully.";
 
     // User messages
+    public const string FullEnNameRetrieved = "Users English name retrieved successfully.";
+    public const string FullEnNameSet = "Users English name set successfully.";
+    public const string FullArNameRetrieved = "Users Arabic name retrieved successfully.";
+    public const string FullArNameSet = "Users Arabic name set successfully.";
     public const string UsersRetrieved = "Users retrieved successfully.";
     public const string UserRetrieved = "User retrieved successfully.";
     public const string UsersCreated = "Users created successfully.";
+    public const string UserStatusRetrieved = "Users status retrieved successfully.";
+    public const string UserStatusSet = "User status set successfully.";
     public const string UserTimeZoneSet = "User TimeZone set successfully.";
-    public const string UserBranchSet = "User Branch set successfully.";
+    public const string UserBranchSet = "User branch set successfully.";
     public const string UserDepartmentSet = "User department set successfully.";
     public const string UserSectorSet = "User sector set successfully.";
     public const string UserCompanySet = "User company set successfully.";

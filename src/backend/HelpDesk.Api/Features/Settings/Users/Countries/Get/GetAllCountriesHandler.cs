@@ -13,9 +13,8 @@ public sealed class SetCountriesHandler(
     {
         var userId = userContext.UserId;
 
-        var countries = await userReader
-            .GetAllActiveCountriesAsync(
-                cancellationToken);
+        var countries = await userReader.GetAllActiveCountriesAsync(
+            cancellationToken);
 
         logger.LogInformation("All countries retrieved successfully by user: {userId}",
             userId);

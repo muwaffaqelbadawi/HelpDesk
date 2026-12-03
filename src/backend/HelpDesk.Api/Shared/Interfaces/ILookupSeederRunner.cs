@@ -2,5 +2,5 @@
 
 public interface ILookupSeederRunner
 {
-    Task SeedAsync(CancellationToken cancellationToken = default);
+    Task SeedAsync(CancellationToken cancellationToken);
 }

@@ -11,7 +11,7 @@ public sealed class TicketAttachmentReader(AppDbContext dbContext) : ITicketAtta
     public async Task<TicketAttachmentData> GetByIdAsync(
         Guid ticketId,
         Guid attachmentId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return await dbContext.Tickets
             .AsNoTracking()

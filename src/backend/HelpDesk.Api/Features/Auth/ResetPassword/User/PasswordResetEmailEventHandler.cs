@@ -11,7 +11,7 @@ public sealed class PasswordResetEmailEventHandler(
 {
     public async Task HandleAsync(
         PasswordResetEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var userId = @event.User.Id;
 

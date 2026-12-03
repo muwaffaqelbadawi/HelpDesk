@@ -6,9 +6,9 @@ public interface IUserSessionReader
 {
     Task<ApplicationUserSession?> GetCurrentAsync(
         Guid sessionId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     Task<DateTimeOffset?> GetExpiresAtAsync(
         Guid userId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

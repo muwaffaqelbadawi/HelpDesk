@@ -2,5 +2,4 @@
 
 namespace HelpDesk.Features.Tickets.Create;
 
-public sealed record CreateTicketResponse(
-    TicketData TicketData);
+public sealed record CreateTicketResponse(TicketData TicketData);

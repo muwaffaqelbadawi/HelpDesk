@@ -9,7 +9,7 @@ public sealed class UserSessionReader(AppDbContext dbContext) : IUserSessionRead
 {
     public async Task<ApplicationUserSession?> GetCurrentAsync(
         Guid sessionId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return await dbContext.UserSessions
             .AsNoTracking()
@@ -18,7 +18,7 @@ public sealed class UserSessionReader(AppDbContext dbContext) : IUserSessionRead
 
     public async Task<DateTimeOffset?> GetExpiresAtAsync(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return await dbContext.UserSessions
             .AsNoTracking()

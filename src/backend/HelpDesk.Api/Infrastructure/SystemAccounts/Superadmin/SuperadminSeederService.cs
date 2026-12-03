@@ -10,7 +10,7 @@ public sealed class SuperadminSeederService(
 {
     public int Order => DataSeederOrder.Superadmin;
 
-    public async Task SeedAsync(CancellationToken cancellationToken = default)
+    public async Task SeedAsync(CancellationToken cancellationToken)
     {
         var command = new SuperadminCommand(
             UserName: "superadmin",

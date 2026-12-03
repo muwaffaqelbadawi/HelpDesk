@@ -12,7 +12,7 @@ public sealed class PasswordChangedEmailEventHandler(
 {
     public async Task HandleAsync(
         PasswordChangedEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var user = @event.User;
         var userId = @event.User.Id;

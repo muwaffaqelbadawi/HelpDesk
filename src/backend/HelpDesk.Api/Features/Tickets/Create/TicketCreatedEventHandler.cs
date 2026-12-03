@@ -8,7 +8,7 @@ public sealed class TicketCreatedEventHandler(ITicketRepository repository)
 {
     public Task HandleAsync(
         TicketCreatedEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return repository.AddToHistory(
             userId: @event.User.Id,

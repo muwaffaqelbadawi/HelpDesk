@@ -4,11 +4,10 @@ public static class InitializeDatabaseExtension
 {
     public static async Task<WebApplication> InitializeDatabaseAsync(
         this WebApplication app,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         await app.ApplyMigrationsAsync(cancellationToken);
         await app.SeedDatabaseAsync(cancellationToken);
-        //await app.SeedAdminAsync(cancellationToken);
 
         return app;
     }

@@ -5,11 +5,18 @@ namespace HelpDesk.Infrastructure.Extensions;
 public static class CorsExtension
 {
     public static WebApplicationBuilder AddCorsConfigs(
-       this WebApplicationBuilder builder)
+        this WebApplicationBuilder builder)
     {
         builder.Services
             .AddOptions<CorsOptions>()
             .Bind(builder.Configuration.GetSection("Cors"))
+            .Validate(
+                options =>
+                    !string.IsNullOrWhiteSpace(options.Name) &&
+                    options.Origins is { Length: > 0 } &&
+                    options.Origins.All(origin =>
+                        !string.IsNullOrWhiteSpace(origin)),
+                "Cors configuration must define a policy name and valid origins.")
             .ValidateOnStart();
 
         return builder;
@@ -20,17 +27,21 @@ public static class CorsExtension
     {
         builder.AddCorsConfigs();
 
-        var corsSection = builder.Configuration.GetSection("Cors");
-
-        var corsOptions = corsSection.Get<CorsOptions>()!;
+        var corsOptions = builder.Configuration
+            .GetSection("Cors")
+            .Get<CorsOptions>()
+            ?? throw new InvalidOperationException(
+                "Cors configuration section is missing or invalid.");
 
         builder.Services.AddCors(options =>
         {
-            options.AddPolicy(corsOptions.Name, policy =>
-                policy.WithOrigins(corsOptions.Origins)
-                      .AllowAnyHeader()
-                      .AllowAnyMethod()
-                      .AllowCredentials());
+            options.AddPolicy(
+                corsOptions.Name,
+                policy => policy
+                    .WithOrigins(corsOptions.Origins)
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials());
         });
 
         return builder;

@@ -6,45 +6,67 @@ namespace HelpDesk.Shared.Interfaces;
 
 public interface ITicketReader
 {
+    // GetAll
     Task<PagedResult<TicketData>> GetAllAsync(
         QueryParameters query,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
+    // Get Assigned
     Task<IReadOnlyCollection<TicketData>> GetAssignedAsync(
         Guid userId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
+    // Get
     Task<IReadOnlyCollection<TicketData>> GetAsync(
         string? search,
         int offset,
         int pageSize,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
-    Task<TicketData> GetByIdAsync(
+    // Get By ID
+    Task<TicketData?> GetByIdAsync(
         Guid ticketId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
+    // My tickets
     Task<IReadOnlyCollection<TicketData>> GetMyTicketsAsync(
         Guid userId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
+    // New Row
     Task<byte[]> GetNewRowAsync(
         Guid ticketId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
+    // State
     Task<(DateTimeOffset? AssignedAt, byte[] RowVersion)> GetStateAsync(
         Guid ticketId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
+    // Summary
     Task<TicketSummaryData> GetTicketSummaryAsync(
         CancellationToken cancellationToken);
 
+    // Ticket + Status
+    Task<Ticket?> GetTicketWithStatusAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken);
+
+    // Status
+    Task<string?> GetStatusNameAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken);
+
+    // Ticket + Priority
     Task<Ticket?> GetTicketWithPriorityAsync(
         Guid userId,
         Guid ticketId,
         CancellationToken cancellationToken);
 
-    Task<string> GetTicketPriorityNameAsync(
+    // Priority
+    Task<string?> GetTicketPriorityNameAsync(
         Guid userId,
         Guid ticketId,
         CancellationToken cancellationToken);

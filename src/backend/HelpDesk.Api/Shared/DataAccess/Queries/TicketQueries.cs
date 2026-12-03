@@ -12,12 +12,19 @@ public static class TicketQueries
     {
         return query.Select(t => new AdminTicketData
         {
-            TicketId = t.Id,
-            TicketNumber = t.Number,
-            TicketTitle = t.Title,
-            TicketSubject = t.Subject,
-            TicketStatus = t.Status.Name,
-            TicketPriority = t.Priority.Name,
+            Id = t.Id,
+            Number = t.Number,
+            Title = t.Title,
+            Subject = t.Subject,
+
+            Status = t.Status != null
+                ? t.Status.Name
+                : null,
+
+            Priority = t.Priority != null
+                ? t.Priority.Name
+                : null,
+
             AssignedById = t.AssignedById,
 
             AssignedByName = t.AssignedBy == null || t.AssignedBy.Employee == null
@@ -31,7 +38,7 @@ public static class TicketQueries
                 : t.AssignedTo.Employee.FullEnName,
 
             AssignedAt = t.AssignedAt,
-            TicketRowVersion = t.RowVersion
+            RowVersion = t.RowVersion
         });
     }
 
@@ -40,12 +47,19 @@ public static class TicketQueries
     {
         return query.Select(t => new TicketData
         {
-            TicketId = t.Id,
-            TicketNumber = t.Number,
-            TicketTitle = t.Title,
-            TicketSubject = t.Subject,
-            TicketStatus = t.Status.Name,
-            TicketPriority = t.Priority.Name,
+            Id = t.Id,
+            Number = t.Number,
+            Title = t.Title,
+            Subject = t.Subject,
+
+            Status = t.Status != null
+                ? t.Status.Name
+                : null,
+
+            Priority = t.Priority != null
+                ? t.Priority.Name
+                : null,
+
             CreatedById = t.CreatedById,
 
             CreatedByName = t.CreatedBy == null || t.CreatedBy.Employee == null
@@ -53,7 +67,7 @@ public static class TicketQueries
                 : t.CreatedBy.Employee.FullEnName ?? string.Empty,
 
             CreatedAt = t.CreatedAt,
-            TicketRowVersion = t.RowVersion
+            RowVersion = t.RowVersion
         });
     }
 
@@ -77,7 +91,7 @@ public static class TicketQueries
     }
 
     public static IQueryable<TicketAttachmentData> SelectTicketAttachmentData(
-    this IQueryable<Ticket> query)
+        this IQueryable<Ticket> query)
     {
         return query
             .SelectMany(
@@ -88,14 +102,14 @@ public static class TicketQueries
                 (x, attachment) => new TicketAttachmentData
                 {
                     // Parent ticket
-                    TicketId = x.ticket.Id,
-                    TicketCreatedById = x.ticket.CreatedById,
-                    TicketAssignedToId = x.ticket.AssignedToId,
-                    TicketDepartmentId = x.ticket.DepartmentId,
+                    Id = x.ticket.Id,
+                    CreatedById = x.ticket.CreatedById,
+                    AssignedToId = x.ticket.AssignedToId,
+                    DepartmentId = x.ticket.DepartmentId,
 
                     // Attachment
                     AttachmentId = attachment.Id,
-                    TicketCommentId = attachment.TicketCommentId,
+                    CommentId = attachment.TicketCommentId,
                     FileName = attachment.FileName,
                     ContentType = attachment.ContentType,
                     Size = attachment.Size,

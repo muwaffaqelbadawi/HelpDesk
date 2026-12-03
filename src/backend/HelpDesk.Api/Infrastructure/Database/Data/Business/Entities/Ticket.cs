@@ -12,12 +12,12 @@ public sealed class Ticket
     public string Subject { get; set; } = null!;
 
     // Domain link
-    public Guid StatusId { get; set; }
-    public TicketStatus Status { get; set; } = null!;
+    public Guid? StatusId { get; set; }
+    public TicketStatus? Status { get; set; } = null!;
 
     // Domain link
-    public Guid PriorityId { get; set; }
-    public TicketPriority Priority { get; set; } = null!;
+    public Guid? PriorityId { get; set; }
+    public TicketPriority? Priority { get; set; } = null!;
 
     // Department
     public Guid? DepartmentId { get; set; }
@@ -28,9 +28,11 @@ public sealed class Ticket
     public ApplicationUser CreatedBy { get; set; } = null!;
     public DateTimeOffset CreatedAt { get; set; }
 
-    // Assignation
+    // Assigned By
     public Guid? AssignedById { get; set; }
     public ApplicationUser? AssignedBy { get; set; }
+
+    // Assigned To
     public Guid? AssignedToId { get; set; }
     public ApplicationUser? AssignedTo { get; set; }
     public DateTimeOffset? AssignedAt { get; set; }
@@ -44,6 +46,8 @@ public sealed class Ticket
     public Guid? DeletedById { get; set; }
     public ApplicationUser? DeletedBy { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
+
+    // IsDeleted
     public bool IsDeleted { get; set; }
 
     // Close

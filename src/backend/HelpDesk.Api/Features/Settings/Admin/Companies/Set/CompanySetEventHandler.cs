@@ -5,7 +5,7 @@ public sealed class CompanySetEventHandler
     // post-operation handler
 
     public Task HandleAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

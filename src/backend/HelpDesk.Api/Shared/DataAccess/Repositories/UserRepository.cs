@@ -26,7 +26,7 @@ public sealed class UserRepository(
         Guid userId,
         UserHistoryType type,
         DateTimeOffset occurredAt,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var userHistory = new ApplicationUserHistory
         {
@@ -109,7 +109,8 @@ public sealed class UserRepository(
         if (user.Employee is not null)
         {
             var employee = await dbContext.Employees.FindAsync(
-                [user.Employee], cancellationToken);
+                [user.Employee],
+                cancellationToken);
 
             if (employee is not null)
             {
@@ -143,7 +144,7 @@ public sealed class UserRepository(
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<int> UpdateAsync(
+    public Task<int> UpdateAsync(
         Guid currentUserId,
         Guid userId,
         string userName,
@@ -155,7 +156,7 @@ public sealed class UserRepository(
         byte[] userRowVersion,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId
                 && u.Employee != null
                 && u.RowVersion == userRowVersion
@@ -171,7 +172,7 @@ public sealed class UserRepository(
                 cancellationToken);
     }
 
-    public async Task<int> UpdateAsync(
+    public Task<int> UpdateAsync(
         Guid userId,
         string userName,
         string email,
@@ -182,7 +183,7 @@ public sealed class UserRepository(
         byte[] userRowVersion,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId
                 && u.Employee != null
                 && u.RowVersion == userRowVersion
@@ -198,12 +199,12 @@ public sealed class UserRepository(
                 cancellationToken);
     }
 
-    public async Task<int> UpdatePasswordAsync(
+    public Task<int> UpdatePasswordAsync(
         Guid userId,
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(setters => setters
                     .SetProperty(u => u.LastPasswordChangedAt, now)
@@ -212,12 +213,12 @@ public sealed class UserRepository(
                 cancellationToken);
     }
 
-    public async Task<int> ResetPasswordAsync(
+    public Task<int> ResetPasswordAsync(
         Guid userId,
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(setters => setters
                     .SetProperty(u => u.LastPasswordChangedAt, now)
@@ -226,28 +227,67 @@ public sealed class UserRepository(
                 cancellationToken);
     }
 
-    //----- Settings -----
-
     // UpdateById (after settings)
-    public async Task<int> UpdateByIdAsync(
+    public Task<int> UpdateByIdAsync(
         Guid userId,
         Guid updaterUserId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(setters => setters
                     .SetProperty(u => u.UpdatedById, updaterUserId),
                 cancellationToken);
     }
 
+    //----- Settings -----
+
+    // UpdateFullEnName
+    public Task<int> UpdateFullEnNameAsync(
+        Guid userId,
+        string fullEnName,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Employees
+            .Where(e => e.UserId == userId)
+            .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(e => e.FullEnName, fullEnName),
+                cancellationToken);
+    }
+
+    // UpdateFullArName
+    public Task<int> UpdateFullArNameAsync(
+        Guid userId,
+        string fullArName,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Employees
+            .Where(e => e.UserId == userId)
+            .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(e => e.FullArName, fullArName),
+                cancellationToken);
+    }
+
+    // Status
+    public Task<int> UpdateStatusAsync(
+        Guid userId,
+        Guid statusId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+            .Where(e => e.Id == userId)
+            .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(u => u.StatusId, statusId),
+                cancellationToken);
+    }
+
     // TimeZone
-    public async Task<int> UpdateTimeZoneAsync(
+    public Task<int> UpdateTimeZoneAsync(
         Guid userId,
         Guid timeZoneId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(setters => setters
                     .SetProperty(u => u.TimeZoneId, timeZoneId),
@@ -255,12 +295,12 @@ public sealed class UserRepository(
     }
 
     // PreferredLanguage
-    public async Task<int> UpdatePreferredLanguageAsync(
+    public Task<int> UpdatePreferredLanguageAsync(
         Guid userId,
         Guid preferredLanguageId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(u => u.Id == userId)
             .ExecuteUpdateAsync(setters => setters
                     .SetProperty(u => u.PreferredLanguageId, preferredLanguageId),
@@ -268,12 +308,12 @@ public sealed class UserRepository(
     }
 
     // Branch
-    public async Task<int> UpdateBranchAsync(
+    public Task<int> UpdateBranchAsync(
         Guid userId,
         Guid branchId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Employees
+        return dbContext.Employees
             .Where(e => e.UserId == userId)
             .ExecuteUpdateAsync(
                 setters => setters
@@ -282,12 +322,12 @@ public sealed class UserRepository(
     }
 
     // Department
-    public async Task<int> UpdateDepartmentAsync(
+    public Task<int> UpdateDepartmentAsync(
         Guid userId,
         Guid departmentId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Employees
+        return dbContext.Employees
             .Where(e => e.UserId == userId)
             .ExecuteUpdateAsync(
                 setters => setters
@@ -296,12 +336,12 @@ public sealed class UserRepository(
     }
 
     // Sector
-    public async Task<int> UpdateSectorAsync(
+    public Task<int> UpdateSectorAsync(
         Guid userId,
         Guid sectorId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Employees
+        return dbContext.Employees
             .Where(e => e.UserId == userId)
             .ExecuteUpdateAsync(
                 setters => setters
@@ -310,12 +350,12 @@ public sealed class UserRepository(
     }
 
     // Company
-    public async Task<int> UpdateCompanyAsync(
+    public Task<int> UpdateCompanyAsync(
         Guid userId,
         Guid companyId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Employees
+        return dbContext.Employees
             .Where(e => e.UserId == userId)
             .ExecuteUpdateAsync(
                 setters => setters
@@ -324,12 +364,12 @@ public sealed class UserRepository(
     }
 
     // Country
-    public async Task<int> UpdateCountryAsync(
+    public Task<int> UpdateCountryAsync(
         Guid userId,
         Guid countryId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Employees
+        return dbContext.Employees
             .Where(e => e.UserId == userId)
             .ExecuteUpdateAsync(
                 setters => setters
@@ -337,15 +377,13 @@ public sealed class UserRepository(
                 cancellationToken);
     }
 
-
-
     // PhoneNumber
-    public async Task<int> UpdatePhoneNumberAsync(
+    public Task<int> UpdatePhoneNumberAsync(
         Guid userId,
         string phoneNumber,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Where(e => e.Id == userId)
             .ExecuteUpdateAsync(
                 setters => setters

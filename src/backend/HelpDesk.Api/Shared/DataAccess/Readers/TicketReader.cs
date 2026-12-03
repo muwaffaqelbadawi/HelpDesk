@@ -13,7 +13,7 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
 {
     public async Task<PagedResult<TicketData>> GetAllAsync(
         QueryParameters query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var queryable = dbContext.Tickets.AsQueryable();
 
@@ -39,7 +39,7 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
 
     public async Task<IReadOnlyCollection<TicketData>> GetAssignedAsync(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return await dbContext.Tickets
             .AsNoTracking()
@@ -53,7 +53,7 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
         string? search,
         int offset,
         int pageSize,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var query = dbContext.Tickets
             .AsNoTracking();
@@ -71,20 +71,20 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<TicketData> GetByIdAsync(
+    public Task<TicketData?> GetByIdAsync(
         Guid ticketId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
-        return await dbContext.Tickets
+        return dbContext.Tickets
             .AsNoTracking()
             .Where(t => t.Id == ticketId)
             .SelectTicketData()
-            .SingleAsync(cancellationToken);
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyCollection<TicketData>> GetMyTicketsAsync(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return await dbContext.Tickets
             .AsNoTracking()
@@ -94,12 +94,11 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<byte[]> GetNewRowAsync(
+    public Task<byte[]> GetNewRowAsync(
         Guid ticketId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
-        return await dbContext.Tickets
-            .AsNoTracking()
+        return dbContext.Tickets
             .Where(t => t.Id == ticketId)
             .Select(t => t.RowVersion)
             .SingleAsync(cancellationToken);
@@ -107,10 +106,9 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
 
     public async Task<(DateTimeOffset? AssignedAt, byte[] RowVersion)> GetStateAsync(
         Guid ticketId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var state = await dbContext.Tickets
-            .AsNoTracking()
             .Where(t => t.Id == ticketId)
             .Select(t => new
             {
@@ -127,10 +125,38 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
         CancellationToken cancellationToken)
     {
         return await dbContext.Tickets
-            .AsNoTracking()
             .SelectTicketSummaryData(cancellationToken);
     }
 
+    // Ticket + Status
+    public async Task<Ticket?> GetTicketWithStatusAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Tickets
+            .Include(t => t.Status)
+            .Include(t => t.CreatedBy)
+            .SingleOrDefaultAsync(
+                t => t.Id == ticketId
+                  && t.CreatedById == userId,
+                cancellationToken);
+    }
+
+    // Status
+    public Task<string?> GetStatusNameAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Tickets
+            .Where(t => t.Id == ticketId
+                    && t.CreatedById == userId)
+            .Select(t => t.Status!.Name)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    // Ticket + Priority
     public async Task<Ticket?> GetTicketWithPriorityAsync(
         Guid userId,
         Guid ticketId,
@@ -145,16 +171,16 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
                 cancellationToken);
     }
 
-    public async Task<string> GetTicketPriorityNameAsync(
+    // Priority
+    public async Task<string?> GetTicketPriorityNameAsync(
         Guid userId,
         Guid ticketId,
         CancellationToken cancellationToken)
     {
         return await dbContext.Tickets
-            .AsNoTracking()
             .Where(t => t.Id == ticketId
                     && t.CreatedById == userId)
-            .Select(t => t.Priority.Name)
-            .SingleAsync(cancellationToken);
+            .Select(t => t.Priority!.Name)
+            .SingleOrDefaultAsync(cancellationToken);
     }
 }

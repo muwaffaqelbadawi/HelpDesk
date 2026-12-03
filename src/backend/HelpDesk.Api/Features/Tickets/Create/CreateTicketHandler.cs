@@ -1,6 +1,4 @@
 ﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
-using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.TicketPriorities;
-using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.TicketStatuses;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
@@ -55,6 +53,12 @@ public sealed class CreateTicketHandler
         var ticketNumber = await _numberingService.GetNextTicketNumberAsync(
             cancellationToken);
 
+        // user
+        var user = await _userReader.GetUserWithDepartmentAsync(
+            userId,
+            cancellationToken)
+                ?? throw new UserNotFoundException();
+
         // Ticket
         var ticket = new Ticket
         {
@@ -62,10 +66,9 @@ public sealed class CreateTicketHandler
             Number = ticketNumber,
             Title = command.TicketTitle,
             Subject = command.TicketSubject,
-            StatusId = TicketStatusIds.Open,
-            PriorityId = TicketPriorityIds.Medium,
             CreatedById = userId,
             CreatedAt = now,
+            DepartmentId = user.Employee?.DepartmentId
         };
 
         // ticket ID
@@ -132,7 +135,7 @@ public sealed class CreateTicketHandler
                 {
                     await _attachmentStorage.DeleteAsync(
                         storageKey,
-                        CancellationToken.None);
+                        cancellationToken);
                 }
                 catch (Exception cleanupException)
                 {
@@ -149,17 +152,14 @@ public sealed class CreateTicketHandler
         // Ticket reader
         var ticketData = await _ticketReader.GetByIdAsync(
             ticketId,
-            cancellationToken);
+            cancellationToken)
+                ?? throw new TicketNotFoundException();
 
         // Successful log
         _logger.LogInformation("Ticket created successfully: {ticket}" +
             "by user: {userId}.",
             ticketId,
             userId);
-
-        // Retrieve current user for domain event
-        var user = await _userReader.GetUserAsync(userId.ToString())
-            ?? throw new AuthenticationRequiredException();
 
         // Domain event
         await _dispatcher.DispatchAsync(

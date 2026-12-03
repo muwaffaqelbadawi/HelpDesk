@@ -5,7 +5,7 @@ public class BranchSetEventHandler
     // post-operation handler
 
     public Task HandleAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

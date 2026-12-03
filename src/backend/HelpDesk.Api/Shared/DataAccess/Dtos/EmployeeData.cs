@@ -4,7 +4,7 @@ public sealed class EmployeeData
 {
     public Guid EmployeeId { get; init; }
     public string EmployeeNumber { get; init; } = null!;
-    public string? FullEnName { get; init; } = null!;
+    public string? FullEnName { get; init; }
     public string? FullArName { get; init; }
     public string? JobTitle { get; init; }
     public Guid? DepartmentId { get; init; }

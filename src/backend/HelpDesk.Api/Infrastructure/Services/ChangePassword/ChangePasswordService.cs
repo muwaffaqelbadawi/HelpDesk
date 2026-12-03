@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Identity;
 namespace HelpDesk.Infrastructure.Services.ChangePassword;
 
 public sealed class ChangePasswordService(
-    UserManager<ApplicationUser> userManager) : IChangePasswordService
+    UserManager<ApplicationUser> userManager)
+        : IChangePasswordService
 {
     public async Task<IdentityResult> ChangePasswordAsync(
         ApplicationUser user,

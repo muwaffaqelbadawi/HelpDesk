@@ -53,7 +53,7 @@ public sealed class EmailService(
         string changePasswordLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.SuperadminWelcomeEmail,
@@ -83,7 +83,7 @@ public sealed class EmailService(
         string changePasswordLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.LoginEmail,
@@ -112,7 +112,7 @@ public sealed class EmailService(
         string confirmationLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.ConfirmationEmail,
@@ -139,7 +139,7 @@ public sealed class EmailService(
         string resetCode,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.PasswordResetCodeEmail,
@@ -166,7 +166,7 @@ public sealed class EmailService(
         string resetLink,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.PasswordResetLinkEmail,
@@ -191,7 +191,7 @@ public sealed class EmailService(
         string recipientEmail,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.TestEmail,
@@ -270,7 +270,7 @@ public sealed class EmailService(
         string htmlBody,
         string traceId,
         string correlationId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var message = new MimeMessage();
 

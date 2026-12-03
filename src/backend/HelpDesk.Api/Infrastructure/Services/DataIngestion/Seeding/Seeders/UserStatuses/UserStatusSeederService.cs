@@ -1,7 +1,7 @@
-﻿using HelpDesk.Infrastructure.Logging;
-using HelpDesk.Infrastructure.Database.Data.Business.Entities;
+﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+using HelpDesk.Infrastructure.Logging;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Dtos;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Registry;
 using HelpDesk.Shared.Interfaces;
@@ -20,7 +20,7 @@ public sealed class UserStatusSeederService(
     public int Order => DataSeederOrder.Auth;
 
     public async Task SeedAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var identity = SeedRegistry.UserStatuses;
 

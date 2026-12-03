@@ -6,6 +6,8 @@ builder.AddApplicationServices();
 
 var app = builder.Build();
 
-await app.UseApplication();
+await app.InitializeDatabaseAsync(CancellationToken.None);
+
+app.UseApplication();
 
 app.Run();

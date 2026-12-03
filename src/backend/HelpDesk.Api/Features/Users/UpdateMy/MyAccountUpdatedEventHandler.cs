@@ -8,7 +8,7 @@ public sealed class MyAccountUpdatedEventHandler(IUserRepository repository)
 {
     public Task HandleAsync(
         MyAccountUpdatedEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         return repository.AddToHistory(
             userId: @event.User.Id,

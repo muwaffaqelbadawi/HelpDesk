@@ -14,8 +14,7 @@ public sealed class GetAllDepartmentsHandler(
         var userId = userContext.UserId;
 
         var departments = await userReader
-            .GetAllActiveDepartmentsAsync(
-                cancellationToken);
+            .GetAllActiveDepartmentsAsync(cancellationToken);
 
         logger.LogInformation("All departments retrieved successfully by user: {userId}",
             userId);

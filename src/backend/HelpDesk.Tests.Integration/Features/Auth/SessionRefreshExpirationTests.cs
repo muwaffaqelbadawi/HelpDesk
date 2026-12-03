@@ -1,6 +1,7 @@
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Tests.Integration.Collections;
 using HelpDesk.Tests.Integration.Fixtures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,15 +9,8 @@ using Xunit;
 
 namespace HelpDesk.Tests.Integration.Features.Auth;
 
-[CollectionDefinition(nameof(SessionRefreshExpirationCollection), DisableParallelization = true)]
-public sealed class SessionRefreshExpirationCollection
-{
-}
-
-[Collection(nameof(SessionRefreshExpirationCollection))]
-public sealed class SessionRefreshExpirationTests(
-    HelpDeskApplicationFactory factory)
-        : IClassFixture<HelpDeskApplicationFactory>
+[Collection(nameof(IntegrationTestCollection))]
+public sealed class SessionRefreshExpirationTests(HelpDeskApplicationFactory factory)
 {
     [Fact]
     public async Task Should_sync_all_active_refresh_tokens_to_monotonic_session_expiration()

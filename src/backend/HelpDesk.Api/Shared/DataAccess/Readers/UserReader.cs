@@ -14,17 +14,77 @@ public sealed class UserReader(
     AppDbContext dbContext)
         : IUserReader
 {
+    // MustResetPassword flag
+    public Task<bool> GetMustResetPasswordAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.MustResetPassword)
+            .SingleAsync(cancellationToken);
+    }
+
+    // User
     public Task<ApplicationUser?> GetUserAsync(string userId)
     {
         return userManager.FindByIdAsync(userId);
     }
 
-    // User + TimeZone
-    public async Task<ApplicationUser?> GetUserWithTimeZoneAsync(
+    // User + FullEnName
+    public Task<UserWithFullEnNameData?> GetUserWithFullEnNameAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
+        .Where(u => u.Id == userId)
+        .Select(u => new UserWithFullEnNameData
+        {
+            User = u,
+            FullEnName = u.Employee == null
+                ? null
+                : u.Employee.FullArName
+        })
+        .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    // User + FullArName
+    public Task<UserWithFullArNameData?> GetUserWithFullArNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+        .AsNoTracking()
+        .Where(u => u.Id == userId)
+        .Select(u => new UserWithFullArNameData
+        {
+            User = u,
+            FullArName = u.Employee == null
+                ? null
+                : u.Employee.FullArName
+        })
+        .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    // User + Status
+    public Task<ApplicationUser?> GetUserWithStatusAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+            .AsNoTracking()
+            .Include(u => u.Status)
+            .SingleOrDefaultAsync(
+                u => u.Id == userId,
+                cancellationToken);
+    }
+
+    // User + TimeZone
+    public Task<ApplicationUser?> GetUserWithTimeZoneAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
             .Include(u => u.TimeZone)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
@@ -50,7 +110,7 @@ public sealed class UserReader(
     {
         return await dbContext.Users
             .Include(u => u.Employee)
-            .ThenInclude(sector => sector!.Sector)
+            .ThenInclude(e => e!.Sector)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
@@ -63,20 +123,21 @@ public sealed class UserReader(
     {
         return await dbContext.Users
             .Include(u => u.Employee)
-            .ThenInclude(branch => branch!.Branch)
+            .ThenInclude(e => e!.Branch)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
     }
 
     // User + Department
-    public async Task<ApplicationUser?> GetUserWithDepartmentAsync(
+    public Task<ApplicationUser?> GetUserWithDepartmentAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
+            .AsNoTracking()
             .Include(u => u.Employee)
-            .ThenInclude(department => department!.Department)
+                .ThenInclude(e => e!.Department)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
@@ -89,7 +150,7 @@ public sealed class UserReader(
     {
         return await dbContext.Users
             .Include(u => u.Employee)
-            .ThenInclude(company => company!.Company)
+            .ThenInclude(e => e!.Company)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
@@ -102,7 +163,7 @@ public sealed class UserReader(
     {
         return await dbContext.Users
             .Include(u => u.Employee)
-            .ThenInclude(country => country!.Country)
+            .ThenInclude(e => e!.Country)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
@@ -115,10 +176,27 @@ public sealed class UserReader(
     {
         return await dbContext.Users
             .Include(u => u.Employee)
-            .ThenInclude(employee => employee!.Country)
+            .ThenInclude(e => e!.Country)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
+    }
+
+    // User + TicketStatus
+    public Task<UserTicketStatus?> GetUserWithTicketStatusAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Tickets
+            .Where(t => t.Id == ticketId &&
+                        t.CreatedById == userId)
+            .Select(t => new UserTicketStatus
+            {
+                User = t.CreatedBy,
+                StatusName = t.Status!.Name
+            })
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public Task<ApplicationUser?> GetUserByEmailAsync(string email)
@@ -155,42 +233,11 @@ public sealed class UserReader(
             TotalPages: totalPages);
     }
 
-    public async Task<IReadOnlyList<UserAccountData>> GetAsync(
-        string? search,
-        int offset,
-        int pageSize,
-        CancellationToken cancellationToken)
-    {
-        //var query = dbContext.Users
-        //    .AsNoTracking();
-
-        //if (!string.IsNullOrWhiteSpace(search))
-        //{
-        //    query = query.Where(u =>
-        //        (u.UserName != null && u.UserName.Contains(search)) ||
-        //        (u.Email != null && u.Email.Contains(search)) ||
-        //        (u.Employee != null && (
-        //            u.Employee.Number.Contains(search) ||
-        //            u.Employee.FullEnName.Contains(search) ||
-        //            (u.Employee.FullArName != null &&
-        //             u.Employee.FullArName.Contains(search)))));
-        //}
-
-        //return await query
-        //    .SelectUserAccount()
-        //    .Skip(offset)
-        //    .Take(pageSize)
-        //    .ToListAsync(cancellationToken);
-
-        throw new NotImplementedException();
-    }
-
-    public async Task<UserAccountData> GetByIdAsync(
+    public Task<UserAccountData> GetByIdAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
-            .AsNoTracking()
+        return dbContext.Users
             .Where(u => u.Id == userId)
             .SelectUserAccount()
             .SingleAsync(cancellationToken);
@@ -222,12 +269,33 @@ public sealed class UserReader(
 
     // ----- Seeders -----
 
+    // Get user FullEnName
+    public Task<string?> GetFullEnNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Employees
+            .Where(e => e.UserId == userId)
+            .Select(e => e.FullEnName)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    // Get user FullArName
+    public Task<string?> GetFullArNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Employees
+            .Where(e => e.UserId == userId)
+            .Select(e => e.FullArName)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     // TimeZone (GetAllActive)
     public async Task<IReadOnlyCollection<SeedData>> GetAllActiveTimeZonesAsync(
         CancellationToken cancellationToken)
     {
         return await dbContext.TimeZones
-            .AsNoTracking()
             .Where(t => t.IsActive)
             .OrderBy(t => t.Name)
             .Select(t => new SeedData
@@ -254,7 +322,6 @@ public sealed class UserReader(
         CancellationToken cancellationToken)
     {
         return await dbContext.Languages
-            .AsNoTracking()
             .Where(l => l.IsActive)
             .OrderBy(l => l.Name)
             .Select(l => new SeedData
@@ -281,7 +348,6 @@ public sealed class UserReader(
         CancellationToken cancellationToken)
     {
         return await dbContext.Sectors
-            .AsNoTracking()
             .Where(s => s.IsActive)
             .OrderBy(s => s.Name)
             .Select(s => new SeedData
@@ -308,7 +374,6 @@ public sealed class UserReader(
         CancellationToken cancellationToken)
     {
         return await dbContext.Departments
-            .AsNoTracking()
             .Where(d => d.IsActive)
             .OrderBy(d => d.Name)
             .Select(d => new SeedData
@@ -330,12 +395,22 @@ public sealed class UserReader(
             cancellationToken);
     }
 
+    // Get user department
+    public async Task<Guid?> GetUserDepartmentIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Departments
+            .Where(d => d.Employees.Any(e => e.UserId == userId))
+            .Select(d => (Guid?)d.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     // Branch (GetAllActive)
     public async Task<IReadOnlyCollection<SeedData>> GetAllActiveBranchesAsync(
         CancellationToken cancellationToken)
     {
         return await dbContext.Branches
-            .AsNoTracking()
             .Where(d => d.IsActive)
             .OrderBy(d => d.Name)
             .Select(d => new SeedData
@@ -357,26 +432,11 @@ public sealed class UserReader(
             cancellationToken);
     }
 
-    public async Task<Guid?> GetUserDepartmentIdAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        // Scalar projection
-        // Instead of fetching the entire department record
-
-        return await dbContext.Departments
-            .AsNoTracking()
-            .Where(d => d.Employees.Any(e => e.UserId == userId))
-            .Select(d => (Guid?)d.Id)
-            .SingleOrDefaultAsync(cancellationToken);
-    }
-
     // Company (GetAllActive)
     public async Task<IReadOnlyCollection<SeedData>> GetAllActiveCompaniesAsync(
         CancellationToken cancellationToken)
     {
         return await dbContext.Companies
-            .AsNoTracking()
             .Where(d => d.IsActive)
             .OrderBy(d => d.Name)
             .Select(d => new SeedData
@@ -403,7 +463,6 @@ public sealed class UserReader(
         CancellationToken cancellationToken)
     {
         return await dbContext.Countries
-            .AsNoTracking()
             .Where(c => c.IsActive)
             .OrderBy(c => c.Name)
             .Select(c => new SeedData
@@ -423,5 +482,16 @@ public sealed class UserReader(
             .AnyAsync(
                 c => c.Id == countryId && c.IsActive,
                 cancellationToken);
+    }
+
+    // User Status
+    public Task<string?> GetStatusNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.Status == null ? null : u.Status.Name)
+            .SingleOrDefaultAsync(cancellationToken);
     }
 }

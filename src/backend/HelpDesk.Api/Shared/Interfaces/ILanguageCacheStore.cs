@@ -5,5 +5,5 @@ namespace HelpDesk.Shared.Interfaces;
 public interface ILanguageCacheStore
 {
     Task<IReadOnlyCollection<SeedData>> GetAsync(
-       CancellationToken cancellationToken = default);
+       CancellationToken cancellationToken);
 }

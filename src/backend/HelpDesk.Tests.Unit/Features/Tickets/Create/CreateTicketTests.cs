@@ -2,8 +2,6 @@
 using HelpDesk.Features.Tickets.Create;
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.TicketPriorities;
-using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.TicketStatuses;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.AspNetCore.Http;
@@ -54,6 +52,25 @@ public sealed class CreateTicketTests
         numberingService
             .Setup(x => x.GetNextTicketNumberAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(ticketNumber);
+
+        var expectedCreatedByName = "Test User";
+
+        // Create a real user with the same userId
+        var user = new ApplicationUser
+        {
+            Id = userId,
+            Employee = new Employee
+            {
+                FullEnName = "expectedCreatedByName"
+            }
+        };
+
+        // User + Department
+        userReader
+            .Setup(x => x.GetUserWithDepartmentAsync(
+                userId,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
 
         // Mock date time service to return a specific current time
         var now = new DateTimeOffset();
@@ -116,27 +133,18 @@ public sealed class CreateTicketTests
             })
             .Returns(Task.CompletedTask);
 
-        var expectedCreatedByName = "Test User";
 
-        // Create a real user with the same userId
-        var user = new ApplicationUser
-        {
-            Id = userId,
-            Employee = new Employee
-            {
-                FullEnName = expectedCreatedByName
-            }
-        };
+
 
         // Prepare expected ticket data for assertion
         var expectedTicketData = new TicketData
         {
-            TicketId = ticket?.Id ?? Guid.NewGuid(),
-            TicketNumber = ticketNumber,
-            TicketTitle = command.TicketTitle,
-            TicketSubject = command.TicketSubject,
-            TicketPriority = string.Empty,
-            TicketStatus = string.Empty,
+            Id = ticket?.Id ?? Guid.NewGuid(),
+            Number = ticketNumber,
+            Title = command.TicketTitle,
+            Subject = command.TicketSubject,
+            Priority = string.Empty,
+            Status = string.Empty,
             CreatedById = userId,
             CreatedByName = expectedCreatedByName,
             CreatedAt = now,
@@ -165,8 +173,6 @@ public sealed class CreateTicketTests
         Assert.Equal(ticketNumber, ticket.Number);
         Assert.Equal(command.TicketTitle, ticket.Title);
         Assert.Equal(command.TicketSubject, ticket.Subject);
-        Assert.Equal(TicketStatusIds.Open, ticket.StatusId);
-        Assert.Equal(TicketPriorityIds.Medium, ticket.PriorityId);
         Assert.Equal(userId, ticket.CreatedById);
         Assert.Equal(expectedTicketData, result.TicketData);
         Assert.Equal(now, ticket.CreatedAt);

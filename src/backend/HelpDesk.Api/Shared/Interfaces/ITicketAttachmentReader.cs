@@ -7,5 +7,5 @@ public interface ITicketAttachmentReader
     Task<TicketAttachmentData> GetByIdAsync(
         Guid ticketId,
         Guid attachmentId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }

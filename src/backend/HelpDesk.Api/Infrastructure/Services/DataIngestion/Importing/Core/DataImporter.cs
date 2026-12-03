@@ -6,7 +6,7 @@ namespace HelpDesk.Infrastructure.Services.DataIngestion.Importing.Core;
 public abstract class DataImporter<TSource, TEntity>
 {
     public async Task<ImportResult> ImportAsync(
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
 

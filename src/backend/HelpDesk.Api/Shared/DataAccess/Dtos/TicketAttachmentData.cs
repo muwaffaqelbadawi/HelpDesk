@@ -3,18 +3,18 @@
 public sealed class TicketAttachmentData
 {
     // Parent ticket information
-    public Guid TicketId { get; init; }
+    public Guid Id { get; init; }
 
-    public Guid TicketCreatedById { get; init; }
+    public Guid CreatedById { get; init; }
 
-    public Guid? TicketAssignedToId { get; init; }
+    public Guid? AssignedToId { get; init; }
 
-    public Guid? TicketDepartmentId { get; init; }
+    public Guid? DepartmentId { get; init; }
 
     // Attachment information
     public Guid AttachmentId { get; init; }
 
-    public Guid TicketCommentId { get; init; }
+    public Guid CommentId { get; init; }
 
     public string FileName { get; init; } = null!;
 

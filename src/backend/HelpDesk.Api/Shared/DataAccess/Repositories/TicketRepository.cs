@@ -51,7 +51,7 @@ public sealed class TicketRepository(AppDbContext dbContext) : ITicketRepository
         Guid ticketId,
         TicketHistoryType type,
         DateTimeOffset occurredAt,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var ticketHistory = new TicketHistory
         {
@@ -121,8 +121,24 @@ public sealed class TicketRepository(AppDbContext dbContext) : ITicketRepository
             cancellationToken);
     }
 
-    // TicketPriority
-    public async Task<int> UpdateTicketPriorityAsync(
+    // Status
+    public async Task<int> UpdateStatusAsync(
+        Guid userId,
+        Guid ticketId,
+        Guid statusId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Tickets
+            .Where(e => e.CreatedById == userId
+                    && e.Id == ticketId)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(e => e.StatusId, statusId),
+                cancellationToken);
+    }
+
+    // Priority
+    public async Task<int> UpdatePriorityAsync(
         Guid userId,
         Guid ticketId,
         Guid priorityId,

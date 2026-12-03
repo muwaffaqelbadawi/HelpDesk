@@ -2,5 +2,4 @@
 
 namespace HelpDesk.Features.Tickets.Assign;
 
-public sealed record AssignTicketResponse(
-    TicketData TicketData);
+public sealed record AssignTicketResponse(TicketData TicketData);

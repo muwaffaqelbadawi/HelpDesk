@@ -6,7 +6,7 @@ public static class SeedDataServiceExtension
 {
     public static async Task<WebApplication> SeedDatabaseAsync(
         this WebApplication app,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         using var scope = app.Services.CreateScope();
 

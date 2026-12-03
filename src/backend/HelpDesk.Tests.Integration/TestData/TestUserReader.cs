@@ -7,6 +7,13 @@ namespace HelpDesk.Tests.Integration.TestData;
 
 internal sealed class TestUserReader(ApplicationUser user) : IUserReader
 {
+    public Task<bool> GetMustResetPasswordAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<ApplicationUser?> GetUserAsync(string userId)
     {
         return Task.FromResult<ApplicationUser?>(user);
@@ -26,37 +33,28 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
 
     public Task<PagedResult<UserAccountData>> GetAllAsync(
         QueryParameters query,
-        CancellationToken cancellationToken = default)
-    {
-        throw new NotSupportedException();
-    }
-
-    public Task<IReadOnlyList<UserAccountData>> GetAsync(
-        string? search,
-        int offset,
-        int pageSize,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         throw new NotSupportedException();
     }
 
     public Task<UserAccountData> GetByIdAsync(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         throw new NotSupportedException();
     }
 
     public Task<UserAccountRowVersionData> GetNewRowVersionAsync(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         throw new NotSupportedException();
     }
 
     public Task<bool> IsEmployee(
         Guid userId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         throw new NotSupportedException();
     }
@@ -214,6 +212,55 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
     }
 
     public Task<IReadOnlyCollection<SeedData>> GetAllActiveLanguagesAsync(
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<UserWithFullEnNameData?> GetUserWithFullEnNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<UserWithFullArNameData?> GetUserWithFullArNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string?> GetFullEnNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string?> GetFullArNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<UserTicketStatus?> GetUserWithTicketStatusAsync(
+        Guid userId,
+        Guid ticketId, CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string?> GetStatusNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<ApplicationUser?> GetUserWithStatusAsync(
+        Guid userId,
         CancellationToken cancellationToken)
     {
         throw new NotImplementedException();

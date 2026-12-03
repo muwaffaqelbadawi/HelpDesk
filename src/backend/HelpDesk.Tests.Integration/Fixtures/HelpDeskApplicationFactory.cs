@@ -33,7 +33,7 @@ public sealed class HelpDeskApplicationFactory
                     ["DataImport:CountriesPath"] =
                         "Infrastructure/Services/DataIngestion/Importing/Importers/Countries/data/countries.json",
                     ["DataImport:TimeZonesPath"] =
-                        "Infrastructure/Services/DataIngestion/Importing/Importers/Timezones/data/timezone-names.json"
+                        "Infrastructure/Services/DataIngestion/Importing/Importers/TimeZones/data/timezone-names.json"
                 });
         });
 

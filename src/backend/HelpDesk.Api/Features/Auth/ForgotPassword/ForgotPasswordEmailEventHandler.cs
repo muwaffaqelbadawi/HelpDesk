@@ -18,7 +18,7 @@ public sealed class ForgotPasswordEmailEventHandler(
 {
     public async Task HandleAsync(
         PasswordForgottenEvent @event,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         logger.LogInformation("{handler}: Handling login event for user {UserId}",
             nameof(ForgotPasswordEmailEventHandler),

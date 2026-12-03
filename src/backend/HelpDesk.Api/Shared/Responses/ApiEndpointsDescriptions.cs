@@ -33,10 +33,10 @@ public static class ApiEndpointsDescriptions
     public const string ForgetPassword = "Forget the user password.";
 
     // Revoke Token
-    public const string RevokeToken = "revoke the user token.";
+    public const string RevokeToken = "Revoke the user token.";
 
     // Reset Password
-    public const string ResetPassword = "reset the user password.";
+    public const string ResetPassword = "Reset the user password.";
 
 
     // ----- Settings -----
@@ -85,25 +85,34 @@ public static class ApiEndpointsDescriptions
     public const string SetBranch = "Set user branch.";
 
     // Tickets
-    public const string SetTicketPriority = "Set user ticket priority.";
+    public const string SetTicketStatus = "Set ticket status.";
+    public const string SetTicketPriority = "Set ticket priority.";
     public const string GetAllTickets = "Get all tickets.";
-    public const string GetTickets = "Get user tickets.";
+    public const string GetTickets = "Get tickets.";
     public const string CreateTicket = "Create a ticket.";
-    public const string UpdateTicket = "Update user ticket.";
-    public const string DeleteTicket = "Delete user ticket.";
-    public const string DownloadAttachment = "download user attachment.";
+    public const string UpdateTicket = "Update ticket.";
+    public const string DeleteTicket = "Delete ticket.";
+    public const string DownloadAttachment = "download attachment.";
     public const string TicketSummary = "Get ticket summary.";
     public const string GetTicketById = "Get ticket by ID.";
-    public const string AssignTicket = "Assign a ticket to user.";
-    public const string GetAssignedTickets = "Get user assigned tickets.";
+    public const string AssignTicket = "Assign ticket.";
+    public const string GetAssignedTickets = "Get assigned tickets.";
+    public const string GetTicketPriority = "Get ticket priority.";
+    public const string GetTicketStatus = "Get ticket status.";
 
     // Users
     public const string GetUserAccount = "Get the user account.";
     public const string UpdateUserAccount = "Update the user account.";
     public const string GetAllUsers = "Get all users.";
     public const string GetUserById = "Get user ID.";
+    public const string GetUserStatus = "Get user status.";
     public const string CreateUser = "Create a user account";
     public const string DeleteUser = "Delete a user account";
+    public const string GetFullEnName = "Get user English name";
+    public const string SetFullEnName = "Set user English name";
+    public const string GetFullArName = "Get user Arabic name";
+    public const string SetFullArName = "Set use Arabic name";
+    public const string SetUserStatus = "Set user status name";
 
     // DataImport
     public const string ImportData = "Import the data from attached storage.";

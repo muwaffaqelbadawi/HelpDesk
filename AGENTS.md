@@ -23,7 +23,7 @@ This is the repository-level starting point for coding agents working in HelpDes
 3. Make the smallest change that addresses the task and keep unrelated work untouched.
 4. Run the relevant verification described in `SKILL.md`; report checks that could not be run and why.
 
-For API integration tests, inspect and reuse the established `Fixtures/` and `TestData/` patterns before adding helpers or test infrastructure. The canonical guidance, including the current factory and test-data responsibilities, is in the integration-testing section of [SKILL.md](SKILL.md).
+For API integration tests, inspect and reuse the established `Fixtures/` and `TestData/` patterns before adding helpers or test infrastructure. Integration-test classes sharing `HelpDeskApplicationFactory` and its database must join the `IntegrationTestCollection` collection, which owns the shared factory; do not add `IClassFixture<HelpDeskApplicationFactory>` or create individual factory fixtures. This convention applies only to tests sharing that factory and database. The canonical guidance, including the current factory and test-data responsibilities, is in the integration-testing section of [SKILL.md](SKILL.md).
 
 ## Anonymous endpoint convention
 
