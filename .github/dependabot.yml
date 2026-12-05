@@ -3,7 +3,7 @@ version: 2
 updates:
   # .NET
   - package-ecosystem: "nuget"
-    directory: "/backend/src"
+    directory: "/src/backend/"
     schedule:
       interval: "weekly"
     ignore:
