@@ -12,7 +12,7 @@ updates:
 
   # Angular
   - package-ecosystem: "npm"
-    directory: "/frontend/HelpDesk.Client"
+    directory: "./../src/frontend/HelpDesk.Client/"
     schedule:
       interval: "weekly"
 
