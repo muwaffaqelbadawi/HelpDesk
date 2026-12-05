@@ -26,7 +26,3 @@ updates:
       ngrx:
         patterns:
           - "@ngrx/*"
-
-    ignore:
-      - dependency-name: "typescript"
-        versions: [">=6.0.0"]
