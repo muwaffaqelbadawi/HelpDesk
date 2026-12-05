@@ -75,8 +75,8 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "ssl": true,
-            "sslCert": "../../dev_certificate/cert.pem",
-            "sslKey": "../../dev_certificate/key.pem"
+            "sslCert": "../../../dev_certificate/cert.pem",
+            "sslKey": "../../../dev_certificate/key.pem"
           },
           "configurations": {
             "production": {
