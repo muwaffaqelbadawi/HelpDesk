@@ -199,7 +199,8 @@ public sealed class UserRepository(
                 cancellationToken);
     }
 
-    public Task<int> UpdatePasswordAsync(
+    // update password-related properties
+    public Task<int> UpdatePasswordRelatedPropertiesAsync(
         Guid userId,
         DateTimeOffset now,
         CancellationToken cancellationToken)

@@ -19,9 +19,10 @@ public sealed class AdminResetPasswordTests
         var userContext = new Mock<IUserContext>();
         var resetPasswordService = new Mock<IResetPasswordService>();
         var userRepository = new Mock<IUserRepository>();
-        var tokenService = new Mock<ITokenService>();
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var userSessionRepository = new Mock<IUserSessionRepository>();
+        var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<AdminResetPasswordHandler>>();
 
@@ -30,9 +31,10 @@ public sealed class AdminResetPasswordTests
             userContext.Object,
             resetPasswordService.Object,
             userRepository.Object,
-            tokenService.Object,
             userReader.Object,
             dateTimeService.Object,
+            userSessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -76,6 +78,20 @@ public sealed class AdminResetPasswordTests
         dateTimeService
             .Setup(x => x.UtcNow)
             .Returns(now);
+
+        userSessionRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        refreshTokenRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
 
         // access token
         var accessToken = "access_token";
@@ -126,15 +142,6 @@ public sealed class AdminResetPasswordTests
                 user,
                 It.IsAny<CancellationToken>()));
 
-        // token service
-        tokenService
-            .Setup(x => x.IssueAfterResetPasswordAsync(
-                user,
-                sessionId,
-                now,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(tokenResult);
-
         // user reader
         userReader
             .Setup(x => x.GetByIdAsync(
@@ -143,7 +150,7 @@ public sealed class AdminResetPasswordTests
             .ReturnsAsync(userAccountData);
 
         // Act
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             CancellationToken.None);
 

@@ -1,7 +1,6 @@
 using HelpDesk.Features.Auth.ChangePassword;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Tests.Integration.Collections;
 using HelpDesk.Tests.Integration.Fixtures;
@@ -57,17 +56,23 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
             }
 
             await using var verifyScope = factory.Services.CreateAsyncScope();
+
             var userManager = verifyScope.ServiceProvider
                 .GetRequiredService<UserManager<ApplicationUser>>();
+
             var updatedUser = await userManager.FindByIdAsync(
                 testUser.UserId.ToString());
 
             Assert.NotNull(updatedUser);
+
             Assert.NotEqual(originalPasswordHash, updatedUser.PasswordHash);
+
             Assert.NotEqual(originalSecurityStamp, updatedUser.SecurityStamp);
+
             Assert.True(await userManager.CheckPasswordAsync(
                 updatedUser,
                 NewPassword));
+
             Assert.False(await userManager.CheckPasswordAsync(
                 updatedUser,
                 CurrentPassword));
@@ -115,17 +120,23 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
             }
 
             await using var verifyScope = factory.Services.CreateAsyncScope();
+
             var userManager = verifyScope.ServiceProvider
                 .GetRequiredService<UserManager<ApplicationUser>>();
+
             var unchangedUser = await userManager.FindByIdAsync(
                 testUser.UserId.ToString());
 
             Assert.NotNull(unchangedUser);
+
             Assert.Equal(originalPasswordHash, unchangedUser.PasswordHash);
+
             Assert.Equal(originalSecurityStamp, unchangedUser.SecurityStamp);
+
             Assert.True(await userManager.CheckPasswordAsync(
                 unchangedUser,
                 CurrentPassword));
+
             Assert.False(await userManager.CheckPasswordAsync(
                 unchangedUser,
                 NewPassword));
@@ -144,25 +155,44 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
         try
         {
             await using var scope = factory.Services.CreateAsyncScope();
+
             var services = scope.ServiceProvider;
+
             var dbContext = services.GetRequiredService<AppDbContext>();
+
             var userContext = services.GetRequiredService<TestUserContext>();
+
             var handler = new ChangePasswordHandler(
                 userContext,
                 services.GetRequiredService<IChangePasswordService>(),
-                new TestTokenService(),
                 services.GetRequiredService<IUserRepository>(),
                 services.GetRequiredService<IUserReader>(),
                 services.GetRequiredService<IDateTimeService>(),
+                services.GetRequiredService<IUserSessionRepository>(),
+                services.GetRequiredService<IRefreshTokenRepository>(),
                 services.GetRequiredService<IDomainEventDispatcher>(),
                 services.GetRequiredService<ILogger<ChangePasswordHandler>>());
 
             var contextId = dbContext.ContextId.InstanceId;
+
             Assert.Empty(dbContext.ChangeTracker.Entries<ApplicationUser>());
 
-            userContext.GuidUserId = testUser.UserId;
+            var sessionId = Guid.NewGuid();
+            dbContext.UserSessions.Add(new ApplicationUserSession
+            {
+                Id = sessionId,
+                UserId = testUser.UserId,
+                CreatedAt = DateTimeOffset.UtcNow,
+                ExpiresAt = DateTimeOffset.UtcNow.AddDays(1),
+                IsPersistent = true
+            });
 
-            var response = await handler.HandleAsync(
+            await dbContext.SaveChangesAsync(CancellationToken.None);
+
+            userContext.GuidUserId = testUser.UserId;
+            userContext.SessionId = sessionId;
+
+            await handler.HandleAsync(
                 new ChangePasswordCommand(
                     CurrentPassword,
                     NewPassword,
@@ -170,12 +200,13 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
                 CancellationToken.None);
 
             Assert.Equal(contextId, dbContext.ContextId.InstanceId);
-            Assert.False(string.IsNullOrWhiteSpace(response.Token.AccessToken));
-            Assert.False(string.IsNullOrWhiteSpace(response.Token.RefreshToken));
+
 
             var trackedUser = Assert.Single(
                 dbContext.ChangeTracker.Entries<ApplicationUser>());
+
             Assert.Equal(testUser.UserId, trackedUser.Entity.Id);
+
             Assert.Equal(testUser.TimeZoneId, trackedUser.Entity.TimeZone?.Id);
 
             var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
@@ -183,9 +214,11 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
                 testUser.UserId.ToString());
 
             Assert.NotNull(updatedUser);
+
             Assert.True(await userManager.CheckPasswordAsync(
                 updatedUser,
                 NewPassword));
+
             Assert.False(await userManager.CheckPasswordAsync(
                 updatedUser,
                 CurrentPassword));
@@ -207,11 +240,15 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
             .Where(user => user.NormalizedUserName == "SUPERADMIN")
             .Select(user => user.Id)
             .SingleAsync();
+
         var timeZoneId = await dbContext.TimeZones
             .Select(timeZone => timeZone.Id)
             .FirstAsync();
+
         var userId = Guid.NewGuid();
+
         var now = DateTimeOffset.UtcNow;
+
         var user = new ApplicationUser
         {
             Id = userId,
@@ -238,11 +275,17 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
     private async Task DeleteTestUserAsync(Guid userId)
     {
         await using var scope = factory.Services.CreateAsyncScope();
+
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         await dbContext.RefreshTokens
             .Where(token => token.UserId == userId)
             .ExecuteDeleteAsync();
+
+        await dbContext.UserSessions
+            .Where(session => session.UserId == userId)
+            .ExecuteDeleteAsync();
+
         await dbContext.Users
             .IgnoreQueryFilters()
             .Where(user => user.Id == userId)
@@ -252,29 +295,4 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
     private sealed record TestUser(
         Guid UserId,
         Guid TimeZoneId);
-
-    private sealed class TestTokenService : ITokenService
-    {
-        public Task<TokenResult> IssueAfterPasswordChangeAsync(
-            ApplicationUser user,
-            Guid sessionId,
-            DateTimeOffset now,
-            CancellationToken cancellationToken)
-        {
-            return Task.FromResult(new TokenResult(
-                "test-access-token",
-                "test-refresh-token",
-                now.AddHours(1),
-                now.AddHours(2)));
-        }
-
-        public Task<TokenResult> IssueAfterResetPasswordAsync(
-            ApplicationUser user,
-            Guid sessionId,
-            DateTimeOffset now,
-            CancellationToken cancellationToken)
-        {
-            throw new NotSupportedException();
-        }
-    }
 }

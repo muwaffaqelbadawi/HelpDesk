@@ -10,7 +10,7 @@ public sealed class TestUserContext : IUserContext
 
     public Guid ToGuidId(string id) => Guid.Parse(id);
 
-    public Guid SessionId { get; }
+    public Guid SessionId { get; set; }
 
     public Guid JwtId { get; }
 

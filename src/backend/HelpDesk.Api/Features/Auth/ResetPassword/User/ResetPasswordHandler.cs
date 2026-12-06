@@ -3,15 +3,15 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ResetPassword.User;
 
-public sealed class ResetPasswordHandler
-    : ICommandHandler<ResetPasswordCommand, ResetPasswordResponse>
+public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
 {
     private readonly IUserContext _userContext;
     private readonly IResetPasswordService _resetPasswordService;
     private readonly IUserRepository _userRepository;
-    private readonly ITokenService _tokenService;
     private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IUserSessionRepository _userSessionRepository;
+    private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<ResetPasswordHandler> _logger;
 
@@ -19,23 +19,25 @@ public sealed class ResetPasswordHandler
         IUserContext userContext,
         IResetPasswordService resetPasswordService,
         IUserRepository userRepository,
-        ITokenService tokenService,
         IUserReader userReader,
         IDateTimeService dateTimeService,
+        IUserSessionRepository userSessionRepository,
+        IRefreshTokenRepository refreshTokenRepository,
         IDomainEventDispatcher dispatcher,
         ILogger<ResetPasswordHandler> logger)
     {
         _userContext = userContext;
         _resetPasswordService = resetPasswordService;
         _userRepository = userRepository;
-        _tokenService = tokenService;
         _userReader = userReader;
         _dateTimeService = dateTimeService;
+        _userSessionRepository = userSessionRepository;
+        _refreshTokenRepository = refreshTokenRepository;
         _dispatcher = dispatcher;
         _logger = logger;
     }
 
-    public async Task<ResetPasswordResponse> HandleAsync(
+    public async Task HandleAsync(
         ResetPasswordCommand command,
         CancellationToken cancellationToken)
     {
@@ -78,7 +80,7 @@ public sealed class ResetPasswordHandler
         var now = _dateTimeService.UtcNow;
 
         // update password
-        var rows = await _userRepository.UpdatePasswordAsync(
+        var rows = await _userRepository.UpdatePasswordRelatedPropertiesAsync(
             userId,
             now,
             cancellationToken);
@@ -97,22 +99,44 @@ public sealed class ResetPasswordHandler
         // session ID
         var sessionId = _userContext.SessionId;
 
-        // Issue new token
-        var token = await _tokenService.IssueAfterResetPasswordAsync(
-            user,
-            sessionId,
+        // revoke all sessions across all devices
+        var revokedSessions = await _userSessionRepository.RevokeAllAsync(
+            userId,
             now,
             cancellationToken);
+
+        if (revokedSessions == 0)
+        {
+            _logger.LogWarning(
+                "User {UserId} attempted to log out, " +
+                "but no active session was found for session ID {SessionId}",
+                userId,
+                sessionId);
+
+            throw new ConcurrencyException($"Session {sessionId} was already revoked.");
+        }
+
+        // revoke all refresh tokens across all devices
+        var revokedRefreshTokens = await _refreshTokenRepository.RevokeAllAsync(
+            userId,
+            now,
+            cancellationToken);
+
+        // Success log
+        _logger.LogInformation(
+            "User {UserId} logged out from all devices. " +
+            "All user sessions terminated" +
+            "Current session revoked. " +
+            "Terminated {RevokedSessions} active sessions. " +
+            "Revoked {RevokedRefreshTokens} active refresh tokens",
+            userId,
+            revokedSessions,
+            revokedRefreshTokens);
 
         // Successful log
         _logger.LogInformation(
             "User: {user} password was reset successfully.",
             userId);
-
-        // user account data
-        var userAccountData = await _userReader.GetByIdAsync(
-            userId: userId,
-            cancellationToken: cancellationToken);
 
         // Domain event
         await _dispatcher.DispatchAsync(
@@ -120,9 +144,5 @@ public sealed class ResetPasswordHandler
                 User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
-
-        return new ResetPasswordResponse(
-            userAccountData,
-            token);
     }
 }

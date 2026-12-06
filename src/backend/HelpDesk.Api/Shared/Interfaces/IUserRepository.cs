@@ -54,7 +54,7 @@ public interface IUserRepository
         byte[] userRowVersion,
         CancellationToken cancellationToken);
 
-    Task<int> UpdatePasswordAsync(
+    Task<int> UpdatePasswordRelatedPropertiesAsync(
         Guid userId,
         DateTimeOffset now,
         CancellationToken cancellationToken);

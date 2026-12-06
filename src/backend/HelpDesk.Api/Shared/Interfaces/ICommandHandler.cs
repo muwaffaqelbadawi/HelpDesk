@@ -13,3 +13,10 @@ public interface ICommandHandler<in TCommand, TResponse>
         TCommand command,
         CancellationToken cancellationToken);
 }
+
+public interface IHandler
+{
+    Task HandleAsync(CancellationToken cancellationToken);
+}
+
+

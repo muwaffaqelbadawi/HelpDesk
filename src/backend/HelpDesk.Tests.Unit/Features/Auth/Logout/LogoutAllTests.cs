@@ -24,8 +24,8 @@ public sealed class LogoutAllTests
             userContext.Object,
             userReader.Object,
             dateTimeService.Object,
-            refreshTokenRepository.Object,
             sessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -58,11 +58,9 @@ public sealed class LogoutAllTests
             .Setup(x => x.GetUserAsync(userId.ToString()))
             .ReturnsAsync(new ApplicationUser());
 
-        var result = await handler.HandleAsync(
-            new LogoutAllCommand(),
+        await handler.HandleAsync(
             CancellationToken.None);
 
-        Assert.Equal(3, result.RevokedRefreshTokensCount);
         sessionRepository.Verify(x => x.RevokeAllAsync(
             userId,
             now,

@@ -19,10 +19,11 @@ public sealed class ChangePasswordTests
         // Arrange
         var userContext = new Mock<IUserContext>();
         var changePasswordService = new Mock<IChangePasswordService>();
-        var tokenService = new Mock<ITokenService>();
         var userRepository = new Mock<IUserRepository>();
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var userSessionRepository = new Mock<IUserSessionRepository>();
+        var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<ChangePasswordHandler>>();
 
@@ -30,10 +31,11 @@ public sealed class ChangePasswordTests
         var handler = new ChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
-            tokenService.Object,
             userRepository.Object,
             userReader.Object,
             dateTimeService.Object,
+            userSessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -91,20 +93,26 @@ public sealed class ChangePasswordTests
             .Setup(x => x.UtcNow)
             .Returns(now);
 
-        userRepository
-            .Setup(x => x.UpdatePasswordAsync(
+        userSessionRepository
+            .Setup(x => x.RevokeAllAsync(
                 userId,
                 now,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
 
-        tokenService
-            .Setup(x => x.IssueAfterPasswordChangeAsync(
-                user,
-                sessionId,
+        refreshTokenRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
                 now,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(tokenResult);
+            .ReturnsAsync(1);
+
+        userRepository
+            .Setup(x => x.UpdatePasswordRelatedPropertiesAsync(
+                userId,
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
 
         userReader
             .Setup(x => x.GetByIdAsync(
@@ -113,17 +121,12 @@ public sealed class ChangePasswordTests
             .ReturnsAsync(userAccountData);
 
         // Act + Assert: expect the handler to throw a ConcurrencyException
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             CancellationToken.None);
 
-        // Assert
-        Assert.NotNull(result);
-        //Assert.Same(userAccountData, result);
-        Assert.Same(tokenResult, result.Token);
-
         userRepository.Verify(
-            x => x.UpdatePasswordAsync(
+            x => x.UpdatePasswordRelatedPropertiesAsync(
                  userId,
                 now,
                 It.IsAny<CancellationToken>()),
@@ -135,10 +138,11 @@ public sealed class ChangePasswordTests
     {
         var userContext = new Mock<IUserContext>();
         var changePasswordService = new Mock<IChangePasswordService>();
-        var tokenService = new Mock<ITokenService>();
         var userRepository = new Mock<IUserRepository>();
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var userSessionRepository = new Mock<IUserSessionRepository>();
+        var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<ChangePasswordHandler>>();
 
@@ -146,10 +150,11 @@ public sealed class ChangePasswordTests
         var handler = new ChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
-            tokenService.Object,
             userRepository.Object,
             userReader.Object,
             dateTimeService.Object,
+            userSessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -204,20 +209,26 @@ public sealed class ChangePasswordTests
             .Setup(x => x.UtcNow)
             .Returns(now);
 
+        userSessionRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        refreshTokenRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
         userRepository
-            .Setup(x => x.UpdatePasswordAsync(
+            .Setup(x => x.UpdatePasswordRelatedPropertiesAsync(
                 userId,
                 now,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
-
-        tokenService
-            .Setup(x => x.IssueAfterPasswordChangeAsync(
-                user,
-                sessionId,
-                now,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(tokenResult);
 
         userReader
             .Setup(x => x.GetByIdAsync(
@@ -236,20 +247,22 @@ public sealed class ChangePasswordTests
     {
         var userContext = new Mock<IUserContext>();
         var changePasswordService = new Mock<IChangePasswordService>();
-        var tokenService = new Mock<ITokenService>();
         var userRepository = new Mock<IUserRepository>();
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var userSessionRepository = new Mock<IUserSessionRepository>();
+        var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<ChangePasswordHandler>>();
 
         var handler = new ChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
-            tokenService.Object,
             userRepository.Object,
             userReader.Object,
             dateTimeService.Object,
+            userSessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -286,20 +299,22 @@ public sealed class ChangePasswordTests
     {
         var userContext = new Mock<IUserContext>();
         var changePasswordService = new Mock<IChangePasswordService>();
-        var tokenService = new Mock<ITokenService>();
         var userRepository = new Mock<IUserRepository>();
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var userSessionRepository = new Mock<IUserSessionRepository>();
+        var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<ChangePasswordHandler>>();
 
         var handler = new ChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
-            tokenService.Object,
             userRepository.Object,
             userReader.Object,
             dateTimeService.Object,
+            userSessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             logger.Object);
 

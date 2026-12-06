@@ -1,7 +1,6 @@
 ﻿using HelpDesk.Features.Auth.ChangePassword;
 using HelpDesk.Features.Auth.ForgotPassword;
 using HelpDesk.Features.Auth.Login;
-using HelpDesk.Features.Auth.Logout.All;
 using HelpDesk.Features.Auth.Logout.Current;
 using HelpDesk.Features.Auth.RefreshToken;
 using HelpDesk.Features.Auth.ResetPassword.User;
@@ -77,27 +76,22 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
 
     // Logout-all
     [HttpPost("logout-all")]
-    [ProducesResponseType<ApiResponse<LogoutAllResponse>>(
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.LogoutAll)]
-    public async Task<ActionResult<ApiResponse<LogoutAllResponse>>> LogoutAll(
-        [FromServices] ICommandHandler<LogoutAllCommand, LogoutAllResponse> handler,
+    public async Task<ActionResult<ApiResponse>> LogoutAll(
+        [FromServices] IHandler handler,
         CancellationToken cancellationToken)
     {
-        var command = new LogoutAllCommand();
-
-        var result = await handler.HandleAsync(
-            command,
-            cancellationToken);
+        await handler.HandleAsync(cancellationToken);
 
         // Clear cookies
         Response.ClearTokenCookies();
 
-        return Ok(new ApiResponse<LogoutAllResponse>(
+        return Ok(new ApiResponse(
             message: ApiMessages.LogoutAll,
-            time: dateTimeService,
-            data: result));
+            time: dateTimeService));
     }
 
     // Terminate all user sessions
@@ -166,12 +160,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
 
     // Change Password
     [HttpPost("change-password")]
-    [ProducesResponseType<ApiResponse<ChangePasswordResponse>>(
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ChangePassword)]
-    public async Task<IActionResult> ChangePassword(
-        [FromServices] ICommandHandler<ChangePasswordCommand, ChangePasswordResponse> handler,
+    public async Task<ActionResult<ApiResponse>> ChangePassword(
+        [FromServices] ICommandHandler<ChangePasswordCommand> handler,
         [FromBody] ChangePasswordBody body,
         CancellationToken cancellationToken)
     {
@@ -181,15 +175,16 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             body.NewPassword,
             body.ConfirmPassword);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        await handler.HandleAsync(
+            command,
+            cancellationToken);
 
-        // Overwrite cookies with fresh tokens (keep session alive)
-        Response.SetTokenCookies(result.Token);
+        // Clear cookies
+        Response.ClearTokenCookies();
 
-        return Ok(new ApiResponse<ChangePasswordResponse>(
+        return Ok(new ApiResponse(
            message: ApiMessages.PasswordChanged,
-           time: dateTimeService,
-           data: result));
+           time: dateTimeService));
     }
 
     // Forgot Password
@@ -242,12 +237,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
 
     // Reset Password
     [HttpPost("reset-password")]
-    [ProducesResponseType<ApiResponse<ResetPasswordResponse>>(
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ResetPassword)]
-    public async Task<ActionResult<ApiResponse<ResetPasswordResponse>>> ResetPassword(
-        [FromServices] ICommandHandler<ResetPasswordCommand, ResetPasswordResponse> handler,
+    public async Task<ActionResult<ApiResponse>> ResetPassword(
+        [FromServices] ICommandHandler<ResetPasswordCommand> handler,
         [FromServices] IDateTimeService dateTimeService,
         [FromBody] ResetPasswordBody body,
         CancellationToken cancellationToken)
@@ -258,13 +253,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             NewPassword: body.NewPassword,
             ConfirmPassword: body.ConfirmPassword);
 
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             cancellationToken);
 
-        return Ok(new ApiResponse<ResetPasswordResponse>(
+        return Ok(new ApiResponse(
             message: ApiMessages.PasswordReset,
-            time: dateTimeService,
-            data: result));
+            time: dateTimeService));
     }
 }

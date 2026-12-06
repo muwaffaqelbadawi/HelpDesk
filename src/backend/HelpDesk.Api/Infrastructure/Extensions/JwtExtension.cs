@@ -48,9 +48,6 @@ public static class JwtExtension
         // Register the RefreshTokenProvider as a scoped service
         builder.Services.AddScoped<IRefreshTokenProvider, RefreshTokenProvider>();
 
-        // Register the TokenService as a scoped service
-        builder.Services.AddScoped<ITokenService, TokenService>();
-
         // Register the JwtRevocationStore as a scoped service
         builder.Services.AddScoped<IJwtRevocationStore, JwtRevocationStore>();
 

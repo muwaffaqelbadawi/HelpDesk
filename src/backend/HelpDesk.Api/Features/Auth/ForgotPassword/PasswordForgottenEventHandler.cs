@@ -5,7 +5,7 @@ using HelpDesk.Shared.Interfaces;
 namespace HelpDesk.Features.Auth.ForgotPassword;
 
 public sealed class PasswordForgottenEventHandler(
-    ICommandHandler<ResetPasswordCommand, ResetPasswordResponse> handler)
+    ICommandHandler<ResetPasswordCommand> handler)
         : IDomainEventHandler<PasswordForgottenEvent>
 {
     public Task HandleAsync(

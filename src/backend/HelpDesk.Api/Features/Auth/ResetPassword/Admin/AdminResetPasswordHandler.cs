@@ -3,15 +3,15 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ResetPassword.Admin;
 
-public sealed class AdminResetPasswordHandler
-    : ICommandHandler<AdminResetPasswordCommand, AdminResetPasswordResponse>
+public sealed class AdminResetPasswordHandler : ICommandHandler<AdminResetPasswordCommand>
 {
     private readonly IUserContext _userContext;
     private readonly IResetPasswordService _resetPasswordService;
     private readonly IUserRepository _userRepository;
-    private readonly ITokenService _tokenService;
     private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IUserSessionRepository _userSessionRepository;
+    private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<AdminResetPasswordHandler> _logger;
 
@@ -19,23 +19,25 @@ public sealed class AdminResetPasswordHandler
         IUserContext userContext,
         IResetPasswordService resetPasswordService,
         IUserRepository userRepository,
-        ITokenService tokenService,
         IUserReader userReader,
         IDateTimeService dateTimeService,
+        IUserSessionRepository userSessionRepository,
+        IRefreshTokenRepository refreshTokenRepository,
         IDomainEventDispatcher dispatcher,
         ILogger<AdminResetPasswordHandler> logger)
     {
         _userContext = userContext;
         _resetPasswordService = resetPasswordService;
         _userRepository = userRepository;
-        _tokenService = tokenService;
         _userReader = userReader;
         _dateTimeService = dateTimeService;
+        _userSessionRepository = userSessionRepository;
+        _refreshTokenRepository = refreshTokenRepository;
         _dispatcher = dispatcher;
         _logger = logger;
     }
 
-    public async Task<AdminResetPasswordResponse> HandleAsync(
+    public async Task HandleAsync(
         AdminResetPasswordCommand command,
         CancellationToken cancellationToken)
     {
@@ -107,17 +109,39 @@ public sealed class AdminResetPasswordHandler
         // session ID
         var sessionId = _userContext.SessionId;
 
-        // Issue new token
-        var token = await _tokenService.IssueAfterResetPasswordAsync(
-            user,
-            sessionId,
+        // revoke all sessions across all devices
+        var revokedSessions = await _userSessionRepository.RevokeAllAsync(
+            userId,
             now,
             cancellationToken);
 
-        // user account data
-        var userAccountData = await _userReader.GetByIdAsync(
+        if (revokedSessions == 0)
+        {
+            _logger.LogWarning(
+                "User {UserId} attempted to log out, " +
+                "but no active session was found for session ID {SessionId}",
+                userId,
+                sessionId);
+
+            throw new ConcurrencyException($"Session {sessionId} was already revoked.");
+        }
+
+        // revoke all refresh tokens across all devices
+        var revokedRefreshTokens = await _refreshTokenRepository.RevokeAllAsync(
             userId,
+            now,
             cancellationToken);
+
+        // Success log
+        _logger.LogInformation(
+            "User {UserId} logged out from all devices. " +
+            "All user sessions terminated" +
+            "Current session revoked. " +
+            "Terminated {RevokedSessions} active sessions. " +
+            "Revoked {RevokedRefreshTokens} active refresh tokens",
+            userId,
+            revokedSessions,
+            revokedRefreshTokens);
 
         // Successful log
         _logger.LogInformation(
@@ -131,9 +155,5 @@ public sealed class AdminResetPasswordHandler
                 User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
-
-        return new AdminResetPasswordResponse(
-            userAccountData,
-            token);
     }
 }

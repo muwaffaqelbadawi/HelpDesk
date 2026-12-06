@@ -45,12 +45,7 @@ public sealed class LogoutHandler
         // now
         var now = _dateTimeService.UtcNow;
 
-        // Revoke the session before its refresh tokens
-        // to keep persistence lock order consistent.
-
-        // Revoke the current session on the current device for the current user
-        // Revoke the current Refresh token on the current device for the current user
-
+        // revoke the current session
         var userSessionRows = await _userSessionRepository.RevokeAsync(
             sessionId,
             now,
@@ -67,6 +62,7 @@ public sealed class LogoutHandler
             throw new ConcurrencyException($"Session {sessionId} was already revoked.");
         }
 
+        // revoke current refresh token
         var revokedRefreshTokens = await _refreshTokenRepository.RevokeAsync(
             userId,
             sessionId,

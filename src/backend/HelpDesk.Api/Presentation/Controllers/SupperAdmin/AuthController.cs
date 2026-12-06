@@ -1,5 +1,4 @@
 ﻿using HelpDesk.Features.Auth.ResetPassword.Admin;
-using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authorization;
@@ -17,12 +16,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     // ResetPassword
     [HttpPost("users/{userId:guid}/reset-password")]
     [Authorize(Policy = "Permission:Auth.Reset-Password")]
-    [ProducesResponseType<ApiResponse<AdminResetPasswordResponse>>(
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ResetPassword)]
-    public async Task<IActionResult> AdminResetPassword(
-        [FromServices] ICommandHandler<AdminResetPasswordCommand, AdminResetPasswordResponse> handler,
+    public async Task<ActionResult<ApiResponse>> AdminResetPassword(
+        [FromServices] ICommandHandler<AdminResetPasswordCommand> handler,
         [FromRoute] Guid userId,
         [FromBody] AdminResetPasswordBody body,
         CancellationToken cancellationToken)
@@ -31,13 +30,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             userId,
             body.NewPassword);
 
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             cancellationToken);
 
-        return Ok(new ApiResponse<UserAccountData>(
+        return Ok(new ApiResponse(
             message: ApiMessages.PasswordReset,
-            time: dateTimeService,
-            data: result.UserAccountData));
+            time: dateTimeService));
     }
 }

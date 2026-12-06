@@ -3,49 +3,54 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ChangePassword;
 
-public sealed class ChangePasswordHandler
-    : ICommandHandler<ChangePasswordCommand, ChangePasswordResponse>
+public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordCommand>
 {
     private readonly IUserContext _userContext;
     private readonly IChangePasswordService _changePasswordService;
-    private readonly ITokenService _tokenService;
     private readonly IUserRepository _userRepository;
     private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IUserSessionRepository _userSessionRepository;
+    private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<ChangePasswordHandler> _logger;
 
     public ChangePasswordHandler(
         IUserContext userContext,
         IChangePasswordService changePasswordService,
-        ITokenService tokenService,
         IUserRepository userRepository,
         IUserReader userReader,
         IDateTimeService dateTimeService,
+        IUserSessionRepository userSessionRepository,
+        IRefreshTokenRepository refreshTokenRepository,
         IDomainEventDispatcher dispatcher,
         ILogger<ChangePasswordHandler> logger)
     {
         _userContext = userContext;
         _changePasswordService = changePasswordService;
-        _tokenService = tokenService;
         _userRepository = userRepository;
         _userReader = userReader;
         _dateTimeService = dateTimeService;
+        _userSessionRepository = userSessionRepository;
+        _refreshTokenRepository = refreshTokenRepository;
         _dispatcher = dispatcher;
         _logger = logger;
     }
 
-    public async Task<ChangePasswordResponse> HandleAsync(
+    public async Task HandleAsync(
         ChangePasswordCommand command,
         CancellationToken cancellationToken)
     {
+        // user ID
         var userId = _userContext.GuidUserId;
 
+        // user
         var user = await _userReader.GetUserWithTimeZoneAsync(
             userId,
             cancellationToken)
                 ?? throw new UserNotFoundException();
 
+        // change password
         var changePasswordResult = await _changePasswordService.ChangePasswordAsync(
             user,
             command.CurrentPassword,
@@ -72,7 +77,8 @@ public sealed class ChangePasswordHandler
         // now
         var now = _dateTimeService.UtcNow;
 
-        var rows = await _userRepository.UpdatePasswordAsync(
+        // update password-related properties
+        var rows = await _userRepository.UpdatePasswordRelatedPropertiesAsync(
             userId,
             now,
             cancellationToken);
@@ -86,12 +92,39 @@ public sealed class ChangePasswordHandler
         // session ID
         var sessionId = _userContext.SessionId;
 
-        // Issue new token
-        var token = await _tokenService.IssueAfterPasswordChangeAsync(
-            user,
-            sessionId,
+        // revoke all sessions across all devices
+        var revokedSessions = await _userSessionRepository.RevokeAllAsync(
+            userId,
             now,
             cancellationToken);
+
+        if (revokedSessions == 0)
+        {
+            _logger.LogWarning(
+                "User {UserId} attempted to log out, " +
+                "but no active session was found for session ID {SessionId}",
+                userId,
+                sessionId);
+
+            throw new ConcurrencyException($"Session {sessionId} was already revoked.");
+        }
+
+        // revoke all refresh tokens across all devices
+        var revokedRefreshTokens = await _refreshTokenRepository.RevokeAllAsync(
+            userId,
+            now,
+            cancellationToken);
+
+        // Success log
+        _logger.LogInformation(
+            "User {UserId} logged out from all devices. " +
+            "All user sessions terminated" +
+            "Current session revoked. " +
+            "Terminated {RevokedSessions} active sessions. " +
+            "Revoked {RevokedRefreshTokens} active refresh tokens",
+            userId,
+            revokedSessions,
+            revokedRefreshTokens);
 
         // Domain event
         await _dispatcher.DispatchAsync(
@@ -101,9 +134,7 @@ public sealed class ChangePasswordHandler
             cancellationToken: cancellationToken);
 
         // Success log
-        _logger.LogInformation("User {UserId} changed password and received new tokens",
+        _logger.LogInformation("User {UserId} changed password successfully",
            userId);
-
-        return new ChangePasswordResponse(token);
     }
 }

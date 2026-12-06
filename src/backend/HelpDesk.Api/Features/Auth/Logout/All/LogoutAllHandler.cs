@@ -3,14 +3,13 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.Logout.All;
 
-public sealed class LogoutAllHandler
-    : ICommandHandler<LogoutAllCommand, LogoutAllResponse>
+public sealed class LogoutAllHandler : IHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
-    private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUserSessionRepository _userSessionRepository;
+    private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<LogoutAllHandler> _logger;
 
@@ -18,22 +17,21 @@ public sealed class LogoutAllHandler
         IUserContext userContext,
         IUserReader userReader,
         IDateTimeService dateTimeService,
-        IRefreshTokenRepository refreshTokenRepository,
         IUserSessionRepository userSessionRepository,
+        IRefreshTokenRepository refreshTokenRepository,
         IDomainEventDispatcher dispatcher,
         ILogger<LogoutAllHandler> logger)
     {
         _userContext = userContext;
         _userReader = userReader;
         _dateTimeService = dateTimeService;
-        _refreshTokenRepository = refreshTokenRepository;
         _userSessionRepository = userSessionRepository;
+        _refreshTokenRepository = refreshTokenRepository;
         _dispatcher = dispatcher;
         _logger = logger;
     }
 
-    public async Task<LogoutAllResponse> HandleAsync(
-        LogoutAllCommand command,
+    public async Task HandleAsync(
         CancellationToken cancellationToken)
     {
         // user ID
@@ -45,23 +43,13 @@ public sealed class LogoutAllHandler
         // now
         var now = _dateTimeService.UtcNow;
 
-        // Revoke the session before its refresh tokens
-        // to keep persistence lock order consistent.
-
-        // Revoke all sessions on all devices for the specific user
-        // Revoke all refresh tokens for all devices for the specific user
-
-        var userSessionRows = await _userSessionRepository.RevokeAllAsync(
+        // revoke all sessions across all devices
+        var revokedSessions = await _userSessionRepository.RevokeAllAsync(
             userId,
             now,
             cancellationToken);
 
-        var revokedRefreshTokens = await _refreshTokenRepository.RevokeAllAsync(
-            userId,
-            now,
-            cancellationToken);
-
-        if (userSessionRows == 0)
+        if (revokedSessions == 0)
         {
             _logger.LogWarning(
                 "User {UserId} attempted to log out, " +
@@ -72,12 +60,21 @@ public sealed class LogoutAllHandler
             throw new ConcurrencyException($"Session {sessionId} was already revoked.");
         }
 
+        // revoke all refresh tokens across all devices
+        var revokedRefreshTokens = await _refreshTokenRepository.RevokeAllAsync(
+            userId,
+            now,
+            cancellationToken);
+
         // Success log
         _logger.LogInformation(
-            "User {UserId} logged out. " +
+            "User {UserId} logged out from all devices. " +
+            "All user active sessions terminated" +
             "Current session revoked. " +
-            "Revoked {TokenCount} active refresh tokens",
+            "Terminated {RevokedSessions} active sessions. " +
+            "Revoked {RevokedRefreshTokens} active refresh tokens",
             userId,
+            revokedSessions,
             revokedRefreshTokens);
 
         // Retrieve current user for domain event
@@ -91,7 +88,5 @@ public sealed class LogoutAllHandler
                 OccurredAt: now,
                 SessionId: sessionId),
             cancellationToken: cancellationToken);
-
-        return new LogoutAllResponse(revokedRefreshTokens);
     }
 }

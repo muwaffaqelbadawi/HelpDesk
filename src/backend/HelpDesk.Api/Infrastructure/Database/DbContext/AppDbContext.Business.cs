@@ -419,7 +419,6 @@ public partial class AppDbContext
             // Schema
             entity.ToTable("EmployeeAvailabilities", "Business");
 
-
             // ID (Key)
             entity.HasKey(e => e.Id);
 

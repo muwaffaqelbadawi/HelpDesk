@@ -69,7 +69,7 @@ public sealed class PasswordResetRequestPipelineTests
         var userRepository = new Mock<IUserRepository>();
 
         userRepository
-            .Setup(x => x.UpdatePasswordAsync(
+            .Setup(x => x.UpdatePasswordRelatedPropertiesAsync(
                 userId,
                 now,
                 It.IsAny<CancellationToken>()))
@@ -81,19 +81,25 @@ public sealed class PasswordResetRequestPipelineTests
             now.AddHours(1),
             now.AddHours(2));
 
-        var tokenService = new Mock<ITokenService>();
+        var dateTimeService = new Mock<IDateTimeService>();
+        dateTimeService.SetupGet(x => x.UtcNow).Returns(now);
 
-        tokenService
-            .Setup(x => x.IssueAfterPasswordChangeAsync(
-                user,
-                sessionId,
+        var userSessionRepository = new Mock<IUserSessionRepository>();
+        userSessionRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
                 now,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(token);
+            .ReturnsAsync(1);
 
-        var dateTimeService = new Mock<IDateTimeService>();
+        var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
 
-        dateTimeService.SetupGet(x => x.UtcNow).Returns(now);
+        refreshTokenRepository
+            .Setup(x => x.RevokeAllAsync(
+                userId,
+                now,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
 
         var dispatcher = new Mock<IDomainEventDispatcher>();
 
@@ -106,10 +112,11 @@ public sealed class PasswordResetRequestPipelineTests
         var changePasswordHandler = new ChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
-            tokenService.Object,
             userRepository.Object,
             userReader.Object,
             dateTimeService.Object,
+            userSessionRepository.Object,
+            refreshTokenRepository.Object,
             dispatcher.Object,
             Mock.Of<ILogger<ChangePasswordHandler>>());
 
@@ -119,12 +126,12 @@ public sealed class PasswordResetRequestPipelineTests
             "NewPassword123!");
 
         var changePasswordPipeline =
-            new CommandHandlerPipeline<ChangePasswordCommand, ChangePasswordResponse>(
+            new CommandHandlerPipeline<ChangePasswordCommand>(
                 changePasswordHandler,
                 [
-                    new ValidationBehavior<ChangePasswordCommand, ChangePasswordResponse>(
+                    new ValidationBehavior<ChangePasswordCommand>(
                         [new ChangePasswordValidator()]),
-                    new PasswordResetBehavior<ChangePasswordCommand, ChangePasswordResponse>(
+                    new PasswordResetBehavior<ChangePasswordCommand>(
                         policy)
                 ]);
 
