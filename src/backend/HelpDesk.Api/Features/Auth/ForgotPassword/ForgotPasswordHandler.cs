@@ -33,10 +33,11 @@ public sealed class ForgotPasswordHandler
         {
             // Prevent enumeration
             _logger.LogInformation(
-                "Password reset requested for non-existent email: {Email}", command.Email);
+                "Password reset requested for non-existent email");
 
             return new ForgotPasswordResponse(
-                Message: "If the email is associated with an account, a password reset email has been sent.");
+                Message: "If the email is associated with an account, " +
+                "a password reset email has been sent.");
         }
 
         if (string.IsNullOrWhiteSpace(user.UserName)
@@ -47,7 +48,8 @@ public sealed class ForgotPasswordHandler
                 user.Id);
 
             return new ForgotPasswordResponse(
-                Message: "If the email is associated with an account, a password reset email has been sent.");
+                Message: "If the email is associated with an account, " +
+                "a password reset email has been sent.");
         }
 
         // Successful log
