@@ -8,8 +8,7 @@ public sealed class LoginHandler
     private readonly IIdentityResolver _identityResolver;
     private readonly IUserSessionService _userSessionService;
     private readonly ITokenIssuer _tokenIssuer;
-    private readonly IUserLoginRepository _userLoginRepository;
-    private readonly IUserReader _userReader;
+    private readonly IUserRepository _userRepository;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<LoginHandler> _logger;
@@ -18,8 +17,7 @@ public sealed class LoginHandler
         IIdentityResolver identityResolver,
         IUserSessionService userSessionService,
         ITokenIssuer tokenIssuer,
-        IUserLoginRepository userLoginRepository,
-        IUserReader userReader,
+        IUserRepository userRepository,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
         ILogger<LoginHandler> logger)
@@ -27,8 +25,7 @@ public sealed class LoginHandler
         _identityResolver = identityResolver;
         _userSessionService = userSessionService;
         _tokenIssuer = tokenIssuer;
-        _userLoginRepository = userLoginRepository;
-        _userReader = userReader;
+        _userRepository = userRepository;
         _dateTimeService = dateTimeService;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -38,30 +35,33 @@ public sealed class LoginHandler
         LoginCommand command,
         CancellationToken cancellationToken)
     {
-        // 1- Resolve user name
+        // Resolve user name
         var user = await _identityResolver.ResolveUserName(
             command,
             cancellationToken);
 
-        // 2- Resolve password
+        // Resolve password
         await _identityResolver.ResolvePassword(
             user,
             command);
 
-        // 3- Generate userSessionId
+        // Generate userSessionId
         var userSessionId = Guid.NewGuid();
 
-        // 4- Set the time now
+        // Set the time now
         var now = _dateTimeService.UtcNow;
 
-        // 5- Create the UserSession object.
-        var userSession = _userSessionService.CreateUserSession(
-            userId: user.Id,
-            userSessionId: userSessionId,
-            staySignedIn: command.StaySignedIn,
-            now: now);
+        // user ID
+        var userId = user.Id;
 
-        // 6- Create the JWT using the same session ID
+        // Create the UserSession object
+        var userSession = _userSessionService.CreateUserSession(
+            userId,
+            userSessionId,
+            command.StaySignedIn,
+            now);
+
+        // Create the JWT using the same session ID
         var jwt = _tokenIssuer.IssueTokenObject(
             user,
             userSessionId,
@@ -69,26 +69,17 @@ public sealed class LoginHandler
                 ?? throw new InvalidOperationException(
                     "A user session must have an expiration."));
 
-        // 7- Persist the refresh token returned to the client
+        // Persist the refresh token returned to the client
         var refreshToken = _tokenIssuer.CreateRefreshTokenObject(
             user,
             userSessionId,
             jwt);
 
-        // 8- persist the session + refresh token (atomic)
-        await _userLoginRepository.AddAsync(
+        await _userRepository.CompleteLoginAsync(
+            userId,
             userSession,
             refreshToken,
-            cancellationToken);
-
-        // Successful log
-        _logger.LogInformation(
-            "User {userId} logged in successfully",
-            user.Id);
-
-        // 9- Get user
-        var userAccountData = await _userReader.GetByIdAsync(
-            user.Id,
+            now,
             cancellationToken);
 
         // Domain event
@@ -98,8 +89,12 @@ public sealed class LoginHandler
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 
-        return new LoginResponse(
-            userAccountData,
-            jwt);
+        // Successful log
+        _logger.LogInformation(
+            "User {userId} logged in successfully",
+            userId);
+
+        // Return response
+        return new LoginResponse(jwt);
     }
 }

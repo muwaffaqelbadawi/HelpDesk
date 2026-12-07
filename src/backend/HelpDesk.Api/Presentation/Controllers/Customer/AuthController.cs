@@ -39,7 +39,9 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             Password: body.Password,
             StaySignedIn: body.StaySignedIn);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var result = await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         // Set a new token cookies
         Response.SetTokenCookies(result.Token);

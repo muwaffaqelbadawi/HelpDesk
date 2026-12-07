@@ -22,6 +22,32 @@ public sealed class UserRepository(
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task CompleteLoginAsync(
+        Guid userId,
+        ApplicationUserSession userSession,
+        ApplicationRefreshToken refreshToken,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction =
+            await dbContext.Database.BeginTransactionAsync(
+                cancellationToken);
+
+        dbContext.UserSessions.Add(userSession);
+
+        dbContext.RefreshTokens.Add(refreshToken);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        await dbContext.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(u => u.LastLoginAt, now),
+                cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     public async Task AddToHistory(
         Guid userId,
         UserHistoryType type,

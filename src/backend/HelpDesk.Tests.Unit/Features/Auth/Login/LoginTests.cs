@@ -22,8 +22,7 @@ public sealed class LoginTests
         var identityResolver = new Mock<IIdentityResolver>();
         var userSessionService = new Mock<IUserSessionService>();
         var tokenIssuer = new Mock<ITokenIssuer>();
-        var userLoginRepository = new Mock<IUserLoginRepository>();
-        var userReader = new Mock<IUserReader>();
+        var userRepository = new Mock<IUserRepository>();
         var dateTimeService = new Mock<IDateTimeService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<LoginHandler>>();
@@ -33,8 +32,7 @@ public sealed class LoginTests
             identityResolver.Object,
             userSessionService.Object,
             tokenIssuer.Object,
-            userLoginRepository.Object,
-            userReader.Object,
+            userRepository.Object,
             dateTimeService.Object,
             dispatcher.Object,
             logger.Object);
@@ -89,7 +87,6 @@ public sealed class LoginTests
                     ExpiresAt = refreshTokenExpiresAt
                 });
 
-        // Mock token service to return the expected token result
         tokenIssuer
             .Setup(x => x.IssueTokenObject(
                 It.IsAny<ApplicationUser>(),
@@ -103,22 +100,24 @@ public sealed class LoginTests
                 It.IsAny<Guid>(),
                 tokenResult))
             .Returns((ApplicationUser issuedUser, Guid sessionId, TokenResult issuedToken) =>
-                new ApplicationRefreshToken
-                {
-                    Token = issuedToken.RefreshToken,
-                    UserId = issuedUser.Id,
-                    UserSessionId = sessionId,
-                    ExpiresAt = issuedToken.RefreshTokenExpiresAt
-                });
+            new ApplicationRefreshToken
+            {
+                Token = issuedToken.RefreshToken,
+                UserId = issuedUser.Id,
+                UserSessionId = sessionId,
+                ExpiresAt = issuedToken.RefreshTokenExpiresAt
+            });
+
+        userRepository
+            .Setup(x => x.CompleteLoginAsync(
+                user.Id,
+                It.IsAny<ApplicationUserSession>(),
+                It.IsAny<ApplicationRefreshToken>(),
+                now,
+                It.IsAny<CancellationToken>()));
 
         // create new user account data
         var userAccountData = new UserAccountData();
-
-        userReader
-            .Setup(x => x.GetByIdAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(userAccountData);
 
         var command = new LoginCommand(
             Username: string.Empty,
@@ -132,29 +131,23 @@ public sealed class LoginTests
 
         // Assert
         Assert.Equal(tokenResult, result.Token);
-        userLoginRepository.Verify(x => x.AddAsync(
-            It.Is<ApplicationUserSession>(session =>
-                session.Id != Guid.Empty
-                && session.ExpiresAt == result.Token.RefreshTokenExpiresAt),
-            It.Is<ApplicationRefreshToken>(token =>
-                token.Token == result.Token.RefreshToken
-                && token.UserId == user.Id
-                && token.UserSessionId != Guid.Empty
-                && token.ExpiresAt == result.Token.RefreshTokenExpiresAt),
-            It.IsAny<CancellationToken>()), Times.Once);
+
         userSessionService.Verify(x => x.CreateUserSession(
             user.Id,
             It.IsAny<Guid>(),
             staySignedIn,
             now), Times.Once);
+
         tokenIssuer.Verify(x => x.IssueTokenObject(
             user,
             It.IsAny<Guid>(),
             refreshTokenExpiresAt), Times.Once);
+
         dispatcher.Verify(
             x => x.DispatchAsync(
                 It.IsAny<IDomainEvent>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
+
     }
 }

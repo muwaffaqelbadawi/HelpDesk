@@ -15,6 +15,13 @@ public interface IUserRepository
         string tempPassword,
         CancellationToken cancellationToken);
 
+    Task CompleteLoginAsync(
+        Guid userId,
+        ApplicationUserSession userSession,
+        ApplicationRefreshToken refreshToken,
+        DateTimeOffset now,
+        CancellationToken cancellationToken);
+
     Task AddToHistory(
         Guid userId,
         UserHistoryType type,
@@ -69,7 +76,6 @@ public interface IUserRepository
         Guid userId,
         Guid updaterUserId,
         CancellationToken cancellationToken);
-
 
     // ----- Settings -----
 

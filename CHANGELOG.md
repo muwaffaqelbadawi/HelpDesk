@@ -12,6 +12,10 @@ All notable changes to HelpDesk are documented here.
 
 - Documented API response shapes to establish consistent and explicit response contracts.
 
+- Enforce account lockout using Identity.
+
+- Track last successful login timestamp.
+
 ### Changed
 
 ### Fixed

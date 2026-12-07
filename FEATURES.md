@@ -16,8 +16,8 @@ A living inventory of HelpDesk features, tracking planned, in-progress, and impl
 
 # Login
 
-- [x] Enforce account lockout using Identity
-- [ ] Track last successful login attempt timestamp using `LastLoginAt`.
+- [x] Track failed login attempts using `AccessFailedCount` with a lockout mechanism
+- [x] Track last successful login attempt timestamp using `LastLoginAt`.
 
 # Caching
 
