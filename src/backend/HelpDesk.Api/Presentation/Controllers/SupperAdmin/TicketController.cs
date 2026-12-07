@@ -19,7 +19,7 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // GetAll
     [HttpGet("summary")]
-    [Authorize(Policy = "Permission:Tickets.View")]
+    [Authorize(Policy = "Permission:Tickets.Get")]
     [ProducesResponseType<ApiResponse<TicketSummaryResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -40,7 +40,7 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // GetAll
     [HttpGet]
-    [Authorize(Policy = "Permission:Tickets.View")]
+    [Authorize(Policy = "Permission:Tickets.Get")]
     [ProducesResponseType<ApiResponse<GetTicketsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -62,7 +62,7 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // GetById
     [HttpGet("{ticketId:guid}", Name = nameof(GetByIdTicket))]
-    [Authorize(Policy = "Permission:Tickets.View")]
+    [Authorize(Policy = "Permission:Tickets.Get")]
     [ProducesResponseType<ApiResponse<GetByIdTicketResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,

@@ -58,7 +58,10 @@ public sealed class LogoutAllTests
             .Setup(x => x.GetUserAsync(userId.ToString()))
             .ReturnsAsync(new ApplicationUser());
 
+        var command = new LogoutAllCommand();
+
         await handler.HandleAsync(
+            command,
             CancellationToken.None);
 
         sessionRepository.Verify(x => x.RevokeAllAsync(

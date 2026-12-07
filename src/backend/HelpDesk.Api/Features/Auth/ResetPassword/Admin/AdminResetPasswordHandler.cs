@@ -42,7 +42,7 @@ public sealed class AdminResetPasswordHandler : ICommandHandler<AdminResetPasswo
         CancellationToken cancellationToken)
     {
         // admin ID
-        var currentUserId = _userContext.GuidUserId;
+        var adminId = _userContext.GuidUserId;
 
         // user ID
         var userId = command.UserId;
@@ -67,8 +67,8 @@ public sealed class AdminResetPasswordHandler : ICommandHandler<AdminResetPasswo
         {
             _logger.LogWarning(
                 "Failed to reset password for user {UserId} by admin {admin}. Errors: {Errors}",
-                user.Id,
-                currentUserId,
+                userId,
+                adminId,
                 string.Join(", ", result.Errors.First().Description));
 
             // Check for specific error types
@@ -136,7 +136,6 @@ public sealed class AdminResetPasswordHandler : ICommandHandler<AdminResetPasswo
         _logger.LogInformation(
             "User {UserId} logged out from all devices. " +
             "All user sessions terminated" +
-            "Current session revoked. " +
             "Terminated {RevokedSessions} active sessions. " +
             "Revoked {RevokedRefreshTokens} active refresh tokens",
             userId,
@@ -147,7 +146,7 @@ public sealed class AdminResetPasswordHandler : ICommandHandler<AdminResetPasswo
         _logger.LogInformation(
             "User {UserId} password was reset successfully by admin: {admin}",
             userId,
-            currentUserId);
+            adminId);
 
         // Domain event
         await _dispatcher.DispatchAsync(

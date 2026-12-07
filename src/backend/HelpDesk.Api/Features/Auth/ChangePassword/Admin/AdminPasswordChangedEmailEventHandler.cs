@@ -2,23 +2,23 @@
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
-namespace HelpDesk.Features.Auth.ChangePassword;
+namespace HelpDesk.Features.Auth.ChangePassword.Admin;
 
-public sealed class PasswordChangedEmailEventHandler(
+public sealed class AdminPasswordChangedEmailEventHandler(
     IQueueEmailService queueEmailService,
     IUserContext userContext,
-    ILogger<PasswordChangedEmailEventHandler> logger)
-        : IDomainEventHandler<PasswordChangedEvent>
+    ILogger<AdminPasswordChangedEmailEventHandler> logger)
+        : IDomainEventHandler<AdminPasswordChangedEvent>
 {
     public async Task HandleAsync(
-        PasswordChangedEvent @event,
+        AdminPasswordChangedEvent @event,
         CancellationToken cancellationToken)
     {
         var user = @event.User;
         var userId = @event.User.Id;
 
         logger.LogInformation("{handler}: Handling password changed event for user {UserId}",
-            nameof(PasswordChangedEmailEventHandler),
+            nameof(AdminPasswordChangedEmailEventHandler),
             userId);
 
         var userName = @event.User.UserName;

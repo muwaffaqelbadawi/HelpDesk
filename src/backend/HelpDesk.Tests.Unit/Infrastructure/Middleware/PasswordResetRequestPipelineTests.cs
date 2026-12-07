@@ -1,4 +1,4 @@
-using HelpDesk.Features.Auth.ChangePassword;
+using HelpDesk.Features.Auth.ChangePassword.Customer;
 using HelpDesk.Features.Auth.Login;
 using HelpDesk.Features.Auth.UserSession.Activity;
 using HelpDesk.Infrastructure.Behaviors;
@@ -109,7 +109,7 @@ public sealed class PasswordResetRequestPipelineTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        var changePasswordHandler = new ChangePasswordHandler(
+        var changePasswordHandler = new CustomerChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
             userRepository.Object,
@@ -118,20 +118,20 @@ public sealed class PasswordResetRequestPipelineTests
             userSessionRepository.Object,
             refreshTokenRepository.Object,
             dispatcher.Object,
-            Mock.Of<ILogger<ChangePasswordHandler>>());
+            Mock.Of<ILogger<CustomerChangePasswordHandler>>());
 
-        var changePasswordCommand = new ChangePasswordCommand(
+        var changePasswordCommand = new CustomerChangePasswordCommand(
             "CurrentPassword123!",
             "NewPassword123!",
             "NewPassword123!");
 
         var changePasswordPipeline =
-            new CommandHandlerPipeline<ChangePasswordCommand>(
+            new CommandHandlerPipeline<CustomerChangePasswordCommand>(
                 changePasswordHandler,
                 [
-                    new ValidationBehavior<ChangePasswordCommand>(
-                        [new ChangePasswordValidator()]),
-                    new PasswordResetBehavior<ChangePasswordCommand>(
+                    new ValidationBehavior<CustomerChangePasswordCommand>(
+                        [new CustomerChangePasswordValidator()]),
+                    new PasswordResetBehavior<CustomerChangePasswordCommand>(
                         policy)
                 ]);
 

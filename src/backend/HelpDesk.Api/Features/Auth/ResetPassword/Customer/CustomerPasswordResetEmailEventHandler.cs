@@ -1,22 +1,22 @@
 ﻿using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
-namespace HelpDesk.Features.Auth.ResetPassword.User;
+namespace HelpDesk.Features.Auth.ResetPassword.Customer;
 
-public sealed class PasswordResetEmailEventHandler(
+public sealed class CustomerPasswordResetEmailEventHandler(
     IQueueEmailService queueEmailService,
     IUserContext userContext,
-    ILogger<PasswordResetEmailEventHandler> logger)
-        : IDomainEventHandler<PasswordResetEvent>
+    ILogger<CustomerPasswordResetEmailEventHandler> logger)
+        : IDomainEventHandler<CustomerPasswordResetEvent>
 {
     public async Task HandleAsync(
-        PasswordResetEvent @event,
+        CustomerPasswordResetEvent @event,
         CancellationToken cancellationToken)
     {
         var userId = @event.User.Id;
 
         logger.LogInformation("{handler}: Handling login event for user {UserId}",
-            nameof(PasswordResetEmailEventHandler),
+            nameof(CustomerPasswordResetEmailEventHandler),
             userId);
 
         var userName = @event.User.UserName;

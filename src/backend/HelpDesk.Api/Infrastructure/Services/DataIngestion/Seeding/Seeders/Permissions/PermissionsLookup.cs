@@ -7,19 +7,14 @@ public static class PermissionsLookup
     public static IReadOnlyCollection<LookupSeed> Permissions { get; } =
     [
         new(
-            Id: PermissionIds.View,
-            Name: "View",
-            Code: "VIEW"),
+            Id: PermissionIds.Get,
+            Name: "Get",
+            Code: "GET"),
 
         new(
             Id: PermissionIds.Create,
             Name: "Create",
             Code: "CREATE"),
-
-        new(
-            Id: PermissionIds.Set,
-            Name: "Set",
-            Code: "SET"),
 
         new(
             Id: PermissionIds.Update,
@@ -40,15 +35,5 @@ public static class PermissionsLookup
             Id: PermissionIds.Assigned,
             Name: "Assigned",
             Code: "ASSIGNED"),
-
-        new(
-            Id: PermissionIds.Reset,
-            Name: "Reset",
-            Code: "RESET"),
-
-        new(
-            Id: PermissionIds.Change,
-            Name: "Change",
-            Code: "CHANGE"),
     ];
 }

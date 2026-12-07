@@ -1,9 +1,9 @@
 ﻿using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
-namespace HelpDesk.Features.Auth.ResetPassword.User;
+namespace HelpDesk.Features.Auth.ResetPassword.Customer;
 
-public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
+public sealed class CustomerResetPasswordHandler : ICommandHandler<CustomerResetPasswordCommand>
 {
     private readonly IUserContext _userContext;
     private readonly IResetPasswordService _resetPasswordService;
@@ -13,9 +13,9 @@ public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
     private readonly IUserSessionRepository _userSessionRepository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IDomainEventDispatcher _dispatcher;
-    private readonly ILogger<ResetPasswordHandler> _logger;
+    private readonly ILogger<CustomerResetPasswordHandler> _logger;
 
-    public ResetPasswordHandler(
+    public CustomerResetPasswordHandler(
         IUserContext userContext,
         IResetPasswordService resetPasswordService,
         IUserRepository userRepository,
@@ -24,7 +24,7 @@ public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
         IUserSessionRepository userSessionRepository,
         IRefreshTokenRepository refreshTokenRepository,
         IDomainEventDispatcher dispatcher,
-        ILogger<ResetPasswordHandler> logger)
+        ILogger<CustomerResetPasswordHandler> logger)
     {
         _userContext = userContext;
         _resetPasswordService = resetPasswordService;
@@ -38,7 +38,7 @@ public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
     }
 
     public async Task HandleAsync(
-        ResetPasswordCommand command,
+        CustomerResetPasswordCommand command,
         CancellationToken cancellationToken)
     {
         // user ID
@@ -48,9 +48,12 @@ public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
         var user = await _userReader.GetUserAsync(userId.ToString())
             ?? throw new UserNotFoundException();
 
+        // reset token
+        var resetToken = await _resetPasswordService.GeneratePasswordAsync(user);
+
         var result = await _resetPasswordService.ResetPasswordAsync(
             user,
-            command.ResetToken,
+            resetToken,
             command.NewPassword);
 
         if (!result.Succeeded)
@@ -126,7 +129,6 @@ public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
         _logger.LogInformation(
             "User {UserId} logged out from all devices. " +
             "All user sessions terminated" +
-            "Current session revoked. " +
             "Terminated {RevokedSessions} active sessions. " +
             "Revoked {RevokedRefreshTokens} active refresh tokens",
             userId,
@@ -140,7 +142,7 @@ public sealed class ResetPasswordHandler : ICommandHandler<ResetPasswordCommand>
 
         // Domain event
         await _dispatcher.DispatchAsync(
-            @event: new PasswordResetEvent(
+            @event: new CustomerPasswordResetEvent(
                 User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);

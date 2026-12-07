@@ -1,4 +1,4 @@
-using HelpDesk.Features.Auth.ChangePassword;
+using HelpDesk.Features.Auth.ChangePassword.Customer;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
@@ -162,7 +162,7 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
 
             var userContext = services.GetRequiredService<TestUserContext>();
 
-            var handler = new ChangePasswordHandler(
+            var handler = new CustomerChangePasswordHandler(
                 userContext,
                 services.GetRequiredService<IChangePasswordService>(),
                 services.GetRequiredService<IUserRepository>(),
@@ -171,7 +171,7 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
                 services.GetRequiredService<IUserSessionRepository>(),
                 services.GetRequiredService<IRefreshTokenRepository>(),
                 services.GetRequiredService<IDomainEventDispatcher>(),
-                services.GetRequiredService<ILogger<ChangePasswordHandler>>());
+                services.GetRequiredService<ILogger<CustomerChangePasswordHandler>>());
 
             var contextId = dbContext.ContextId.InstanceId;
 
@@ -193,7 +193,7 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
             userContext.SessionId = sessionId;
 
             await handler.HandleAsync(
-                new ChangePasswordCommand(
+                new CustomerChangePasswordCommand(
                     CurrentPassword,
                     NewPassword,
                     NewPassword),

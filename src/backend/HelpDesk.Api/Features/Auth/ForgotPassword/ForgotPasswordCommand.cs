@@ -2,7 +2,4 @@
 
 public sealed record ForgotPasswordCommand(
     Guid UserId,
-    string Email,
-    string Token,
-    string NewPassword,
-    string ConfirmPassword);
+    string Email);

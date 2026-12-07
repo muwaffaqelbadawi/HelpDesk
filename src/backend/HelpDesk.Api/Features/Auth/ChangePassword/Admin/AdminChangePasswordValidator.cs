@@ -1,11 +1,18 @@
 ﻿using FluentValidation;
 
-namespace HelpDesk.Features.Auth.ChangePassword;
+namespace HelpDesk.Features.Auth.ChangePassword.Admin;
 
-public sealed class ChangePasswordValidator : AbstractValidator<ChangePasswordCommand>
+public sealed class AdminChangePasswordValidator
+    : AbstractValidator<AdminChangePasswordCommand>
 {
-    public ChangePasswordValidator()
+    public AdminChangePasswordValidator()
     {
+        RuleFor(x => x.UserId)
+            .NotEmpty();
+
+        RuleFor(x => x.SessionId)
+            .NotEmpty();
+
         RuleFor(x => x.CurrentPassword)
             .NotEmpty();
 

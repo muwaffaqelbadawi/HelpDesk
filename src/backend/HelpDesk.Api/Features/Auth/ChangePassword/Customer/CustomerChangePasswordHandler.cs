@@ -1,9 +1,9 @@
 ﻿using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
-namespace HelpDesk.Features.Auth.ChangePassword;
+namespace HelpDesk.Features.Auth.ChangePassword.Customer;
 
-public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordCommand>
+public sealed class CustomerChangePasswordHandler : ICommandHandler<CustomerChangePasswordCommand>
 {
     private readonly IUserContext _userContext;
     private readonly IChangePasswordService _changePasswordService;
@@ -13,9 +13,9 @@ public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordComman
     private readonly IUserSessionRepository _userSessionRepository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IDomainEventDispatcher _dispatcher;
-    private readonly ILogger<ChangePasswordHandler> _logger;
+    private readonly ILogger<CustomerChangePasswordHandler> _logger;
 
-    public ChangePasswordHandler(
+    public CustomerChangePasswordHandler(
         IUserContext userContext,
         IChangePasswordService changePasswordService,
         IUserRepository userRepository,
@@ -24,7 +24,7 @@ public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordComman
         IUserSessionRepository userSessionRepository,
         IRefreshTokenRepository refreshTokenRepository,
         IDomainEventDispatcher dispatcher,
-        ILogger<ChangePasswordHandler> logger)
+        ILogger<CustomerChangePasswordHandler> logger)
     {
         _userContext = userContext;
         _changePasswordService = changePasswordService;
@@ -38,7 +38,7 @@ public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordComman
     }
 
     public async Task HandleAsync(
-        ChangePasswordCommand command,
+        CustomerChangePasswordCommand command,
         CancellationToken cancellationToken)
     {
         // user ID
@@ -119,7 +119,6 @@ public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordComman
         _logger.LogInformation(
             "User {UserId} logged out from all devices. " +
             "All user sessions terminated" +
-            "Current session revoked. " +
             "Terminated {RevokedSessions} active sessions. " +
             "Revoked {RevokedRefreshTokens} active refresh tokens",
             userId,
@@ -128,7 +127,7 @@ public sealed class ChangePasswordHandler : ICommandHandler<ChangePasswordComman
 
         // Domain event
         await _dispatcher.DispatchAsync(
-            @event: new PasswordChangedEvent(
+            @event: new CustomerPasswordChangedEvent(
                 User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);

@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Auth.ResetPassword.User;
+﻿using HelpDesk.Features.Auth.ResetPassword.Customer;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
@@ -24,10 +24,10 @@ public sealed class ResetPasswordTests
         var userSessionRepository = new Mock<IUserSessionRepository>();
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
-        var logger = new Mock<ILogger<ResetPasswordHandler>>();
+        var logger = new Mock<ILogger<CustomerResetPasswordHandler>>();
 
         // SUT (System Under Test)
-        var handler = new ResetPasswordHandler(
+        var handler = new CustomerResetPasswordHandler(
             userContext.Object,
             resetPasswordService.Object,
             userRepository.Object,
@@ -52,11 +52,9 @@ public sealed class ResetPasswordTests
         var userAccountData = new UserAccountData();
 
         // command
-        var command = new ResetPasswordCommand(
+        var command = new CustomerResetPasswordCommand(
             UserId: Guid.NewGuid(),
-            ResetToken: "reset_token",
-            NewPassword: "new_password",
-            ConfirmPassword: "new_password");
+            NewPassword: "new_password");
 
         // user ID
         var userId = command.UserId;
@@ -104,12 +102,18 @@ public sealed class ResetPasswordTests
             .Setup(x => x.GetUserAsync(userId.ToString()))
             .ReturnsAsync(user);
 
+        var resetToken = "reset_token";
+
         // reset password service
+        resetPasswordService
+            .Setup(x => x.GeneratePasswordAsync(user))
+            .ReturnsAsync(resetToken);
+
         resetPasswordService
             .Setup(x => x.ResetPasswordAsync(
                 user,
-                command.ResetToken,
-            command.NewPassword))
+                resetToken,
+                command.NewPassword))
             .ReturnsAsync(IdentityResult.Success);
 
         // user repository

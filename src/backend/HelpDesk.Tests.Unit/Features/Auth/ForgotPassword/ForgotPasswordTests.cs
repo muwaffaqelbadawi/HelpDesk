@@ -31,16 +31,15 @@ public sealed class ForgotPasswordTests
             .Setup(x => x.UtcNow)
             .Returns(now);
 
+        var userId = Guid.NewGuid();
+
         var command = new ForgotPasswordCommand(
-            Guid.NewGuid(),
-            "reset-token",
-            "NewPassword123!",
-            "NewPassword123!",
+            userId,
             "test@example.com");
 
         var user = new ApplicationUser
         {
-            Id = Guid.NewGuid(),
+            Id = userId,
             UserName = "testuser",
             Email = "test@example.com"
         };
@@ -82,12 +81,13 @@ public sealed class ForgotPasswordTests
             logger.Object);
 
         var userId = Guid.NewGuid();
+        var email = "user@example.com";
 
         var user = new ApplicationUser
         {
             Id = userId,
             UserName = null,
-            Email = "user@example.com"
+            Email = email
         };
 
         userReader
@@ -96,10 +96,7 @@ public sealed class ForgotPasswordTests
 
         var command = new ForgotPasswordCommand(
             userId,
-            string.Empty,
-            string.Empty,
-            string.Empty,
-            string.Empty);
+            email);
 
         // Act
         var result = await handler.HandleAsync(

@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Auth.ChangePassword;
+﻿using HelpDesk.Features.Auth.ChangePassword.Customer;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
@@ -25,10 +25,10 @@ public sealed class ChangePasswordTests
         var userSessionRepository = new Mock<IUserSessionRepository>();
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
-        var logger = new Mock<ILogger<ChangePasswordHandler>>();
+        var logger = new Mock<ILogger<CustomerChangePasswordHandler>>();
 
         // SUT (System Under Test)
-        var handler = new ChangePasswordHandler(
+        var handler = new CustomerChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
             userRepository.Object,
@@ -63,7 +63,7 @@ public sealed class ChangePasswordTests
             AccessTokenExpiresAt: now.AddHours(1),
             RefreshTokenExpiresAt: now.AddHours(2));
 
-        var command = new ChangePasswordCommand(
+        var command = new CustomerChangePasswordCommand(
             CurrentPassword: "OldPassword123!",
             NewPassword: "NewPassword123!",
             ConfirmPassword: "NewPassword123!");
@@ -144,10 +144,10 @@ public sealed class ChangePasswordTests
         var userSessionRepository = new Mock<IUserSessionRepository>();
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
-        var logger = new Mock<ILogger<ChangePasswordHandler>>();
+        var logger = new Mock<ILogger<CustomerChangePasswordHandler>>();
 
         // SUT (System Under Test)
-        var handler = new ChangePasswordHandler(
+        var handler = new CustomerChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
             userRepository.Object,
@@ -179,7 +179,7 @@ public sealed class ChangePasswordTests
             AccessTokenExpiresAt: now.AddHours(1),
             RefreshTokenExpiresAt: now.AddHours(2));
 
-        var command = new ChangePasswordCommand(
+        var command = new CustomerChangePasswordCommand(
             CurrentPassword: "OldPassword123!",
             NewPassword: "NewPassword123!",
             ConfirmPassword: "NewPassword123!");
@@ -253,9 +253,9 @@ public sealed class ChangePasswordTests
         var userSessionRepository = new Mock<IUserSessionRepository>();
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
-        var logger = new Mock<ILogger<ChangePasswordHandler>>();
+        var logger = new Mock<ILogger<CustomerChangePasswordHandler>>();
 
-        var handler = new ChangePasswordHandler(
+        var handler = new CustomerChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
             userRepository.Object,
@@ -268,7 +268,7 @@ public sealed class ChangePasswordTests
 
         var userId = Guid.NewGuid();
 
-        var command = new ChangePasswordCommand(
+        var command = new CustomerChangePasswordCommand(
             CurrentPassword: "OldPassword123!",
             NewPassword: "NewPassword123!",
             ConfirmPassword: "NewPassword123!");
@@ -305,9 +305,9 @@ public sealed class ChangePasswordTests
         var userSessionRepository = new Mock<IUserSessionRepository>();
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
-        var logger = new Mock<ILogger<ChangePasswordHandler>>();
+        var logger = new Mock<ILogger<CustomerChangePasswordHandler>>();
 
-        var handler = new ChangePasswordHandler(
+        var handler = new CustomerChangePasswordHandler(
             userContext.Object,
             changePasswordService.Object,
             userRepository.Object,
@@ -321,7 +321,7 @@ public sealed class ChangePasswordTests
         var userId = Guid.NewGuid();
         var user = new ApplicationUser();
 
-        var command = new ChangePasswordCommand(
+        var command = new CustomerChangePasswordCommand(
             CurrentPassword: "OldPassword123!",
             NewPassword: "NewPassword123!",
             ConfirmPassword: "NewPassword123!");

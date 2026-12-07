@@ -1,9 +1,10 @@
-﻿using HelpDesk.Features.Auth.ChangePassword;
+﻿using HelpDesk.Features.Auth.ChangePassword.Customer;
 using HelpDesk.Features.Auth.ForgotPassword;
 using HelpDesk.Features.Auth.Login;
+using HelpDesk.Features.Auth.Logout.All;
 using HelpDesk.Features.Auth.Logout.Current;
 using HelpDesk.Features.Auth.RefreshToken;
-using HelpDesk.Features.Auth.ResetPassword.User;
+using HelpDesk.Features.Auth.ResetPassword.Customer;
 using HelpDesk.Features.Auth.RevokeToken;
 using HelpDesk.Features.Auth.UserSession.TerminateAll;
 using HelpDesk.Infrastructure.Services.Jwt;
@@ -81,10 +82,13 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.LogoutAll)]
     public async Task<ActionResult<ApiResponse>> LogoutAll(
-        [FromServices] IHandler handler,
+        [FromServices] ICommandHandler<LogoutAllCommand> handler,
         CancellationToken cancellationToken)
     {
-        await handler.HandleAsync(cancellationToken);
+        var command = new LogoutAllCommand();
+        await handler.HandleAsync(
+            command,
+            cancellationToken);
 
         // Clear cookies
         Response.ClearTokenCookies();
@@ -165,12 +169,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ChangePassword)]
     public async Task<ActionResult<ApiResponse>> ChangePassword(
-        [FromServices] ICommandHandler<ChangePasswordCommand> handler,
-        [FromBody] ChangePasswordBody body,
+        [FromServices] ICommandHandler<CustomerChangePasswordCommand> handler,
+        [FromBody] CustomerChangePasswordBody body,
         CancellationToken cancellationToken)
     {
         // Create command from cookie value
-        var command = new ChangePasswordCommand(
+        var command = new CustomerChangePasswordCommand(
             body.CurrentPassword,
             body.NewPassword,
             body.ConfirmPassword);
@@ -200,11 +204,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         CancellationToken cancellationToken)
     {
         var command = new ForgotPasswordCommand(
-            UserId: body.UserId,
-            Email: body.Email,
-            Token: body.Token,
-            NewPassword: body.NewPassword,
-            ConfirmPassword: body.ConfirmPassword);
+            body.UserId,
+            body.Email);
 
         await handler.HandleAsync(
             command,
@@ -242,16 +243,14 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ResetPassword)]
     public async Task<ActionResult<ApiResponse>> ResetPassword(
-        [FromServices] ICommandHandler<ResetPasswordCommand> handler,
+        [FromServices] ICommandHandler<CustomerResetPasswordCommand> handler,
         [FromServices] IDateTimeService dateTimeService,
-        [FromBody] ResetPasswordBody body,
+        [FromBody] CustomerResetPasswordBody body,
         CancellationToken cancellationToken)
     {
-        var command = new ResetPasswordCommand(
+        var command = new CustomerResetPasswordCommand(
             UserId: body.UserId,
-            ResetToken: body.ResetToken,
-            NewPassword: body.NewPassword,
-            ConfirmPassword: body.ConfirmPassword);
+            NewPassword: body.NewPassword);
 
         await handler.HandleAsync(
             command,

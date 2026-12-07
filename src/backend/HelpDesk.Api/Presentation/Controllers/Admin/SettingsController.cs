@@ -63,7 +63,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Roles
     // Get
     [HttpGet("users/{userId:guid}/roles")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllUserRolesResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -140,7 +140,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Modules
     // Get
     [HttpGet("users/{userId:guid}/modules")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllUserModulesResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -165,7 +165,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Permissions
     // Get
     [HttpGet("users/{userId:guid}/permissions")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllUserPermissionsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -190,7 +190,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Branches
     // Get
     [HttpGet("get-branches")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllBranchesResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -210,7 +210,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Branches
     // Set
     [HttpPut("{userId:guid}/set-branch")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetBranchResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -238,7 +238,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Departments
     // Get
     [HttpGet("get-departments")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllDepartmentsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -258,7 +258,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Departments
     // Set
     [HttpPut("{userId:guid}/set-department")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetDepartmentResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -286,7 +286,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Sectors
     // Get
     [HttpGet("get-sectors")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllSectorsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -306,7 +306,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Sectors
     // Set
     [HttpPut("{userId:guid}/set-sector")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetSectorResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -334,7 +334,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Companies
     // Get
     [HttpGet("get-companies")]
-    [Authorize(Policy = "Permission:Settings.View")]
+    [Authorize(Policy = "Permission:Settings.Get")]
     [ProducesResponseType<ApiResponse<GetAllCompaniesResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -354,7 +354,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // Companies
     // Set
     [HttpPut("{userId:guid}/set-company")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetCompanyResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -410,7 +410,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // TicketPriority
     // Set
     [HttpPut("{userId:guid}/set-ticket-priority")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetTicketPriorityResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -468,7 +468,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // TicketStatus
     // Set
     [HttpPut("{userId:guid}/set-ticket-status")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetTicketStatusResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -523,7 +523,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     // UserStatus
     // Set
     [HttpPut("{userId:guid}/set-user-status")]
-    [Authorize(Policy = "Permission:Settings.Set")]
+    [Authorize(Policy = "Permission:Settings.Update")]
     [ProducesResponseType<ApiResponse<SetUserStatusResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,

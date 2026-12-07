@@ -3,7 +3,8 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.Logout.All;
 
-public sealed class LogoutAllHandler : IHandler
+public sealed class LogoutAllHandler
+    : ICommandHandler<LogoutAllCommand>
 {
     private readonly IUserContext _userContext;
     private readonly IUserReader _userReader;
@@ -32,6 +33,7 @@ public sealed class LogoutAllHandler : IHandler
     }
 
     public async Task HandleAsync(
+        LogoutAllCommand command,
         CancellationToken cancellationToken)
     {
         // user ID
@@ -70,7 +72,6 @@ public sealed class LogoutAllHandler : IHandler
         _logger.LogInformation(
             "User {UserId} logged out from all devices. " +
             "All user active sessions terminated" +
-            "Current session revoked. " +
             "Terminated {RevokedSessions} active sessions. " +
             "Revoked {RevokedRefreshTokens} active refresh tokens",
             userId,

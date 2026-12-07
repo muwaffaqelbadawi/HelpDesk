@@ -60,9 +60,6 @@ public sealed class ForgotPasswordHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new PasswordForgottenEvent(
-                ResetToken: command.Token,
-                NewPassword: command.NewPassword,
-                ConfirmPassword: command.ConfirmPassword,
                 User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);

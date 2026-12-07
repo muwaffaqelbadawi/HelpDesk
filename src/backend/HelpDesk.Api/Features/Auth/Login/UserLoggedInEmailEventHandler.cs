@@ -92,7 +92,6 @@ public sealed class UserLoggedInEmailEventHandler(
             correlationId: userContext.CorrelationId,
             cancellationToken: cancellationToken);
 
-
         // Consider changing the log
         logger.LogInformation("Login email for user {user} queued successfully.",
             @event.User.Id);

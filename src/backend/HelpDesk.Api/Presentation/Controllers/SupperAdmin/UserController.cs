@@ -21,7 +21,7 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
 
     // GetAll
     [HttpGet]
-    [Authorize(Policy = "Permission:Users.View")]
+    [Authorize(Policy = "Permission:Users.Get")]
     [ProducesResponseType<ApiResponse<GetAllUsersResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -43,7 +43,7 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
 
     // GetById
     [HttpGet("{userId:guid}", Name = nameof(GetByIdUserAccount))]
-    [Authorize(Policy = "Permission:Users.View")]
+    [Authorize(Policy = "Permission:Users.Get")]
     [ProducesResponseType<ApiResponse<GetByIdUserResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
