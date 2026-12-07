@@ -27,11 +27,6 @@ public sealed class ApplicationUser : IdentityUser<Guid>
     public DateTimeOffset? LastLoginAt { get; set; }
 
 
-    // Failed login
-    public int FailedLoginCount { get; set; }
-    public DateTimeOffset? LastFailedLoginAt { get; set; }
-
-
     // Create
     public Guid CreatedById { get; set; }
     public ApplicationUser CreatedBy { get; set; } = null!;

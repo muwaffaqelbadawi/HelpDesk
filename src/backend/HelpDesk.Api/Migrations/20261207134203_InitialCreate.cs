@@ -322,8 +322,6 @@ namespace HelpDesk.Migrations
                     LastPasswordChangedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     MustResetPassword = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     LastLoginAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    FailedLoginCount = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
-                    LastFailedLoginAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
                     CreatedById = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     UpdatedById = table.Column<Guid>(type: "uniqueidentifier", nullable: true),

@@ -16,9 +16,6 @@ public static class AuthenticationServicesExtension
     public static WebApplicationBuilder AddAuthentication(
         this WebApplicationBuilder builder)
     {
-        //Identity Middleware
-        builder.Services.AddIdentityConfiguration();
-
         // Register HttpContextAccessor
         builder.Services.AddHttpContextAccessor();
 
@@ -66,10 +63,6 @@ public static class AuthenticationServicesExtension
 
         // Register ChangePasswordService as scoped service
         builder.Services.AddScoped<IChangePasswordService, ChangePasswordService>();
-
-        // Register link expiration
-        builder.Services.Configure<DataProtectionTokenProviderOptions>(
-            options => options.TokenLifespan = TimeSpan.FromHours(24));
 
         return builder;
     }

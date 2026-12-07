@@ -47,7 +47,7 @@ public sealed class LoginTests
 
         // resolve identity
         identityResolver
-            .Setup(x => x.ResolveIdentity(
+            .Setup(x => x.ResolveUserName(
                 It.IsAny<LoginCommand>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);

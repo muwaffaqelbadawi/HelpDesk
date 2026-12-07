@@ -5,7 +5,7 @@ namespace HelpDesk.Shared.Interfaces;
 
 public interface IIdentityResolver
 {
-    Task<ApplicationUser> ResolveIdentity(
+    Task<ApplicationUser> ResolveUserName(
         LoginCommand command,
         CancellationToken cancellationToken);
 

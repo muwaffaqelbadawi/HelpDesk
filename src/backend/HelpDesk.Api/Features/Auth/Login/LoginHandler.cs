@@ -38,29 +38,30 @@ public sealed class LoginHandler
         LoginCommand command,
         CancellationToken cancellationToken)
     {
-        // 1- Validate credentials
-        var user = await _identityResolver.ResolveIdentity(
+        // 1- Resolve user name
+        var user = await _identityResolver.ResolveUserName(
             command,
             cancellationToken);
 
+        // 2- Resolve password
         await _identityResolver.ResolvePassword(
             user,
             command);
 
-        // 2- Generate userSessionId
+        // 3- Generate userSessionId
         var userSessionId = Guid.NewGuid();
 
-        // now
+        // 4- Set the time now
         var now = _dateTimeService.UtcNow;
 
-        // 3- Create the UserSession object.
+        // 5- Create the UserSession object.
         var userSession = _userSessionService.CreateUserSession(
             userId: user.Id,
             userSessionId: userSessionId,
             staySignedIn: command.StaySignedIn,
             now: now);
 
-        // 4- Create the JWT using the same session ID
+        // 6- Create the JWT using the same session ID
         var jwt = _tokenIssuer.IssueTokenObject(
             user,
             userSessionId,
@@ -68,24 +69,24 @@ public sealed class LoginHandler
                 ?? throw new InvalidOperationException(
                     "A user session must have an expiration."));
 
-        // 5- Persist the refresh token returned to the client
+        // 7- Persist the refresh token returned to the client
         var refreshToken = _tokenIssuer.CreateRefreshTokenObject(
             user,
             userSessionId,
             jwt);
 
-        // 6- persist the session + refresh token (atomic)
+        // 8- persist the session + refresh token (atomic)
         await _userLoginRepository.AddAsync(
             userSession,
             refreshToken,
             cancellationToken);
 
-        // Consider changing the log structure
+        // Successful log
         _logger.LogInformation(
             "User {userId} logged in successfully",
             user.Id);
 
-        // Get user
+        // 9- Get user
         var userAccountData = await _userReader.GetByIdAsync(
             user.Id,
             cancellationToken);

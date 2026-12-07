@@ -9,10 +9,11 @@ namespace HelpDesk.Shared.IdentityBuilders;
 
 public sealed class IdentityResolver(
     UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager,
     IdentityFilter identityFilter,
     ILogger<IdentityResolver> logger) : IIdentityResolver
 {
-    public async Task<ApplicationUser> ResolveIdentity(
+    public async Task<ApplicationUser> ResolveUserName(
         LoginCommand command,
         CancellationToken cancellationToken)
     {
@@ -40,15 +41,17 @@ public sealed class IdentityResolver(
         ApplicationUser user,
         LoginCommand command)
     {
-        var validPassword = await userManager.CheckPasswordAsync(
+        var result = await signInManager.CheckPasswordSignInAsync(
             user,
-            command.Password);
+            command.Password,
+            lockoutOnFailure: true);
 
-        if (!validPassword)
+        if (!result.Succeeded)
         {
             logger.LogInformation(
-                "Authentication failed: invalid password for user {UserId}",
-                user.Id);
+                "Authentication failed for user {UserId}. Reason: {FailureReason}",
+                user.Id,
+                result.ToString());
 
             throw new AuthenticationFailedException("Invalid username or password.");
         }

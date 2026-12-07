@@ -16,9 +16,8 @@ A living inventory of HelpDesk features, tracking planned, in-progress, and impl
 
 # Login
 
-- [ ] Track failed login attempts using `FailedLoginCount`.
-- [ ] Track the last failed login timestamp using `LastFailedLoginAt`.
-- [ ] Track the last login timestamp using `LastLoginAt`.
+- [x] Enforce account lockout using Identity
+- [ ] Track last successful login attempt timestamp using `LastLoginAt`.
 
 # Caching
 

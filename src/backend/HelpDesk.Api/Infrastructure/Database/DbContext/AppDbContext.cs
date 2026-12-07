@@ -79,13 +79,6 @@ public partial class AppDbContext
             // LastLoginAt (Property)
             entity.Property(e => e.LastLoginAt);
 
-            // LastFailedLoginAt (Property)
-            entity.Property(e => e.LastFailedLoginAt);
-
-            // FailedLoginCount (Property)
-            entity.Property(e => e.FailedLoginCount)
-                .HasDefaultValue(0);
-
             // CreatedBy (Relation)
             entity.HasOne(e => e.CreatedBy)
                 .WithMany()
