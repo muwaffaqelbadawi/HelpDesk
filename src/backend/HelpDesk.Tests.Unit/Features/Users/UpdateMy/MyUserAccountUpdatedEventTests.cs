@@ -1,6 +1,7 @@
 ﻿using HelpDesk.Features.Users.UpdateMy;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -13,6 +14,7 @@ public sealed class MyUserAccountUpdatedEventTests
     {
         // Arrange
         var repository = new Mock<IUserRepository>();
+        var logger = new Mock<ILogger<MyAccountUpdatedEventHandler>>();
 
         // Mock user ID
         var userId = Guid.NewGuid();
@@ -25,11 +27,13 @@ public sealed class MyUserAccountUpdatedEventTests
 
         // Domain event
         var @event = new MyAccountUpdatedEvent(
-            user,
+            userId,
             now);
 
         // SUT (System Under Test)
-        var sut = new MyAccountUpdatedEventHandler(repository.Object);
+        var sut = new MyAccountUpdatedEventHandler(
+            repository.Object,
+            logger.Object);
 
         // Act
         await sut.HandleAsync(

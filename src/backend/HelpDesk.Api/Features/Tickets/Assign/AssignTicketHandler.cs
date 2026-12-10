@@ -102,9 +102,9 @@ public sealed class AssignTicketHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TicketAssignedEvent(
-                User: user,
-                OccurredAt: now,
-                TicketId: ticketId),
+                userId,
+                ticketId,
+                now),
             cancellationToken: cancellationToken);
 
         return new AssignTicketResponse(ticketData);

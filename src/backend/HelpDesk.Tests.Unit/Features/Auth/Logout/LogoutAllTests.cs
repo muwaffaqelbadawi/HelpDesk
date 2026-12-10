@@ -1,5 +1,4 @@
 ﻿using HelpDesk.Features.Auth.Logout.All;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -13,7 +12,6 @@ public sealed class LogoutAllTests
     public async Task Should_revoke_all_sessions_before_all_refresh_tokens()
     {
         var userContext = new Mock<IUserContext>();
-        var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var sessionRepository = new Mock<IUserSessionRepository>();
@@ -22,7 +20,6 @@ public sealed class LogoutAllTests
 
         var handler = new LogoutAllHandler(
             userContext.Object,
-            userReader.Object,
             dateTimeService.Object,
             sessionRepository.Object,
             refreshTokenRepository.Object,
@@ -53,10 +50,6 @@ public sealed class LogoutAllTests
                 now,
                 CancellationToken.None))
             .ReturnsAsync(3);
-
-        userReader
-            .Setup(x => x.GetUserAsync(userId.ToString()))
-            .ReturnsAsync(new ApplicationUser());
 
         var command = new LogoutAllCommand();
 

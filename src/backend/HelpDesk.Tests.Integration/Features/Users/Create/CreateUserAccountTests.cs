@@ -171,7 +171,9 @@ public sealed class CreateUserAccountTests(HelpDeskApplicationFactory factory)
         bool mustResetPassword)
     {
         await using var scope = factory.Services.CreateAsyncScope();
+
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
         var superadmin = await db.Users
             .IgnoreQueryFilters()
             .SingleAsync(x => x.Id == userId, CancellationToken.None);

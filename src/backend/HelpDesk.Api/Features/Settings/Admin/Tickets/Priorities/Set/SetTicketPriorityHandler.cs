@@ -83,7 +83,6 @@ public sealed class SetTicketPriorityHandler
                 TicketId: ticketId,
                 PreviousPriority: previousPriority,
                 NewPriority: newPriority,
-                User: user,
                 OccurredAt: _dateTimeService.UtcNow),
             cancellationToken: cancellationToken);
 

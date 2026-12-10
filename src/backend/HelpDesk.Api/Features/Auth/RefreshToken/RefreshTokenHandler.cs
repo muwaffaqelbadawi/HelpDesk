@@ -169,7 +169,6 @@ public sealed class RefreshTokenHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TokenRefreshedEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken);
 

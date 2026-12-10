@@ -86,7 +86,6 @@ public sealed class SetFullArNameHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new SetFullArNameEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

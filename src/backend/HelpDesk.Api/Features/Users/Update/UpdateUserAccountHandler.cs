@@ -74,15 +74,11 @@ public sealed class UpdateUserAccountHandler :
             "The user account associate with user {userId} was updated successfully",
             userId);
 
-        // Retrieve current user for domain event
-        var user = await _userReader.GetUserAsync(userId.ToString())
-            ?? throw new AuthenticationRequiredException();
-
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new UserAccountUpdatedEvent(
-                User: user,
-                OccurredAt: now),
+                userId,
+                now),
             cancellationToken: cancellationToken);
 
         return new UpdateUserAccountResponse(

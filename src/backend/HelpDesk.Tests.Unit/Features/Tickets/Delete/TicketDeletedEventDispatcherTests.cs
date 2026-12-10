@@ -33,7 +33,7 @@ public sealed class TicketDeletedEventDispatcherTests
         var ticketId = Guid.NewGuid();
 
         var ticketDeletedEvent = new TicketDeletedEvent(
-            user,
+            userId,
             ticketId,
             now);
 

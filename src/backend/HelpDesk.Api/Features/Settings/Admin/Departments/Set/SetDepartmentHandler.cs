@@ -100,7 +100,6 @@ public sealed class SetDepartmentHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new DepartmentSetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

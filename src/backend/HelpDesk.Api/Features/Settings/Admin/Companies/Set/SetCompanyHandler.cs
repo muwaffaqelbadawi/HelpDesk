@@ -100,7 +100,6 @@ public sealed class SetCompanyHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new CompanySetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

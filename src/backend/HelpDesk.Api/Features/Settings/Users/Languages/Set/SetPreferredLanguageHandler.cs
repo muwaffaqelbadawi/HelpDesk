@@ -76,7 +76,6 @@ public sealed class SetPreferredLanguageHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new PreferredLanguageSetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

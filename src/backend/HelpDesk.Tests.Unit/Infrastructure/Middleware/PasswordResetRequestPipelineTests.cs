@@ -28,7 +28,9 @@ public sealed class PasswordResetRequestPipelineTests
         var user = new ApplicationUser
         {
             Id = userId,
-            MustResetPassword = true
+            MustResetPassword = true,
+            UserName = "testuser",
+            Email = "testuser@example.com"
         };
 
         var userContext = new Mock<IUserContext>();
@@ -49,9 +51,8 @@ public sealed class PasswordResetRequestPipelineTests
             .ReturnsAsync(false);
 
         userReader
-            .Setup(x => x.GetUserWithTimeZoneAsync(
-                userId,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetUserAsync(
+                userId.ToString()))
             .ReturnsAsync(user);
 
         var policy = new ResetPasswordPolicy(

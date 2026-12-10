@@ -1,6 +1,7 @@
 ﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.UserStatuses;
+using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Users.Create;
@@ -14,6 +15,8 @@ public sealed class CreateUserAccountHandler
     private readonly ITemporaryPasswordGenerator _passwordGenerator;
     private readonly INumberingService _numberingService;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IChangePasswordLinkService _changePasswordLinkService;
+    private readonly IChangePasswordLinkExpirationService _changePasswordLinkExpirationService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<CreateUserAccountHandler> _logger;
 
@@ -24,6 +27,8 @@ public sealed class CreateUserAccountHandler
         ITemporaryPasswordGenerator passwordGenerator,
         INumberingService numberingService,
         IDateTimeService dateTimeService,
+        IChangePasswordLinkService changePasswordLinkService,
+        IChangePasswordLinkExpirationService changePasswordLinkExpirationService,
         IDomainEventDispatcher dispatcher,
         ILogger<CreateUserAccountHandler> logger)
     {
@@ -33,6 +38,8 @@ public sealed class CreateUserAccountHandler
         _passwordGenerator = passwordGenerator;
         _numberingService = numberingService;
         _dateTimeService = dateTimeService;
+        _changePasswordLinkService = changePasswordLinkService;
+        _changePasswordLinkExpirationService = changePasswordLinkExpirationService;
         _dispatcher = dispatcher;
         _logger = logger;
     }
@@ -53,7 +60,6 @@ public sealed class CreateUserAccountHandler
         // Create a new employee
         var employee = new Employee
         {
-            Id = Guid.NewGuid(),
             Number = employeeNumber,
             FullEnName = command.FullEnName,
             FullArName = command.FullArName,
@@ -82,21 +88,55 @@ public sealed class CreateUserAccountHandler
             tempPassword: tempPassword,
             cancellationToken: cancellationToken);
 
+        // user ID
+        var userId = user.Id;
+
         // User reader
         var userAccountData = await _userReader.GetByIdAsync(
-            userId: user.Id,
+            userId: userId,
             cancellationToken: cancellationToken);
 
         // Successful log
         _logger.LogInformation("User {user} created successfully",
-            user.Id);
+            userId);
+
+        var username = user.UserName;
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["username"] = ["The entered username is invalid."]
+                });
+        }
+
+        var email = user.Email;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["email"] = ["The entered email is invalid."]
+                });
+        }
+
+        // change password link
+        var changePasswordLink = await _changePasswordLinkService.BuildAsync(user);
+
+        var linkExpiration = _changePasswordLinkExpirationService.ExpiresAt();
 
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new UserAccountCreatedEvent(
-                User: user,
-                OccurredAt: now,
-                TempPassword: tempPassword),
+                userId,
+                username,
+                email,
+                tempPassword,
+                changePasswordLink,
+                linkExpiration,
+                now),
             cancellationToken: cancellationToken);
 
         return new CreateUserAccountResponse(userAccountData);

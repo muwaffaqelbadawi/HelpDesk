@@ -2,6 +2,7 @@
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Events.DomainEvents;
 using HelpDesk.Shared.Interfaces;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -15,6 +16,7 @@ public sealed class TicketCreatedEventDispatcherTests
         // Arrange
         var serviceProvider = new Mock<IServiceProvider>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var logger = new Mock<ILogger<DomainEventDispatcher>>();
 
         // Mock user context to return a specific user ID
         var userId = Guid.NewGuid();
@@ -33,7 +35,7 @@ public sealed class TicketCreatedEventDispatcherTests
         var ticketId = Guid.NewGuid();
 
         var ticketCreatedEvent = new TicketCreatedEvent(
-            user,
+            userId,
             ticketId,
             now);
 

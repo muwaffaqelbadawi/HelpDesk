@@ -151,7 +151,6 @@ public sealed class AdminResetPasswordHandler : ICommandHandler<AdminResetPasswo
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new AdminPasswordResetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
     }

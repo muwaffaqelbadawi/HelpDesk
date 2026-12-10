@@ -100,7 +100,6 @@ public sealed class SetSectorHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new SectorSetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

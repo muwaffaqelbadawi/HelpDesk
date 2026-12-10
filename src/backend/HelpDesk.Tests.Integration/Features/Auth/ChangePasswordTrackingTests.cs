@@ -32,17 +32,19 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
             await using (var scope = factory.Services.CreateAsyncScope())
             {
                 var services = scope.ServiceProvider;
+
                 var reader = services.GetRequiredService<IUserReader>();
+
                 var changePasswordService =
                     services.GetRequiredService<IChangePasswordService>();
 
-                var user = await reader.GetUserWithTimeZoneAsync(
-                    testUser.UserId,
-                    CancellationToken.None);
+                var user = await reader.GetUserAsync(
+                    testUser.UserId.ToString());
 
                 Assert.NotNull(user);
-                Assert.NotNull(user.TimeZone);
+
                 originalPasswordHash = user.PasswordHash;
+
                 originalSecurityStamp = user.SecurityStamp;
 
                 var result = await changePasswordService.ChangePasswordAsync(
@@ -100,13 +102,13 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
                 var changePasswordService =
                     services.GetRequiredService<IChangePasswordService>();
 
-                var user = await reader.GetUserWithTimeZoneAsync(
-                    testUser.UserId,
-                    CancellationToken.None);
+                var user = await reader.GetUserAsync(
+                    testUser.UserId.ToString());
 
                 Assert.NotNull(user);
-                Assert.NotNull(user.TimeZone);
+
                 originalPasswordHash = user.PasswordHash;
+
                 originalSecurityStamp = user.SecurityStamp;
 
                 var result = await changePasswordService.ChangePasswordAsync(
@@ -207,9 +209,8 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
 
             Assert.Equal(testUser.UserId, trackedUser.Entity.Id);
 
-            Assert.Equal(testUser.TimeZoneId, trackedUser.Entity.TimeZone?.Id);
-
             var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+
             var updatedUser = await userManager.FindByIdAsync(
                 testUser.UserId.ToString());
 

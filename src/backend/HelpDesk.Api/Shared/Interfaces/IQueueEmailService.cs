@@ -5,8 +5,6 @@ public interface IQueueEmailService
     Task TestEmail(
         Guid userId,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task ResetPasswordEmail(
@@ -14,8 +12,6 @@ public interface IQueueEmailService
         string userName,
         string recipientEmail,
         string resetLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task WelcomeEmail(
@@ -25,8 +21,6 @@ public interface IQueueEmailService
         string tempPassword,
         string resetPasswordLink,
         string linkExpiration,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task SuperadminWelcomeEmail(
@@ -35,8 +29,6 @@ public interface IQueueEmailService
         string recipientEmail,
         string tempPassword,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task LoginEmail(
@@ -46,8 +38,6 @@ public interface IQueueEmailService
         string ipAddress,
         string browser,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task PasswordResetSuccessfullyEmail(
@@ -55,8 +45,6 @@ public interface IQueueEmailService
         string userName,
         string resetTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task PasswordChangedEmail(
@@ -64,7 +52,5 @@ public interface IQueueEmailService
         string userName,
         string changedPasswordTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 }

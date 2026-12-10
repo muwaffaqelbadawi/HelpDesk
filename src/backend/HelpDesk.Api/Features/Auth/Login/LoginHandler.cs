@@ -1,4 +1,5 @@
-﻿using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Exceptions;
+using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.Login;
 
@@ -10,6 +11,8 @@ public sealed class LoginHandler
     private readonly ITokenIssuer _tokenIssuer;
     private readonly IUserRepository _userRepository;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IUserContext _userContext;
+    private readonly IChangePasswordLinkService _changePasswordLinkService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<LoginHandler> _logger;
 
@@ -19,6 +22,8 @@ public sealed class LoginHandler
         ITokenIssuer tokenIssuer,
         IUserRepository userRepository,
         IDateTimeService dateTimeService,
+        IUserContext userContext,
+        IChangePasswordLinkService changePasswordLinkService,
         IDomainEventDispatcher dispatcher,
         ILogger<LoginHandler> logger)
     {
@@ -27,6 +32,8 @@ public sealed class LoginHandler
         _tokenIssuer = tokenIssuer;
         _userRepository = userRepository;
         _dateTimeService = dateTimeService;
+        _userContext = userContext;
+        _changePasswordLinkService = changePasswordLinkService;
         _dispatcher = dispatcher;
         _logger = logger;
     }
@@ -82,10 +89,66 @@ public sealed class LoginHandler
             now,
             cancellationToken);
 
+        // username
+        var username = user.UserName;
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["InvalidUserName"] = ["The entered username is invalid."]
+                });
+        }
+
+        // email
+        var email = user.Email;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["InvalidEmail"] = ["The entered email is invalid."]
+                });
+        }
+
+        // IP Address
+        var ipAddress = _userContext.IpAddress;
+
+        if (string.IsNullOrWhiteSpace(ipAddress))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["InvalidIpAddress"] = ["IP address is invalid."]
+                });
+        }
+
+        // browser
+        var browser = _userContext.Browser;
+
+        if (string.IsNullOrWhiteSpace(browser))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["InvalidBrowser"] = ["browser is invalid."]
+                });
+        }
+
+        // change password link
+        var changePasswordLink = await _changePasswordLinkService.BuildAsync(user);
+
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new LoginEvent(
-                User: user,
+                UserId: userId,
+                UserName: username,
+                Email: email,
+                IpAddress: ipAddress,
+                Browser: browser,
+                ChangePasswordLink: changePasswordLink,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

@@ -89,7 +89,6 @@ public sealed class AssignRoleHandler
         await _dispatcher.DispatchAsync(
             @event: new RoleAssignedEvent(
                 RoleId: roleId,
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

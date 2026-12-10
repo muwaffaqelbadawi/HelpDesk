@@ -84,9 +84,9 @@ public sealed class UpdateTicketHandler :
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TicketUpdatedEvent(
-                User: user,
-                OccurredAt: now,
-                TicketId: command.TicketId),
+                userId,
+                command.TicketId,
+                now),
             cancellationToken: cancellationToken);
 
         return new UpdateTicketResponse(

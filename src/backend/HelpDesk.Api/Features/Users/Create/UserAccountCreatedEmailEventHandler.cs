@@ -1,21 +1,11 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Services.Cors;
-using HelpDesk.Infrastructure.Services.ResetPassword;
-using HelpDesk.Shared.Exceptions;
-using HelpDesk.Shared.Interfaces;
-using HelpDesk.Shared.Links;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Users.Create;
 
 public sealed class UserAccountCreatedEmailEventHandler(
-    UserManager<ApplicationUser> userManager,
-    IOptions<CorsOptions> corsOptions,
     IQueueEmailService queueEmailService,
-    IUserContext userContext,
-    IDateTimeService dateTimeService,
-    IOptions<ResetPasswordOptions> resetPasswordOptions,
+    IUserReader userReader,
+    ITimeZoneService timeZoneService,
     ILogger<UserAccountCreatedEmailEventHandler> logger)
         : IDomainEventHandler<UserAccountCreatedEvent>
 {
@@ -23,63 +13,31 @@ public sealed class UserAccountCreatedEmailEventHandler(
         UserAccountCreatedEvent @event,
         CancellationToken cancellationToken)
     {
-        var userId = @event.User.Id;
+        var userId = @event.UserId;
 
         logger.LogInformation("{handler}: Handling login event for user {UserId}",
             nameof(UserAccountCreatedEmailEventHandler),
             userId);
 
-        var userName = @event.User.UserName;
-        var email = @event.User.Email;
+        var timeZone = await userReader.GetTimeZoneNameAsync(
+            userId,
+            cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["username"] = ["The entered username is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["email"] = ["The entered email is invalid."]
-                });
-        }
-
-        // password reset token
-        var passwordResetToken = await userManager
-            .GeneratePasswordResetTokenAsync(@event.User);
-
-        // Build reset password link
-        var baseUrl = corsOptions.Value.Origins.Single();
-
-        var resetPasswordLink = ResetPasswordLink.Build(
-            baseUrl: baseUrl,
-            userId: userId,
-            token: passwordResetToken);
-
-        // expired reset password link
-        var linkExpiration =
-            dateTimeService.UtcNow
-            .Add(resetPasswordOptions.Value.ResetTokenLifetime)
-            .ToString("dd MMM yyyy, hh:mm tt zzz");
+        var time = timeZoneService.Convert(
+            userId,
+            @event.OccurredAt,
+            timeZone);
 
         await queueEmailService.WelcomeEmail(
             userId: userId,
-            userName: userName,
-            recipientEmail: email,
+            userName: @event.UserName,
+            recipientEmail: @event.Email,
             tempPassword: @event.TempPassword,
-            resetPasswordLink: resetPasswordLink,
-            linkExpiration: linkExpiration,
-            traceId: userContext.TraceId,
-            correlationId: userContext.CorrelationId,
+            resetPasswordLink: @event.ResetPasswordLink,
+            linkExpiration: @event.LinkExpiration,
             cancellationToken: cancellationToken);
 
-        logger.LogInformation("Welcome email for user {user} queued successfully.",
+        logger.LogInformation("Welcome email for user {UserId} queued successfully.",
             userId);
     }
 }

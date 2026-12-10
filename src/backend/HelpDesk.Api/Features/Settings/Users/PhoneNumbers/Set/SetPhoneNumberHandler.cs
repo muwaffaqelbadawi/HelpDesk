@@ -93,7 +93,6 @@ public sealed class SetPhoneNumberHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new PhoneNumberSetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

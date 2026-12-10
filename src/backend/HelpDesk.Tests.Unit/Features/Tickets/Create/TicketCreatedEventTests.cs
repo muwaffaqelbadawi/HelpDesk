@@ -2,6 +2,7 @@
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -16,6 +17,7 @@ public sealed class TicketCreatedEventTests
 
         // Mock dependencies (substitutes)
         var repository = new Mock<ITicketRepository>();
+        var logger = new Mock<ILogger<TicketCreatedEventHandler>>();
 
         // userId
         var userId = Guid.NewGuid();
@@ -34,12 +36,14 @@ public sealed class TicketCreatedEventTests
 
         // Domain event
         var @event = new TicketCreatedEvent(
-            user,
+            userId,
             ticketId,
             now);
 
         // SUT (System Under Test)
-        var sut = new TicketCreatedEventHandler(repository.Object);
+        var sut = new TicketCreatedEventHandler(
+            repository.Object,
+            logger.Object);
 
         // Act
         await sut.HandleAsync(

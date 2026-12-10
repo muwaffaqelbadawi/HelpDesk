@@ -1,9 +1,10 @@
-﻿using HelpDesk.Features.Auth.ChangePassword.Customer;
+using HelpDesk.Features.Auth.ChangePassword.Customer;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Tests.Unit.TestData;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -52,7 +53,7 @@ public sealed class ChangePasswordTests
         var sessionId = Guid.NewGuid();
 
         // create new user account data
-        var user = new ApplicationUser();
+        var user = TestUser.CreateUserCommand(userId);
 
         // now
         var now = DateTimeOffset.UtcNow;
@@ -77,9 +78,8 @@ public sealed class ChangePasswordTests
             .Returns(sessionId);
 
         userReader
-            .Setup(x => x.GetUserWithTimeZoneAsync(
-                userId,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetUserAsync(
+                userId.ToString()))
             .ReturnsAsync(user);
 
         changePasswordService
@@ -168,7 +168,7 @@ public sealed class ChangePasswordTests
         var sessionId = Guid.NewGuid();
 
         // create new user account data
-        var user = new ApplicationUser();
+        var user = new ApplicationUser { Id = userId };
 
         // now
         var now = DateTimeOffset.UtcNow;
@@ -193,9 +193,8 @@ public sealed class ChangePasswordTests
             .Returns(sessionId);
 
         userReader
-            .Setup(x => x.GetUserWithTimeZoneAsync(
-                userId,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetUserAsync(
+                userId.ToString()))
             .ReturnsAsync(user);
 
         changePasswordService
@@ -278,9 +277,8 @@ public sealed class ChangePasswordTests
             .Returns(userId);
 
         userReader
-            .Setup(x => x.GetUserWithTimeZoneAsync(
-                userId,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetUserAsync(
+                userId.ToString()))
             .ReturnsAsync((ApplicationUser?)null);
 
         var ex = await Assert.ThrowsAsync<UserNotFoundException>(
@@ -319,7 +317,9 @@ public sealed class ChangePasswordTests
             logger.Object);
 
         var userId = Guid.NewGuid();
-        var user = new ApplicationUser();
+
+        // create new user account data
+        var user = new ApplicationUser { Id = userId };
 
         var command = new CustomerChangePasswordCommand(
             CurrentPassword: "OldPassword123!",
@@ -331,9 +331,8 @@ public sealed class ChangePasswordTests
             .Returns(userId);
 
         userReader
-            .Setup(x => x.GetUserWithTimeZoneAsync(
-                userId,
-                It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetUserAsync(
+                userId.ToString()))
             .ReturnsAsync(user);
 
         changePasswordService

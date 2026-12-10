@@ -7,17 +7,20 @@ public sealed class ForgotPasswordHandler
 {
     private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
+    private readonly IResetPasswordLinkService _resetPasswordLinkService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<ForgotPasswordHandler> _logger;
 
     public ForgotPasswordHandler(
         IUserReader userReader,
         IDateTimeService dateTimeService,
+        IResetPasswordLinkService resetPasswordLinkService,
         IDomainEventDispatcher dispatcher,
         ILogger<ForgotPasswordHandler> logger)
     {
         _userReader = userReader;
         _dateTimeService = dateTimeService;
+        _resetPasswordLinkService = resetPasswordLinkService;
         _dispatcher = dispatcher;
         _logger = logger;
     }
@@ -40,12 +43,21 @@ public sealed class ForgotPasswordHandler
                 "a password reset email has been sent.");
         }
 
-        if (string.IsNullOrWhiteSpace(user.UserName)
-            || string.IsNullOrWhiteSpace(user.Email))
+        // user ID
+        var userId = user.Id;
+
+        // username
+        var username = user.UserName;
+
+        // email
+        var email = user.Email;
+
+        if (string.IsNullOrWhiteSpace(username)
+            || string.IsNullOrWhiteSpace(email))
         {
             _logger.LogWarning(
                 "Password reset requested but user has missing username or email for user {UserId}",
-                user.Id);
+                userId);
 
             return new ForgotPasswordResponse(
                 Message: "If the email is associated with an account, " +
@@ -53,21 +65,26 @@ public sealed class ForgotPasswordHandler
         }
 
         // Successful log
-        _logger.LogInformation("Password for user: {user} has been reset successfully",
-            user.Id);
+        _logger.LogInformation("Password for user {UserId} has been reset successfully",
+            userId);
 
         // now
         var now = _dateTimeService.UtcNow;
 
+        // reset link
+        var resetLink = await _resetPasswordLinkService.BuildAsync(user);
+
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new PasswordForgottenEvent(
-                User: user,
-                OccurredAt: now),
+                userId,
+                username,
+                email,
+                resetLink,
+                now),
             cancellationToken: cancellationToken);
 
         return new ForgotPasswordResponse(
-            Message: "If the email is associated with an account, " +
-            "a password reset email has been sent.");
+            Message: "If the email is associated with an account, a password reset email has been sent.");
     }
 }

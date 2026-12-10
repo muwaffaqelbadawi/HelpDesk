@@ -1,8 +1,9 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ChangePassword.Customer;
 
 public sealed record CustomerPasswordChangedEvent(
-    ApplicationUser User,
+    Guid UserId,
+    string UserName,
+    string Email,
     DateTimeOffset OccurredAt) : IDomainEvent;

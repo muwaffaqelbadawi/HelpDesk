@@ -63,9 +63,9 @@ public sealed class DeleteTicketHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TicketDeletedEvent(
-                User: user,
-                OccurredAt: now,
-                TicketId: command.TicketId),
+                UserId: userId,
+                TicketId: command.TicketId,
+                OccurredAt: now),
             cancellationToken: cancellationToken);
     }
 }

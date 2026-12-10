@@ -1,8 +1,12 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.Login;
 
 public sealed record LoginEvent(
-    ApplicationUser User,
+    Guid UserId,
+    string UserName,
+    string Email,
+    string IpAddress,
+    string Browser,
+    string ChangePasswordLink,
     DateTimeOffset OccurredAt) : IDomainEvent;

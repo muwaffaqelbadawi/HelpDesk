@@ -86,7 +86,6 @@ public sealed class SetFullEnNameHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new SetFullEnNameEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

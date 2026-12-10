@@ -1,6 +1,7 @@
 ﻿using HelpDesk.Features.Users.Delete;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -13,6 +14,7 @@ public sealed class UserAccountDeletedEventTests
     {
         // Arrange
         var repository = new Mock<IUserRepository>();
+        var logger = new Mock<ILogger<UserAccountDeletedEventHandler>>();
 
         // userId
         var userId = Guid.NewGuid();
@@ -28,11 +30,13 @@ public sealed class UserAccountDeletedEventTests
 
         // Domain event
         var @event = new UserAccountDeletedEvent(
-            user,
+            userId,
             occurredAt);
 
         // SUT (System Under Test)
-        var sut = new UserAccountDeletedEventHandler(repository.Object);
+        var sut = new UserAccountDeletedEventHandler(
+            repository.Object,
+            logger.Object);
 
         // Act
         await sut.HandleAsync(

@@ -1,7 +1,7 @@
 ﻿using HelpDesk.Features.Users.Create;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Events.DomainEvents;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Tests.Unit.TestData;
 using Moq;
 using Xunit;
 
@@ -20,7 +20,7 @@ public sealed class UserAccountCreatedEventDispatcherTests
         var userId = Guid.NewGuid();
 
         // Create a real user with the same userId
-        var user = new ApplicationUser { Id = userId };
+        var user = TestUser.CreateUserCommand(userId);
 
         // Mock date time service to return a specific current time
         var now = new DateTimeOffset();
@@ -29,13 +29,14 @@ public sealed class UserAccountCreatedEventDispatcherTests
             .SetupGet(x => x.UtcNow)
             .Returns(now);
 
-        // ticket ID
-        var tempPassword = string.Empty;
-
         var userAccountCreatedEvent = new UserAccountCreatedEvent(
-            user,
-            now,
-            tempPassword);
+            userId,
+            user.UserName!,
+            user.Email!,
+            "tempPassword",
+            "resetPasswordLink",
+            "LinkExpiration",
+            now);
 
         // Handler
         var handler = new Mock<IDomainEventHandler<UserAccountCreatedEvent>>();

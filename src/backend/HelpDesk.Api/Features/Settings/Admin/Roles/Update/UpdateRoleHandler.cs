@@ -77,7 +77,6 @@ public sealed class UpdateRoleHandler
         await _dispatcher.DispatchAsync(
             @event: new RoleUpdatedEvent(
                 RoleId: roleId,
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

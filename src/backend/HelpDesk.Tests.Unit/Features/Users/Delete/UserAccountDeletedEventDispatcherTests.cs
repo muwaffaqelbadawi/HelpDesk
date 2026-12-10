@@ -37,7 +37,7 @@ public sealed class UserAccountDeletedEventDispatcherTests
             .Returns(now);
 
         var userDeletedEvent = new UserAccountDeletedEvent(
-            user,
+            userId,
             now);
 
         // Handler

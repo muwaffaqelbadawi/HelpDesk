@@ -14,6 +14,7 @@ public sealed class ForgotPasswordTests
     {
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var resetPasswordLinkService = new Mock<IResetPasswordLinkService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<ForgotPasswordHandler>>();
 
@@ -21,6 +22,7 @@ public sealed class ForgotPasswordTests
         var handler = new ForgotPasswordHandler(
             userReader.Object,
             dateTimeService.Object,
+            resetPasswordLinkService.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -30,6 +32,10 @@ public sealed class ForgotPasswordTests
         dateTimeService
             .Setup(x => x.UtcNow)
             .Returns(now);
+
+        resetPasswordLinkService
+            .Setup(x => x.BuildAsync(It.IsAny<ApplicationUser>()))
+            .ReturnsAsync("https://example.com/reset-password?token=abc123");
 
         var userId = Guid.NewGuid();
 
@@ -71,12 +77,14 @@ public sealed class ForgotPasswordTests
         // Arrange
         var userReader = new Mock<IUserReader>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var resetPasswordLinkService = new Mock<IResetPasswordLinkService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<ForgotPasswordHandler>>();
 
         var handler = new ForgotPasswordHandler(
             userReader.Object,
             dateTimeService.Object,
+            resetPasswordLinkService.Object,
             dispatcher.Object,
             logger.Object);
 

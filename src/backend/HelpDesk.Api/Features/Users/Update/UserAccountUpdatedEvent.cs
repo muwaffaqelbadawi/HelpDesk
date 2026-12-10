@@ -1,8 +1,7 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Users.Update;
 
 public sealed record UserAccountUpdatedEvent(
-    ApplicationUser User,
+    Guid UserId,
     DateTimeOffset OccurredAt) : IDomainEvent;

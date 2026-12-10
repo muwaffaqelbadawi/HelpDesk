@@ -76,7 +76,6 @@ public sealed class SetUserStatusHandler
                 UserId: userId,
                 PreviousStatus: previousStatus,
                 NewStatus: newStatus,
-                User: user,
                 OccurredAt: _dateTimeService.UtcNow),
             cancellationToken: cancellationToken);
 

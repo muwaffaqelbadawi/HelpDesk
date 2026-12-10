@@ -1,11 +1,11 @@
-﻿using HelpDesk.Shared.Exceptions;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ResetPassword.Customer;
 
 public sealed class CustomerPasswordResetEmailEventHandler(
     IQueueEmailService queueEmailService,
-    IUserContext userContext,
+    IUserReader userReader,
+    ITimeZoneService timeZoneService,
     ILogger<CustomerPasswordResetEmailEventHandler> logger)
         : IDomainEventHandler<CustomerPasswordResetEvent>
 {
@@ -13,40 +13,26 @@ public sealed class CustomerPasswordResetEmailEventHandler(
         CustomerPasswordResetEvent @event,
         CancellationToken cancellationToken)
     {
-        var userId = @event.User.Id;
+        var userId = @event.UserId;
 
         logger.LogInformation("{handler}: Handling login event for user {UserId}",
             nameof(CustomerPasswordResetEmailEventHandler),
             userId);
 
-        var userName = @event.User.UserName;
-        var email = @event.User.Email;
+        var timeZone = await userReader.GetTimeZoneNameAsync(
+            userId,
+            cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidUserName"] = ["The entered username is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidEmail"] = ["The entered email is invalid."]
-                });
-        }
+        var time = timeZoneService.Convert(
+            userId,
+            @event.OccurredAt,
+            timeZone);
 
         await queueEmailService.PasswordResetSuccessfullyEmail(
             userId: userId,
-            userName: userName,
-            resetTime: @event.OccurredAt.ToString("dd MMM yyyy, hh:mm tt zzz"),
-            recipientEmail: email,
-            traceId: userContext.TraceId,
-            correlationId: userContext.CorrelationId,
+            userName: @event.UserName,
+            resetTime: time,
+            recipientEmail: @event.Email,
             cancellationToken: cancellationToken);
 
         logger.LogInformation("Login email for user {user} queued successfully.",

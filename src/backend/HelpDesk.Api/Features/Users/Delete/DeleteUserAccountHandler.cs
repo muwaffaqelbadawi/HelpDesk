@@ -57,8 +57,8 @@ public sealed class DeleteUserAccountHandler :
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new UserAccountDeletedEvent(
-                User: user,
-                OccurredAt: now),
+                userId,
+                now),
             cancellationToken: cancellationToken);
     }
 }

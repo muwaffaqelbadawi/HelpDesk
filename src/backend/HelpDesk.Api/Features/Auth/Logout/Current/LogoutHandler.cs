@@ -84,9 +84,8 @@ public sealed class LogoutHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new LogoutEvent(
-                User: user,
-                OccurredAt: now,
-                SessionId: sessionId),
+                SessionId: sessionId,
+                OccurredAt: now),
             cancellationToken: cancellationToken);
 
         return new LogoutResponse(revokedRefreshTokens);

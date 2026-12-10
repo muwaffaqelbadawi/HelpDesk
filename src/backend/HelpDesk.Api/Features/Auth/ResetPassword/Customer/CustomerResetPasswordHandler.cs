@@ -140,10 +140,34 @@ public sealed class CustomerResetPasswordHandler : ICommandHandler<CustomerReset
             "User: {user} password was reset successfully.",
             userId);
 
+        var username = user.UserName;
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["InvalidUserName"] = ["The entered username is invalid."]
+                });
+        }
+
+        var email = user.Email;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["InvalidEmail"] = ["The entered email is invalid."]
+                });
+        }
+
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new CustomerPasswordResetEvent(
-                User: user,
+                UserId: userId,
+                UserName: username,
+                Email: email,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
     }

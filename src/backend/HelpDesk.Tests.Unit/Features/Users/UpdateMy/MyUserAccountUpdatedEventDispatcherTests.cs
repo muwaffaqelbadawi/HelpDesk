@@ -30,7 +30,7 @@ public sealed class MyUserAccountUpdatedEventDispatcherTests
             .Returns(now);
 
         var userUpdatedEvent = new MyAccountUpdatedEvent(
-            user,
+            userId,
             now);
 
         // Handler

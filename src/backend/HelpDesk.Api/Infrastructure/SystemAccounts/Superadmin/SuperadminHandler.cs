@@ -14,6 +14,7 @@ public sealed class SuperadminHandler
     private readonly IDateTimeService _dateTimeService;
     private readonly ISuperadminReader _superadminReader;
     private readonly IUserReader _userReader;
+    private readonly IChangePasswordLinkService _changePasswordLinkService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<SuperadminHandler> _logger;
 
@@ -23,6 +24,7 @@ public sealed class SuperadminHandler
         IDateTimeService dateTimeService,
         ISuperadminReader superadminReader,
         IUserReader userReader,
+        IChangePasswordLinkService changePasswordLinkService,
         IDomainEventDispatcher dispatcher,
         ILogger<SuperadminHandler> logger)
     {
@@ -31,6 +33,7 @@ public sealed class SuperadminHandler
         _dateTimeService = dateTimeService;
         _superadminReader = superadminReader;
         _userReader = userReader;
+        _changePasswordLinkService = changePasswordLinkService;
         _dispatcher = dispatcher;
         _logger = logger;
     }
@@ -102,7 +105,7 @@ public sealed class SuperadminHandler
 
         // Success Role log
         _logger.LogInformation(
-            "The role {Role} is assigned to user {User}",
+            "The role {Role} is assigned to user {UserId}",
             command.RoleId,
             superadmin.Id);
 
@@ -115,16 +118,40 @@ public sealed class SuperadminHandler
         _logger.LogInformation("Superadmin {superadmin} was created successfully",
             superadmin.Id);
 
-        // Retrieve current superadmin from database for domain event
-        var user = await _userReader.GetUserAsync(superadmin.Id.ToString())
-            ?? throw new AuthenticationRequiredException();
+        var username = superadmin.UserName;
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["username"] = ["The entered username is invalid."]
+                });
+        }
+
+        var email = superadmin.Email;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["email"] = ["The entered email is invalid."]
+                });
+        }
+
+        // change password link
+        var changePasswordLink = await _changePasswordLinkService.BuildAsync(superadmin);
 
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new SuperadminCreatedEvent(
-                User: user,
-                OccurredAt: now,
-                TempPassword: tempPassword),
+                userId,
+                username,
+                email,
+                tempPassword,
+                changePasswordLink,
+                now),
             cancellationToken: cancellationToken);
 
         return new SuperadminResponse(superadminAccountData);

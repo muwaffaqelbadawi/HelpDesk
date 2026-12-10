@@ -1,18 +1,11 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Services.Cors;
-using HelpDesk.Shared.Exceptions;
-using HelpDesk.Shared.Interfaces;
-using HelpDesk.Shared.Links;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.Login;
 
 public sealed class UserLoggedInEmailEventHandler(
-    UserManager<ApplicationUser> userManager,
-    IOptions<CorsOptions> corsOptions,
     IQueueEmailService queueEmailService,
-    IUserContext userContext,
+    IUserReader userReader,
+    ITimeZoneService timeZoneService,
     ILogger<UserLoggedInEmailEventHandler> logger)
         : IDomainEventHandler<LoginEvent>
 {
@@ -20,80 +13,33 @@ public sealed class UserLoggedInEmailEventHandler(
         LoginEvent @event,
         CancellationToken cancellationToken)
     {
-        // post-operation handler
+        var userId = @event.UserId;
 
-        // Consider changing the log
         logger.LogInformation("{handler}: Handling login event for user {UserId}",
             nameof(UserLoggedInEmailEventHandler),
-            @event.User.Id);
+            userId);
 
-        // password reset token
-        var passwordResetToken = await userManager
-            .GeneratePasswordResetTokenAsync(@event.User);
+        var timeZone = await userReader.GetTimeZoneNameAsync(
+            userId,
+            cancellationToken);
 
-        // Build change password link
-        var baseUrl = corsOptions.Value.Origins.Single();
-
-        var changePasswordLink = ChangePasswordLink.Build(
-            baseUrl: baseUrl,
-            userId: @event.User.Id,
-            token: passwordResetToken);
-
-        var userName = @event.User.UserName;
-        var email = @event.User.Email;
-        var ipAddress = userContext.IpAddress;
-        var browser = userContext.Browser;
-
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidUserName"] = ["The entered username is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidEmail"] = ["The entered email is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(browser))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidBrowser"] = ["browser is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(ipAddress))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidIpAddress"] = ["IP address is invalid."]
-                });
-        }
+        var time = timeZoneService.Convert(
+            userId,
+            @event.OccurredAt,
+            timeZone);
 
         // Send login email
         await queueEmailService.LoginEmail(
-            userId: @event.User.Id,
-            userName: userName,
-            recipientEmail: email,
-            ipAddress: ipAddress,
-            browser: browser,
-            changePasswordLink: changePasswordLink,
-            traceId: userContext.TraceId,
-            correlationId: userContext.CorrelationId,
+            userId: userId,
+            userName: @event.UserName,
+            recipientEmail: @event.Email,
+            ipAddress: @event.IpAddress,
+            browser: @event.Browser,
+            changePasswordLink: @event.ChangePasswordLink,
             cancellationToken: cancellationToken);
 
         // Consider changing the log
         logger.LogInformation("Login email for user {user} queued successfully.",
-            @event.User.Id);
+            userId);
     }
 }

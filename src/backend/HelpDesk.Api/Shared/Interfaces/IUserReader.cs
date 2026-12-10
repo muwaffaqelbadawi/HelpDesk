@@ -29,11 +29,6 @@ public interface IUserReader
         Guid userId,
         CancellationToken cancellationToken);
 
-    // User + TimeZone
-    Task<ApplicationUser?> GetUserWithTimeZoneAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
     // User + preferredLanguage
     Task<ApplicationUser?> GetUserWithPreferredLanguageAsync(
         Guid userId,
@@ -108,6 +103,10 @@ public interface IUserReader
 
     // TimeZone
     Task<IReadOnlyCollection<SeedData>> GetAllActiveTimeZonesAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetTimeZoneNameAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsTimeZoneExistAndActiveAsync(

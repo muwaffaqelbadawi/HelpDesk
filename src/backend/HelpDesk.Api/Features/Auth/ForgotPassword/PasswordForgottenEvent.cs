@@ -1,8 +1,10 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ForgotPassword;
 
 public sealed record PasswordForgottenEvent(
-    ApplicationUser User,
+    Guid UserId,
+    string UserName,
+    string Email,
+    string ResetLink,
     DateTimeOffset OccurredAt) : IDomainEvent;

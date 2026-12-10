@@ -78,7 +78,7 @@ public sealed class UpdateMyAccountHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new MyAccountUpdatedEvent(
-                user,
+                userId,
                 now),
             cancellationToken);
 

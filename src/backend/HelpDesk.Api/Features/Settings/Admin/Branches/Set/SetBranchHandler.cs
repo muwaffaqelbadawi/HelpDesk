@@ -100,7 +100,6 @@ public sealed class SetBranchHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new BranchSetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 

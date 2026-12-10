@@ -164,7 +164,7 @@ public sealed class CreateTicketHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TicketCreatedEvent(
-                user,
+                userId,
                 ticketId,
                 now),
             cancellationToken);

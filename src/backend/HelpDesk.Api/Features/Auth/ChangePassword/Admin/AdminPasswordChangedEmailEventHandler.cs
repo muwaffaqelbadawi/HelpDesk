@@ -1,12 +1,11 @@
-﻿using System.Globalization;
-using HelpDesk.Shared.Exceptions;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ChangePassword.Admin;
 
 public sealed class AdminPasswordChangedEmailEventHandler(
     IQueueEmailService queueEmailService,
-    IUserContext userContext,
+    IUserReader userReader,
+    ITimeZoneService timeZoneService,
     ILogger<AdminPasswordChangedEmailEventHandler> logger)
         : IDomainEventHandler<AdminPasswordChangedEvent>
 {
@@ -14,84 +13,30 @@ public sealed class AdminPasswordChangedEmailEventHandler(
         AdminPasswordChangedEvent @event,
         CancellationToken cancellationToken)
     {
-        var user = @event.User;
-        var userId = @event.User.Id;
+        var userId = @event.UserId;
 
         logger.LogInformation("{handler}: Handling password changed event for user {UserId}",
             nameof(AdminPasswordChangedEmailEventHandler),
             userId);
 
-        var userName = @event.User.UserName;
-        var email = @event.User.Email;
+        var timeZone = await userReader.GetTimeZoneNameAsync(
+            userId,
+            cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["username"] = ["The entered username is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["email"] = ["The entered email is invalid."]
-                });
-        }
-
-        var userTimeZone = @event.User.TimeZone;
-
-        var time = @event.OccurredAt.ToString(
-            "dd MMM yyyy, hh:mm tt zzz",
-            CultureInfo.InvariantCulture);
-
-        if (userTimeZone is not null)
-        {
-            try
-            {
-                var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
-                    userTimeZone.Name);
-
-                var localChangeTime = TimeZoneInfo.ConvertTime(
-                    @event.OccurredAt,
-                    timeZone);
-
-                time = localChangeTime.ToString(
-                    "dd MMM yyyy, hh:mm tt zzz",
-                    CultureInfo.InvariantCulture);
-            }
-            catch (TimeZoneNotFoundException exception)
-            {
-                logger.LogWarning(
-                    exception,
-                    "Time zone {TimeZone} was not found for user {UserId}. Using the original event timestamp.",
-                    userTimeZone.Name,
-                    userId);
-            }
-            catch (InvalidTimeZoneException exception)
-            {
-                logger.LogWarning(
-                    exception,
-                    "Time zone {TimeZone} is invalid for user {UserId}. Using the original event timestamp.",
-                    userTimeZone.Name,
-                    userId);
-            }
-        }
+        var time = timeZoneService.Convert(
+            userId,
+            @event.OccurredAt,
+            timeZone);
 
         await queueEmailService.PasswordChangedEmail(
             userId: userId,
-            userName: userName,
+            userName: @event.UserName,
             changedPasswordTime: time,
-            recipientEmail: email,
-            traceId: userContext.TraceId,
-            correlationId: userContext.CorrelationId,
+            recipientEmail: @event.Email,
             cancellationToken: cancellationToken);
 
         logger.LogInformation(
-            "Password changed email for user: {userId} was queued successfully.",
+            "Password changed email for user {UserId} was queued successfully.",
             userId);
     }
 }

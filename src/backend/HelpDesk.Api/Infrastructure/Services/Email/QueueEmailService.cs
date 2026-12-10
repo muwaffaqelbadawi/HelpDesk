@@ -2,14 +2,11 @@
 
 namespace HelpDesk.Infrastructure.Services.Email;
 
-public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
-    : IQueueEmailService
+public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue) : IQueueEmailService
 {
     public async Task TestEmail(
         Guid userId,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -21,8 +18,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
             await emailSender.SendTestEmailAsync(
                 userId: userId,
                 recipientEmail: recipientEmail,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }
@@ -32,8 +27,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
         string userName,
         string recipientEmail,
         string resetLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -47,8 +40,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
                 userName: userName,
                 recipientEmail: recipientEmail,
                 resetLink: resetLink,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }
@@ -60,8 +51,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
         string tempPassword,
         string resetPasswordLink,
         string linkExpiration,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -77,8 +66,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
                 tempPassword: tempPassword,
                 resetPasswordLink: resetPasswordLink,
                 linkExpiration: linkExpiration,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }
@@ -89,8 +76,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
         string recipientEmail,
         string tempPassword,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -105,8 +90,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
                 recipientEmail: recipientEmail,
                 tempPassword: tempPassword,
                 changePasswordLink: changePasswordLink,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }
@@ -118,8 +101,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
         string ipAddress,
         string browser,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -135,8 +116,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
                 ipAddress: ipAddress,
                 browser: browser,
                 changePasswordLink: changePasswordLink,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }
@@ -146,8 +125,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
         string userName,
         string resetTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -161,8 +138,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
                 userName: userName,
                 resetTime: resetTime,
                 recipientEmail: recipientEmail,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }
@@ -172,8 +147,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
         string userName,
         string changedPasswordTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         await taskQueue.QueueBackgroundWorkItemAsync(async (services, cancellationToken) =>
@@ -187,8 +160,6 @@ public sealed class QueueEmailService(IBackgroundTaskQueue taskQueue)
                 userName: userName,
                 changedPasswordTime: changedPasswordTime,
                 recipientEmail: recipientEmail,
-                traceId: traceId,
-                correlationId: correlationId,
                 cancellationToken: cancellationToken);
         }, cancellationToken);
     }

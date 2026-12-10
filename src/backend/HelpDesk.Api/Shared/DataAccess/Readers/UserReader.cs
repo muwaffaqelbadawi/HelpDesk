@@ -26,9 +26,9 @@ public sealed class UserReader(
     }
 
     // User
-    public Task<ApplicationUser?> GetUserAsync(string userId)
+    public async Task<ApplicationUser?> GetUserAsync(string userId)
     {
-        return userManager.FindByIdAsync(userId);
+        return await userManager.FindByIdAsync(userId);
     }
 
     // User + FullEnName
@@ -74,18 +74,6 @@ public sealed class UserReader(
         return dbContext.Users
             .AsNoTracking()
             .Include(u => u.Status)
-            .SingleOrDefaultAsync(
-                u => u.Id == userId,
-                cancellationToken);
-    }
-
-    // User + TimeZone
-    public Task<ApplicationUser?> GetUserWithTimeZoneAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        return dbContext.Users
-            .Include(u => u.TimeZone)
             .SingleOrDefaultAsync(
                 u => u.Id == userId,
                 cancellationToken);
@@ -170,11 +158,11 @@ public sealed class UserReader(
     }
 
     // User + PhoneNumber
-    public async Task<ApplicationUser?> GetUserWithPhoneNumberAsync(
+    public Task<ApplicationUser?> GetUserWithPhoneNumberAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .Include(u => u.Employee)
             .ThenInclude(e => e!.Country)
             .SingleOrDefaultAsync(
@@ -199,9 +187,9 @@ public sealed class UserReader(
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public Task<ApplicationUser?> GetUserByEmailAsync(string email)
+    public async Task<ApplicationUser?> GetUserByEmailAsync(string email)
     {
-        return userManager.FindByEmailAsync(email);
+        return await userManager.FindByEmailAsync(email);
     }
 
     public async Task<PagedResult<UserAccountData>> GetAllAsync(
@@ -257,11 +245,11 @@ public sealed class UserReader(
             .SingleAsync(cancellationToken);
     }
 
-    public async Task<bool> IsEmployee(
+    public Task<bool> IsEmployee(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Users
+        return dbContext.Users
             .AnyAsync(
                 u => u.Id == userId && u.Employee != null,
                 cancellationToken);
@@ -306,12 +294,23 @@ public sealed class UserReader(
             .ToListAsync(cancellationToken);
     }
 
+    // TimeZone (Name)
+    public Task<string?> GetTimeZoneNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.TimeZone == null ? null : u.TimeZone.Name)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     // TimeZone (ExistAndActive)
-    public async Task<bool> IsTimeZoneExistAndActiveAsync(
+    public Task<bool> IsTimeZoneExistAndActiveAsync(
         Guid timeZoneId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.TimeZones
+        return dbContext.TimeZones
         .AnyAsync(
             t => t.Id == timeZoneId && t.IsActive,
             cancellationToken);
@@ -333,11 +332,11 @@ public sealed class UserReader(
     }
 
     // Language (ExistAndActive)
-    public async Task<bool> IsLanguageExistAndActiveAsync(
+    public Task<bool> IsLanguageExistAndActiveAsync(
         Guid languageId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Languages
+        return dbContext.Languages
         .AnyAsync(
             t => t.Id == languageId && t.IsActive,
             cancellationToken);
@@ -359,11 +358,11 @@ public sealed class UserReader(
     }
 
     // Sector (ExistAndActive)
-    public async Task<bool> IsSectorExistAndActiveAsync(
+    public Task<bool> IsSectorExistAndActiveAsync(
         Guid selectorId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Sectors
+        return dbContext.Sectors
         .AnyAsync(
             s => s.Id == selectorId && s.IsActive,
             cancellationToken);
@@ -385,22 +384,22 @@ public sealed class UserReader(
     }
 
     // Department (ExistAndActive)
-    public async Task<bool> IsDepartmentExistAndActiveAsync(
+    public Task<bool> IsDepartmentExistAndActiveAsync(
         Guid departmentId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Departments
+        return dbContext.Departments
         .AnyAsync(
             d => d.Id == departmentId && d.IsActive,
             cancellationToken);
     }
 
     // Get user department
-    public async Task<Guid?> GetUserDepartmentIdAsync(
+    public Task<Guid?> GetUserDepartmentIdAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Departments
+        return dbContext.Departments
             .Where(d => d.Employees.Any(e => e.UserId == userId))
             .Select(d => (Guid?)d.Id)
             .SingleOrDefaultAsync(cancellationToken);
@@ -422,11 +421,11 @@ public sealed class UserReader(
     }
 
     // Branch (ExistAndActive)
-    public async Task<bool> IsBranchExistAndActiveAsync(
+    public Task<bool> IsBranchExistAndActiveAsync(
         Guid branchId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Branches
+        return dbContext.Branches
         .AnyAsync(
             d => d.Id == branchId && d.IsActive,
             cancellationToken);
@@ -448,11 +447,11 @@ public sealed class UserReader(
     }
 
     // Company (ExistAndActive)
-    public async Task<bool> IsCompanyExistAndActiveAsync(
+    public Task<bool> IsCompanyExistAndActiveAsync(
         Guid companyId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Countries
+        return dbContext.Companies
         .AnyAsync(
             d => d.Id == companyId && d.IsActive,
             cancellationToken);
@@ -474,11 +473,11 @@ public sealed class UserReader(
     }
 
     // Country (ExistAndActive)
-    public async Task<bool> IsCountryExistAndActiveAsync(
+    public Task<bool> IsCountryExistAndActiveAsync(
         Guid countryId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Countries
+        return dbContext.Countries
             .AnyAsync(
                 c => c.Id == countryId && c.IsActive,
                 cancellationToken);

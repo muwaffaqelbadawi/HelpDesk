@@ -64,6 +64,15 @@ public static class AuthenticationServicesExtension
         // Register ChangePasswordService as scoped service
         builder.Services.AddScoped<IChangePasswordService, ChangePasswordService>();
 
+        // Register ResetPasswordLinkService as scoped service
+        builder.Services.AddScoped<IResetPasswordLinkService, ResetPasswordLinkService>();
+
+        // Register ChangePasswordLinkService as scoped service
+        builder.Services.AddScoped<IChangePasswordLinkService, ChangePasswordLinkService>();
+
+        // Register ChangePasswordLinkExpirationService as scoped service
+        builder.Services.AddScoped<IChangePasswordLinkExpirationService, ChangePasswordLinkExpirationService>();
+
         return builder;
     }
 }

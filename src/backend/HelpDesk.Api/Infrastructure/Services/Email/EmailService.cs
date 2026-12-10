@@ -9,6 +9,7 @@ using MimeKit.Text;
 namespace HelpDesk.Infrastructure.Services.Email;
 
 public sealed class EmailService(
+    IUserContext userContext,
     IOptions<SmtpOptions> smtpSettings,
     IEmailTemplateRenderer templateRenderer,
     ILogger<EmailService> logger)
@@ -21,8 +22,6 @@ public sealed class EmailService(
         string tempPassword,
         string resetPasswordLink,
         string linkExpiration,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -40,8 +39,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.WelcomeEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -51,8 +48,6 @@ public sealed class EmailService(
         string recipientEmail,
         string tempPassword,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -69,8 +64,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.SuperadminWelcomeEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -81,8 +74,6 @@ public sealed class EmailService(
         string ipAddress,
         string browser,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -100,8 +91,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.LoginEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -110,8 +99,6 @@ public sealed class EmailService(
         string userName,
         string recipientEmail,
         string confirmationLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -127,8 +114,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.ConfirmationEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -137,8 +122,6 @@ public sealed class EmailService(
         string userName,
         string recipientEmail,
         string resetCode,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -154,8 +137,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.PasswordResetCodeEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -164,8 +145,6 @@ public sealed class EmailService(
         string userName,
         string recipientEmail,
         string resetLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -181,16 +160,12 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.PasswordResetLinkEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
     public async Task SendTestEmailAsync(
         Guid userId,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -202,8 +177,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.TestEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -212,8 +185,6 @@ public sealed class EmailService(
         string userName,
         string resetTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var body = await templateRenderer.RenderAsync(
@@ -229,8 +200,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.PasswordResetSuccessfullyEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -239,12 +208,8 @@ public sealed class EmailService(
         string userName,
         string changedPasswordTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
-
-
         var body = await templateRenderer.RenderAsync(
             templateName: TemplateName.PasswordChangedEmail,
             placeholders: new Dictionary<string, string>
@@ -258,8 +223,6 @@ public sealed class EmailService(
             recipientEmail: recipientEmail,
             subject: EmailSubject.PasswordChangedEmail,
             htmlBody: body,
-            traceId: traceId,
-            correlationId: correlationId,
             cancellationToken: cancellationToken);
     }
 
@@ -268,8 +231,6 @@ public sealed class EmailService(
         string recipientEmail,
         string subject,
         string htmlBody,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken)
     {
         var message = new MimeMessage();
@@ -310,6 +271,9 @@ public sealed class EmailService(
 
             await smtp.SendAsync(message);
 
+            var traceId = userContext.TraceId;
+            var correlationId = userContext.CorrelationId;
+
             logger.LogInformation(
                 "Email sent successfully for user {UserId}. TraceId: {TraceId}, CorrelationId: {CorrelationId}",
                 userId,
@@ -318,6 +282,9 @@ public sealed class EmailService(
         }
         catch (Exception ex)
         {
+            var traceId = userContext.TraceId;
+            var correlationId = userContext.CorrelationId;
+
             logger.LogError(
                 ex,
                 "Failed to send email for user {UserId}. TraceId: {TraceId}, CorrelationId: {CorrelationId}.",

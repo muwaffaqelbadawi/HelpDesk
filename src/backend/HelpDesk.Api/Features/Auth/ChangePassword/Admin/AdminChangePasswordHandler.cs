@@ -48,10 +48,8 @@ public sealed class AdminChangePasswordHandler : ICommandHandler<AdminChangePass
         var userId = command.UserId;
 
         // user
-        var user = await _userReader.GetUserWithTimeZoneAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
+        var user = await _userReader.GetUserAsync(userId.ToString())
+            ?? throw new UserNotFoundException();
 
         // change password
         var changePasswordResult = await _changePasswordService.ChangePasswordAsync(
@@ -118,7 +116,6 @@ public sealed class AdminChangePasswordHandler : ICommandHandler<AdminChangePass
             now,
             cancellationToken);
 
-        // Success log
         _logger.LogInformation(
             "User {UserId} logged out from all devices. " +
             "All user sessions terminated by admin {AdminId}" +
@@ -129,15 +126,41 @@ public sealed class AdminChangePasswordHandler : ICommandHandler<AdminChangePass
             revokedSessions,
             revokedRefreshTokens);
 
-        // Domain event
-        await _dispatcher.DispatchAsync(
-            @event: new AdminPasswordChangedEvent(
-                User: user,
-                OccurredAt: now),
-            cancellationToken: cancellationToken);
+        // username
+        var username = user.UserName;
+
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["username"] = ["The entered username is invalid."]
+                });
+        }
+
+        // email
+        var email = user.Email;
+
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ValidationException(
+                errors: new()
+                {
+                    ["email"] = ["The entered email is invalid."]
+                });
+        }
 
         // Success log
         _logger.LogInformation("User {UserId} changed password successfully",
            userId);
+
+        // Domain event
+        await _dispatcher.DispatchAsync(
+            @event: new AdminPasswordChangedEvent(
+                userId,
+                username,
+                email,
+                now),
+            cancellationToken);
     }
 }

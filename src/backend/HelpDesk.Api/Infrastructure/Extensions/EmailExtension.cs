@@ -1,4 +1,4 @@
-﻿using HelpDesk.Infrastructure.Services.Email;
+using HelpDesk.Infrastructure.Services.Email;
 using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Infrastructure.Extensions;
@@ -31,15 +31,16 @@ public static class EmailExtension
                 "Email:TemplatePath must be configured.")
             .ValidateOnStart();
 
-        // Register SmtpEmailService as Singleton
-        builder.Services.AddSingleton<IEmailService, EmailService>();
+        // Register EmailService as Scoped (depends on IUserContext which is scoped)
+        builder.Services.AddScoped<IEmailService, EmailService>();
 
-        // Register EmailTemplateRenderer as Singleton service
+        // Register EmailTemplateRenderer as a Singleton service
         builder.Services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();
 
-        // Register QueueEmailService as Singleton service
+        // Register QueueEmailService as a Singleton service
         builder.Services.AddSingleton<IQueueEmailService, QueueEmailService>();
 
         return builder;
     }
 }
+

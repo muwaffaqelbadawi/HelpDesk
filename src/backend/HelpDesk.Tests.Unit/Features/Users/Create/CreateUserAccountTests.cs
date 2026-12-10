@@ -1,9 +1,10 @@
-﻿using HelpDesk.Features.Users.Create;
+using HelpDesk.Features.Users.Create;
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.UserStatuses;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Tests.Unit.TestData;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
@@ -22,6 +23,10 @@ public sealed class CreateUserAccountTests
         var passwordGenerator = new Mock<ITemporaryPasswordGenerator>();
         var numberingService = new Mock<INumberingService>();
         var dateTimeService = new Mock<IDateTimeService>();
+
+        var changePasswordLinkService = new Mock<IChangePasswordLinkService>();
+        var changePasswordLinkExpirationService = new Mock<IChangePasswordLinkExpirationService>();
+
         var queueEmailService = new Mock<IQueueEmailService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<CreateUserAccountHandler>>();
@@ -35,6 +40,8 @@ public sealed class CreateUserAccountTests
             passwordGenerator.Object,
             numberingService.Object,
             dateTimeService.Object,
+            changePasswordLinkService.Object,
+            changePasswordLinkExpirationService.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -59,11 +66,26 @@ public sealed class CreateUserAccountTests
             .SetupGet(x => x.UtcNow)
             .Returns(now);
 
+        var userId = Guid.NewGuid();
+
+        var user = TestUser.CreateUserCommand(userId);
+
+        changePasswordLinkService
+            .Setup(x => x.BuildAsync(
+                user))
+            .ReturnsAsync(It.IsAny<string>);
+
+        changePasswordLinkExpirationService
+            .Setup(x => x.ExpiresAt())
+            .Returns(It.IsAny<string>);
+
+        var uniqueId = Guid.NewGuid().ToString("N")[..10];
+
         var command = new CreateUserAccountCommand(
-            UserName: string.Empty,
-            Email: string.Empty,
-            FullEnName: string.Empty,
-            FullArName: string.Empty);
+            UserName: $"testuser-{uniqueId}",
+            Email: $"testuser-{uniqueId}@example.com",
+            FullEnName: "John Doe",
+            FullArName: "جون دو");
 
         // Variable to capture the created employee and user
         Employee createdEmployee = null!;

@@ -19,13 +19,6 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
         return Task.FromResult<ApplicationUser?>(user);
     }
 
-    public Task<ApplicationUser?> GetUserWithTimeZoneAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
-    }
-
     public Task<ApplicationUser?> GetUserByEmailAsync(string email)
     {
         throw new NotSupportedException();
@@ -260,6 +253,13 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
     }
 
     public Task<ApplicationUser?> GetUserWithStatusAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string?> GetTimeZoneNameAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {

@@ -33,9 +33,9 @@ public sealed class TicketAssignedEventDispatcherTests
         var ticketId = Guid.NewGuid();
 
         var ticketAssignedEvent = new TicketAssignedEvent(
-            user,
-            now,
-            ticketId);
+            userId,
+            ticketId,
+            now);
 
         // Handler
         var handler = new Mock<IDomainEventHandler<TicketAssignedEvent>>();

@@ -9,8 +9,6 @@ public interface IEmailService
         string tempPassword,
         string resetPasswordLink,
         string linkExpiration,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task SendSuperadminWelcomeEmailAsync(
@@ -19,8 +17,6 @@ public interface IEmailService
         string recipientEmail,
         string tempPassword,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task SendConfirmationLinkAsync(
@@ -28,8 +24,6 @@ public interface IEmailService
         string userName,
         string recipientEmail,
         string confirmationLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task SendPasswordResetLinkAsync(
@@ -37,8 +31,6 @@ public interface IEmailService
         string userName,
         string recipientEmail,
         string resetLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task SendPasswordResetCodeAsync(
@@ -46,15 +38,11 @@ public interface IEmailService
         string userName,
         string recipientEmail,
         string resetCode,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task SendTestEmailAsync(
         Guid userId,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
 
@@ -65,8 +53,6 @@ public interface IEmailService
         string ipAddress,
         string browser,
         string changePasswordLink,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task PasswordResetSuccessfullyEmailAsync(
@@ -74,8 +60,6 @@ public interface IEmailService
         string userName,
         string resetTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 
     Task PasswordChangedEmailAsync(
@@ -83,7 +67,5 @@ public interface IEmailService
         string userName,
         string changedPasswordTime,
         string recipientEmail,
-        string traceId,
-        string correlationId,
         CancellationToken cancellationToken);
 }

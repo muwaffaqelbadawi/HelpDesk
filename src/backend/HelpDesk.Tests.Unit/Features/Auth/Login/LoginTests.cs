@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Auth.Login;
+using HelpDesk.Features.Auth.Login;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
@@ -24,6 +24,8 @@ public sealed class LoginTests
         var tokenIssuer = new Mock<ITokenIssuer>();
         var userRepository = new Mock<IUserRepository>();
         var dateTimeService = new Mock<IDateTimeService>();
+        var userContext = new Mock<IUserContext>();
+        var changePasswordLinkService = new Mock<IChangePasswordLinkService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<LoginHandler>>();
 
@@ -34,6 +36,8 @@ public sealed class LoginTests
             tokenIssuer.Object,
             userRepository.Object,
             dateTimeService.Object,
+            userContext.Object,
+            changePasswordLinkService.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -41,6 +45,8 @@ public sealed class LoginTests
         var user = new ApplicationUser
         {
             Id = Guid.NewGuid(),
+            UserName = "testuser",
+            Email = "testuser@example.com"
         };
 
         // resolve identity
@@ -61,6 +67,18 @@ public sealed class LoginTests
         dateTimeService
             .Setup(x => x.UtcNow)
             .Returns(now);
+
+        userContext
+            .Setup(x => x.IpAddress)
+            .Returns("Ip address");
+
+        userContext
+            .Setup(x => x.Browser)
+            .Returns("Browser");
+
+        changePasswordLinkService
+            .Setup(x => x.BuildAsync(It.IsAny<ApplicationUser>()))
+            .ReturnsAsync("Change password link");
 
         var accessTokenExpiresAt = now.AddHours(1);
         var refreshTokenExpiresAt = now.AddMinutes(sessionLifetimeMinutes);
@@ -148,6 +166,5 @@ public sealed class LoginTests
                 It.IsAny<IDomainEvent>(),
                 It.IsAny<CancellationToken>()),
             Times.Once);
-
     }
 }

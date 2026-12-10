@@ -1,9 +1,11 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Infrastructure.SystemAccounts.Superadmin;
 
 public sealed record SuperadminCreatedEvent(
-    ApplicationUser User,
-    DateTimeOffset OccurredAt,
-    string TempPassword) : IDomainEvent;
+    Guid UserId,
+    string UserName,
+    string Email,
+    string TempPassword,
+    string ChangePasswordLink,
+    DateTimeOffset OccurredAt) : IDomainEvent;

@@ -50,17 +50,16 @@ public sealed class SetTimeZoneHandler
             throw new UserNotFoundException();
         }
 
-        // user 
-        var user = await _userReader.GetUserWithTimeZoneAsync(
+        // TimeZone 
+        var timeZone = await _userReader.GetTimeZoneNameAsync(
             userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
+            cancellationToken);
 
-        if (user.TimeZone is null)
+        if (timeZone is null)
         {
             _logger.LogInformation(
-                "The TimeZone for user: {user.TimeZoneId} is not set.",
-                user.TimeZoneId);
+                "The TimeZone for user: {user.Id} is not set.",
+                userId);
 
             throw new InvalidOperationException($"The TimeZone is not set.");
         }
@@ -71,7 +70,6 @@ public sealed class SetTimeZoneHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TimeZoneSetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 
@@ -79,6 +77,6 @@ public sealed class SetTimeZoneHandler
         _logger.LogInformation("User: {userId} TimeZone changed successfully",
             userId);
 
-        return new SetTimeZoneResponse(user.TimeZone.Name);
+        return new SetTimeZoneResponse(timeZone);
     }
 }

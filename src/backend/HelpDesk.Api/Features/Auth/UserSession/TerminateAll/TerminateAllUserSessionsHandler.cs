@@ -80,7 +80,6 @@ public sealed class TerminateAllUserSessionsHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TerminateAllUserSessionsEvent(
-                User: user,
                 OccurredAt: now,
                 SessionId: sessionId),
             cancellationToken: cancellationToken);

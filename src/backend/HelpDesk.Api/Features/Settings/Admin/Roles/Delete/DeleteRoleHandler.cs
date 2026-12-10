@@ -62,15 +62,10 @@ public sealed class DeleteRoleHandler
         _logger.LogInformation("Role {RoleId} was deleted successfully",
             roleId);
 
-        // Retrieve current user for domain event
-        var user = await _userReader.GetUserAsync(userId.ToString())
-            ?? throw new UserNotFoundException();
-
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new RoleDeletedEvent(
                 RoleId: roleId,
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
     }

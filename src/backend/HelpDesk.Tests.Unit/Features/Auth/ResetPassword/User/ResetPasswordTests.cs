@@ -1,8 +1,8 @@
 ﻿using HelpDesk.Features.Auth.ResetPassword.Customer;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Tests.Unit.TestData;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -45,19 +45,19 @@ public sealed class ResetPasswordTests
             .Setup(x => x.SessionId)
             .Returns(sessionId);
 
-        // user
-        var user = new ApplicationUser();
+        // user ID
+        var userId = Guid.NewGuid();
 
-        // user account data
+        // user
+        var user = TestUser.CreateUserCommand(userId);
+
+        //// user account data
         var userAccountData = new UserAccountData();
 
         // command
         var command = new CustomerResetPasswordCommand(
-            UserId: Guid.NewGuid(),
-            NewPassword: "new_password");
-
-        // user ID
-        var userId = command.UserId;
+            userId,
+            "new_password");
 
         // now
         var now = DateTimeOffset.UtcNow;

@@ -4,7 +4,7 @@ using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Infrastructure.Extensions;
 
-public static class TimeProviderExtension
+public static class TimeExtension
 {
     public static WebApplicationBuilder AddTimeProvider(
         this WebApplicationBuilder builder)
@@ -23,6 +23,9 @@ public static class TimeProviderExtension
     {
         // Register TimeZoneCacheStore as scoped service
         builder.Services.AddScoped<ITimeZoneCacheStore, TimeZoneCacheStore>();
+
+        // Register TimeZoneService as scoped service
+        builder.Services.AddScoped<ITimeZoneService, TimeZoneService>();
 
         return builder;
     }

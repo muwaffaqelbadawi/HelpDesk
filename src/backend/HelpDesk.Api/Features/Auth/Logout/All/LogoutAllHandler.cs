@@ -7,7 +7,6 @@ public sealed class LogoutAllHandler
     : ICommandHandler<LogoutAllCommand>
 {
     private readonly IUserContext _userContext;
-    private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IUserSessionRepository _userSessionRepository;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
@@ -16,7 +15,6 @@ public sealed class LogoutAllHandler
 
     public LogoutAllHandler(
         IUserContext userContext,
-        IUserReader userReader,
         IDateTimeService dateTimeService,
         IUserSessionRepository userSessionRepository,
         IRefreshTokenRepository refreshTokenRepository,
@@ -24,7 +22,6 @@ public sealed class LogoutAllHandler
         ILogger<LogoutAllHandler> logger)
     {
         _userContext = userContext;
-        _userReader = userReader;
         _dateTimeService = dateTimeService;
         _userSessionRepository = userSessionRepository;
         _refreshTokenRepository = refreshTokenRepository;
@@ -78,16 +75,11 @@ public sealed class LogoutAllHandler
             revokedSessions,
             revokedRefreshTokens);
 
-        // Retrieve current user for domain event
-        var user = await _userReader.GetUserAsync(userId.ToString())
-            ?? throw new UserNotFoundException();
-
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new LogoutAllEvent(
-                User: user,
-                OccurredAt: now,
-                SessionId: sessionId),
+                SessionId: sessionId,
+                OccurredAt: now),
             cancellationToken: cancellationToken);
     }
 }

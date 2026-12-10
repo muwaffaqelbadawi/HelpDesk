@@ -84,7 +84,6 @@ public sealed class SetTicketStatusHandler
                 TicketId: ticketId,
                 PreviousStatus: previousStatus,
                 NewStatus: newStatus,
-                User: user,
                 OccurredAt: _dateTimeService.UtcNow),
             cancellationToken: cancellationToken);
 

@@ -1,18 +1,11 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Services.Cors;
-using HelpDesk.Shared.Exceptions;
-using HelpDesk.Shared.Interfaces;
-using HelpDesk.Shared.Links;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
+﻿using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.ForgotPassword;
 
 public sealed class ForgotPasswordEmailEventHandler(
-    UserManager<ApplicationUser> userManager,
-    IOptions<CorsOptions> corsOptions,
     IQueueEmailService queueEmailService,
-    IUserContext userContext,
+    IUserReader userReader,
+    ITimeZoneService timeZoneService,
     ILogger<ForgotPasswordEmailEventHandler> logger)
         : IDomainEventHandler<PasswordForgottenEvent>
 {
@@ -20,53 +13,29 @@ public sealed class ForgotPasswordEmailEventHandler(
         PasswordForgottenEvent @event,
         CancellationToken cancellationToken)
     {
+        var userId = @event.UserId;
+
         logger.LogInformation("{handler}: Handling login event for user {UserId}",
             nameof(ForgotPasswordEmailEventHandler),
-            @event.User.Id);
+            userId);
 
-        // password reset token
-        var passwordResetToken = await userManager
-            .GeneratePasswordResetTokenAsync(@event.User);
+        var timeZone = await userReader.GetTimeZoneNameAsync(
+            userId,
+            cancellationToken);
 
-        // Build password reset link
-        var baseUrl = corsOptions.Value.Origins.Single();
-
-        var resetLink = ResetPasswordLink.Build(
-            baseUrl: baseUrl,
-            userId: @event.User.Id,
-            token: passwordResetToken);
-
-        var userName = @event.User.UserName;
-        var email = @event.User.Email;
-
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidUserName"] = ["The entered username is invalid."]
-                });
-        }
-
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ValidationException(
-                errors: new()
-                {
-                    ["InvalidEmail"] = ["The entered email is invalid."]
-                });
-        }
+        var time = timeZoneService.Convert(
+            userId,
+            @event.OccurredAt,
+            timeZone);
 
         await queueEmailService.ResetPasswordEmail(
-            userId: @event.User.Id,
-            userName: userName,
-            recipientEmail: email,
-            resetLink: resetLink,
-            traceId: userContext.TraceId,
-            correlationId: userContext.CorrelationId,
+            userId: userId,
+            userName: @event.UserName,
+            recipientEmail: @event.Email,
+            resetLink: @event.ResetLink,
             cancellationToken: cancellationToken);
 
         logger.LogInformation("Password reset email for user {UserId} queued successfully.",
-            @event.User.Id);
+            userId);
     }
 }

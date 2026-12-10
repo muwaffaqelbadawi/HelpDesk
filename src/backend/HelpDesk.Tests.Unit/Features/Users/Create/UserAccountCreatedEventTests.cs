@@ -1,6 +1,8 @@
 ﻿using HelpDesk.Features.Users.Create;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.Tests.Unit.TestData;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
@@ -13,6 +15,7 @@ public sealed class UserAccountCreatedEventTests
     {
         // Arrange
         var repository = new Mock<IUserRepository>();
+        var logger = new Mock<ILogger<UserAccountCreatedEventHandler>>();
 
         // userId
         var userId = Guid.NewGuid();
@@ -24,19 +27,22 @@ public sealed class UserAccountCreatedEventTests
         var tempPassword = string.Empty;
 
         // User
-        var user = new ApplicationUser
-        {
-            Id = userId
-        };
+        var user = TestUser.CreateUserCommand(userId);
 
         // Domain event
         var @event = new UserAccountCreatedEvent(
-            User: user,
-            OccurredAt: now,
-            TempPassword: tempPassword);
+            UserId: userId,
+            UserName: user.UserName!,
+            Email: user.Email!,
+            TempPassword: tempPassword,
+            ResetPasswordLink: "resetPasswordLink",
+            LinkExpiration: "LinkExpiration",
+            OccurredAt: now);
 
         // SUT (System Under Test)
-        var sut = new UserAccountCreatedEventHandler(repository.Object);
+        var sut = new UserAccountCreatedEventHandler(
+            repository.Object,
+            logger.Object);
 
         // Act
         await sut.HandleAsync(

@@ -64,7 +64,6 @@ public sealed class RevokeTokenHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TokenRevokedEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
     }

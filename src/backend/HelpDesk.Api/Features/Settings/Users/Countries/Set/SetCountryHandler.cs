@@ -82,7 +82,6 @@ public sealed class SetCountryHandler
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new CountrySetEvent(
-                User: user,
                 OccurredAt: now),
             cancellationToken: cancellationToken);
 
