@@ -187,8 +187,8 @@ public sealed class UserSessionActivityMiddlewareTests
         var cookies = context.Response.Headers.SetCookie;
         if (path.EndsWith("/logout", StringComparison.Ordinal))
         {
-            Assert.Single(cookies);
-            Assert.Contains("expires=", cookies[0], StringComparison.OrdinalIgnoreCase);
+            var item = Assert.Single(cookies);
+            Assert.Contains("expires=", item, StringComparison.OrdinalIgnoreCase);
         }
         else
         {

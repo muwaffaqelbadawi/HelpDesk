@@ -5,6 +5,9 @@ public static class ModuleIds
     public static readonly Guid Auth =
         new("E6043E87-AB14-4F09-9518-51A4B3E07FA7");
 
+    public static readonly Guid Roles =
+        new("F91657AF-EAEA-4DD5-BB33-48C7C43D8DBC");
+
     public static readonly Guid Settings =
         new("B48A566F-544D-41B3-B35E-DEC316963562");
 
@@ -13,12 +16,4 @@ public static class ModuleIds
 
     public static readonly Guid Users =
         new("8F42D75F-423E-402D-B67E-568B97339A86");
-
-    public static IReadOnlyCollection<Guid> All { get; } =
-    [
-        Auth,
-        Settings,
-        Tickets,
-        Users,
-    ];
 }

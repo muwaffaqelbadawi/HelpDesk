@@ -95,10 +95,6 @@ public sealed class AssignTicketHandler
             cancellationToken)
                 ?? throw new TicketNotFoundException();
 
-        // Retrieve current user for domain event
-        var user = await _userReader.GetUserAsync(userId.ToString())
-            ?? throw new AuthenticationRequiredException();
-
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new TicketAssignedEvent(

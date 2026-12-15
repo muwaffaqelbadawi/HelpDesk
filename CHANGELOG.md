@@ -1,10 +1,8 @@
-# Changelog
+# HelpDesk Changelog
 
 All notable changes to HelpDesk are documented here.
 
-## [Unreleased]
-
-### Added
+### Features
 
 - Introduced configurable settings for users and administrators, allowing preferences and application configurations to be managed according to their respective permissions.
 
@@ -16,16 +14,12 @@ All notable changes to HelpDesk are documented here.
 
 - Track last successful login timestamp.
 
-### Changed
+### Performance Improvements
 
-### Fixed
+- Remove ApplicationUser from domain events.
+
+### Bug Fixes
 
 - Fixed an Identity tracking conflict that could occur when changing a password.
 
 - Fixed email template rendering by binding and validating the configured email template path.
-
-### Security
-
-## [1.0.0] - YYYY-MM-DD
-
-### Added

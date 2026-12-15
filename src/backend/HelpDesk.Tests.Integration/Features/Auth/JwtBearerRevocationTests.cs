@@ -28,8 +28,11 @@ public sealed class JwtBearerRevocationTests
     public async Task Should_authenticate_a_valid_non_revoked_token_and_check_its_jti()
     {
         var jti = Guid.NewGuid();
+
         var store = new RecordingRevocationStore();
+
         await using var app = await CreateAppAsync(store);
+
         using var client = app.GetTestClient();
 
         using var response = await SendAsync(
@@ -37,6 +40,7 @@ public sealed class JwtBearerRevocationTests
             CreateBearerToken(jti.ToString()));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
         Assert.Equal([jti], store.LookedUpJtis);
     }
 
@@ -44,8 +48,11 @@ public sealed class JwtBearerRevocationTests
     public async Task Should_challenge_a_revoked_token_with_the_authentication_problem_details()
     {
         var jti = Guid.NewGuid();
+
         var store = new RecordingRevocationStore { IsRevoked = true };
+
         await using var app = await CreateAppAsync(store);
+
         using var client = app.GetTestClient();
 
         using var response = await SendAsync(
@@ -53,7 +60,9 @@ public sealed class JwtBearerRevocationTests
             CreateBearerToken(jti.ToString()));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
         Assert.Equal([jti], store.LookedUpJtis);
+
         await AssertAuthenticationProblemDetailsAsync(response);
     }
 
@@ -61,7 +70,9 @@ public sealed class JwtBearerRevocationTests
     public async Task Should_reject_missing_or_malformed_jti_without_querying_the_store()
     {
         var store = new RecordingRevocationStore();
+
         await using var app = await CreateAppAsync(store);
+
         using var client = app.GetTestClient();
 
         foreach (var token in new[]
@@ -73,6 +84,7 @@ public sealed class JwtBearerRevocationTests
             using var response = await SendAsync(client, token);
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
             await AssertAuthenticationProblemDetailsAsync(response);
         }
 
@@ -83,7 +95,9 @@ public sealed class JwtBearerRevocationTests
     public async Task Should_reject_expired_tokens_before_revocation_lookup()
     {
         var store = new RecordingRevocationStore();
+
         await using var app = await CreateAppAsync(store);
+
         using var client = app.GetTestClient();
 
         using var response = await SendAsync(
@@ -93,7 +107,9 @@ public sealed class JwtBearerRevocationTests
                 expiresAt: DateTime.UtcNow.AddMinutes(-5)));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
         Assert.Empty(store.LookedUpJtis);
+
         await AssertAuthenticationProblemDetailsAsync(response);
     }
 
@@ -101,7 +117,9 @@ public sealed class JwtBearerRevocationTests
     public async Task Should_reject_tokens_signed_with_an_invalid_key()
     {
         var store = new RecordingRevocationStore();
+
         await using var app = await CreateAppAsync(store);
+
         using var client = app.GetTestClient();
 
         using var response = await SendAsync(
@@ -111,7 +129,9 @@ public sealed class JwtBearerRevocationTests
                 signingKey: "different-test-signing-key-32-bytes"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
         Assert.Empty(store.LookedUpJtis);
+
         await AssertAuthenticationProblemDetailsAsync(response);
     }
 
@@ -119,11 +139,14 @@ public sealed class JwtBearerRevocationTests
     public async Task Should_fail_closed_when_the_revocation_store_is_unavailable()
     {
         var jti = Guid.NewGuid();
+
         var store = new RecordingRevocationStore
         {
             Failure = new InvalidOperationException("Test revocation store failure.")
         };
+
         await using var app = await CreateAppAsync(store);
+
         using var client = app.GetTestClient();
 
         using var response = await SendAsync(
@@ -132,12 +155,15 @@ public sealed class JwtBearerRevocationTests
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal([jti], store.LookedUpJtis);
+
         using var document = System.Text.Json.JsonDocument.Parse(
             await response.Content.ReadAsStringAsync(
                 TestContext.Current.CancellationToken));
+
         Assert.Equal(
-            "https://localhost:7082/test/errors/internal-server-error",
+            $"{response.RequestMessage!.RequestUri!.GetLeftPart(UriPartial.Authority)}/errors/internal-server-error",
             document.RootElement.GetProperty("type").GetString());
+
         Assert.Equal(
             "Test revocation store failure.",
             document.RootElement.GetProperty("detail").GetString());
@@ -172,7 +198,9 @@ public sealed class JwtBearerRevocationTests
         {
             EnvironmentName = "Testing"
         });
+
         builder.WebHost.UseTestServer();
+
         builder.Configuration.AddInMemoryCollection(
             new Dictionary<string, string?>
             {
@@ -203,8 +231,6 @@ public sealed class JwtBearerRevocationTests
         builder.AddJwtOptions();
         builder.Services.AddAuthorization();
         builder.Services.AddSingleton<IUserContext, TestUserContext>();
-        builder.Services.AddSingleton<IApiContext, TestApiContext>();
-
         var app = builder.Build();
         app.UseExceptionHandling();
         app.UseAuthentication();
@@ -218,6 +244,7 @@ public sealed class JwtBearerRevocationTests
     private static HttpRequestMessage CreateRequest(string token)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/protected");
+
         request.Headers.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
         return request;
@@ -258,6 +285,7 @@ public sealed class JwtBearerRevocationTests
         var credentials = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
             SecurityAlgorithms.HmacSha256Signature);
+
         var token = new JwtSecurityToken(
             Issuer,
             Audience,
@@ -277,11 +305,13 @@ public sealed class JwtBearerRevocationTests
                 TestContext.Current.CancellationToken));
 
         Assert.Equal(
-            "https://localhost:7082/test/errors/authentication",
+            $"{response.RequestMessage!.RequestUri!.GetLeftPart(UriPartial.Authority)}/errors/authentication",
             document.RootElement.GetProperty("type").GetString());
+
         Assert.Equal(
             ApiMessages.AuthenticationRequired,
             document.RootElement.GetProperty("detail").GetString());
+
         Assert.Equal(
             (int)HttpStatusCode.Unauthorized,
             document.RootElement.GetProperty("status").GetInt32());

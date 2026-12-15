@@ -7,7 +7,9 @@ using HelpDesk.Features.Auth.RefreshToken;
 using HelpDesk.Features.Auth.ResetPassword.Customer;
 using HelpDesk.Features.Auth.RevokeToken;
 using HelpDesk.Features.Auth.UserSession.TerminateAll;
+using HelpDesk.Infrastructure.Services.Cookies;
 using HelpDesk.Infrastructure.Services.Jwt;
+using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authorization;
@@ -25,12 +27,27 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     // Login
     [HttpPost("login")]
     [AllowAnonymous]
-    [ProducesResponseType<ApiResponse<LoginResponse>>(
+
+    // success 200
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.LogIn)]
-    public async Task<ActionResult<ApiResponse<LoginResponse>>> Login(
-        [FromServices] ICommandHandler<LoginCommand, LoginResponse> handler,
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    public async Task<ActionResult<ApiResponse>> Login(
+        [FromServices] ICommandHandler<LoginCommand, TokenResult> handler,
         [FromBody] LoginBody body,
         CancellationToken cancellationToken)
     {
@@ -39,36 +56,46 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             Password: body.Password,
             StaySignedIn: body.StaySignedIn);
 
-        var result = await handler.HandleAsync(
+        var token = await handler.HandleAsync(
             command,
             cancellationToken);
 
-        // Set a new token cookies
-        Response.SetTokenCookies(result.Token);
+        Response.SetTokenCookies(token);
 
-        return Ok(new ApiResponse<LoginResponse>(
+        return Ok(new ApiResponse(
             message: ApiMessages.Login,
-            time: dateTimeService,
-            data: result));
+            time: dateTimeService));
     }
 
     // Logout
     [HttpPost("logout")]
+
+    // success 200
     [ProducesResponseType<ApiResponse<LogoutResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.LogOut)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<LogoutResponse>>> Logout(
         [FromServices] ICommandHandler<LogoutCommand, LogoutResponse> handler,
         CancellationToken cancellationToken)
     {
-        var command = new LogoutCommand();
-
         var result = await handler.HandleAsync(
-            command,
+            new LogoutCommand(),
             cancellationToken);
 
-        // Clear cookies
         Response.ClearTokenCookies();
 
         return Ok(new ApiResponse<LogoutResponse>(
@@ -78,11 +105,26 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     }
 
     // Logout-all
+
+    // success 200
     [HttpPost("logout-all")]
     [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.LogoutAll)]
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse>> LogoutAll(
         [FromServices] ICommandHandler<LogoutAllCommand> handler,
         CancellationToken cancellationToken)
@@ -102,10 +144,25 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
 
     // Terminate all user sessions
     [HttpPost("terminate-all-other-user-sessions")]
+
+    // success 200
     [ProducesResponseType<ApiResponse<TerminateAllUserSessionsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.TerminateAllOtherSessions)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<TerminateAllUserSessionsResponse>>> TerminateAllUserSessions(
         [FromServices] ICommandHandler<TerminateAllUserSessionsCommand,
             TerminateAllUserSessionsResponse> handler,
@@ -129,53 +186,90 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     // Refresh Token
     [HttpPost("refresh-token")]
     [AllowAnonymous]
-    [ProducesResponseType<ApiResponse<RefreshTokenResponse>>(
+
+    // success 200
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.RefreshToken)]
-    public async Task<ActionResult<ApiResponse<RefreshTokenResponse>>> RefreshToken(
-        [FromServices] ICommandHandler<RefreshTokenCommand, RefreshTokenResponse> handler,
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    public async Task<ActionResult<ApiResponse>> RefreshToken(
+        [FromServices] ICommandHandler<RefreshTokenCommand, TokenResult> handler,
         CancellationToken cancellationToken)
     {
         var refreshTokenValue = Request.Cookies["refresh_token"];
 
         if (string.IsNullOrEmpty(refreshTokenValue))
         {
-            return Unauthorized(
-            new
-            {
-                Message = "No refresh token provided."
-            });
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                title: nameof(AuthenticationRequiredException),
+                type: $"{Request.Scheme}://{Request.Host}/errors/authentication",
+                detail: ApiMessages.AuthenticationRequired);
         }
 
-        // Create command from cookie value
-        var command = new RefreshTokenCommand(refreshTokenValue);
-
-        var result = await handler.HandleAsync(
-            command,
+        var token = await handler.HandleAsync(
+            new RefreshTokenCommand(refreshTokenValue),
             cancellationToken);
 
         // Set new cookies
-        Response.SetTokenCookies(result.Token);
+        Response.SetTokenCookies(token);
 
-        return Ok(new ApiResponse<RefreshTokenResponse>(
+        return Ok(new ApiResponse(
            message: ApiMessages.TokenRefreshed,
-           time: dateTimeService,
-           data: result));
+           time: dateTimeService));
     }
 
     // Change Password
     [HttpPost("change-password")]
+
+    // success 200
     [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ChangePassword)]
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse>> ChangePassword(
         [FromServices] ICommandHandler<CustomerChangePasswordCommand> handler,
         [FromBody] CustomerChangePasswordBody body,
         CancellationToken cancellationToken)
     {
-        // Create command from cookie value
         var command = new CustomerChangePasswordCommand(
             body.CurrentPassword,
             body.NewPassword,
@@ -185,7 +279,6 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             command,
             cancellationToken);
 
-        // Clear cookies
         Response.ClearTokenCookies();
 
         return Ok(new ApiResponse(
@@ -196,6 +289,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     // Forgot Password
     [HttpPost("forgot-password")]
     [AllowAnonymous]
+
+    // success 200
     [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -218,7 +313,10 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
            time: dateTimeService));
     }
 
+    // Revoke token
     [HttpPost("revoke-token")]
+
+    // success 200
     [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
@@ -227,10 +325,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         [FromServices] ICommandHandler<RevokeTokenCommand> handler,
         CancellationToken cancellationToken)
     {
-        var command = new RevokeTokenCommand();
-
         await handler.HandleAsync(
-            command,
+            new RevokeTokenCommand(),
             cancellationToken);
 
         return Ok(new ApiResponse(
@@ -240,10 +336,25 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
 
     // Reset Password
     [HttpPost("reset-password")]
+
+    // success 200
     [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.ResetPassword)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse>> ResetPassword(
         [FromServices] ICommandHandler<CustomerResetPasswordCommand> handler,
         [FromServices] IDateTimeService dateTimeService,

@@ -9,12 +9,17 @@ public static class ModulesLookup
         new(
             Id: ModuleIds.Auth,
             Name: "Auth",
-            Code: "BRANCHES"),
+            Code: "AUTH"),
+
+        new(
+            Id: ModuleIds.Roles,
+            Name: "Roles",
+            Code: "ROLES"),
 
         new(
             Id: ModuleIds.Settings,
             Name: "Settings",
-            Code: "COMPANIES"),
+            Code: "SETTINGS"),
 
         new(
             Id: ModuleIds.Tickets,

@@ -1,5 +1,7 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
+using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
+using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Shared.DataAccess.Queries;
 
@@ -67,5 +69,52 @@ public static class UserQueries
                 : null,
             }
         );
+    }
+
+    public static IQueryable<EmployeeAvailabilityData> SelectEmployeeAvailability(
+        this IQueryable<EmployeeAvailability> query,
+        IDateTimeService dateTimeService)
+    {
+        // Return the current availability
+
+        var now = dateTimeService.UtcNow;
+
+        return query.Select(u => new EmployeeAvailabilityData
+        {
+            Status = u.Employee != null
+                ? u.Employee.Availabilities
+                    .Where(a => a.StartsAt <= now && a.EndsAt > now)
+                    .Select(a => (AvailabilityStatus?)a.Status)
+                    .SingleOrDefault()
+                : null,
+
+            Reason = u.Employee != null
+                ? u.Employee.Availabilities
+                    .Where(a => a.StartsAt <= now && a.EndsAt > now)
+                    .Select(a => (AvailabilityReason?)a.Reason)
+                    .SingleOrDefault()
+                    : null,
+
+            StartsAt = u.Employee != null
+                ? u.Employee.Availabilities
+                    .Where(a => a.StartsAt <= now && a.EndsAt > now)
+                    .Select(a => (DateTimeOffset?)a.StartsAt)
+                    .SingleOrDefault()
+                    : null,
+
+            EndsAt = u.Employee != null
+                ? u.Employee.Availabilities
+                    .Where(a => a.StartsAt <= now && a.EndsAt > now)
+                    .Select(a => (DateTimeOffset?)a.EndsAt)
+                    .SingleOrDefault()
+                : null,
+
+            Message = u.Employee != null
+                ? u.Employee.Availabilities
+                    .Where(a => a.StartsAt <= now && a.EndsAt > now)
+                    .Select(a => a.Message)
+                    .SingleOrDefault()
+                : null
+        });
     }
 }

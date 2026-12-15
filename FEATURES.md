@@ -4,31 +4,40 @@ A living inventory of HelpDesk features, tracking planned, in-progress, and impl
 
 ## 1. Authentication & Security
 
-### Planned
-
-# Refresh token
+### Refresh token
 
 - [x] Revoke active refresh tokens and terminate the user's session after a password change.
 
-# Change Password
+### Change Password
 
-- [x] Change password (admin)
+- [x] Change password (admin).
 
-# Login
+### Login
 
 - [x] Track failed login attempts using `AccessFailedCount` with a lockout mechanism
 - [x] Track last successful login attempt timestamp using `LastLoginAt`.
 
-# Caching
+### Caching
 
-- [x] Cache frequent data using `HybridCache`
+- [x] Cache frequent data using `HybridCache`.
 
-# OOO
+### Phone Number & Two-Factor Authentication
 
-- [ ] Out of Office feature (OOO)
+- [ ] Confirm phone number.
+- [ ] Implement two-factor authentication (2FA).
 
-### Implemented
+### EmployeeAvailability
+
+- [ ] Implement employee availability feature.
+
+## 2. Testing & Infrastructure
+
+### Email Testing
+
+- [ ] Implement a fake SMTP client for integration tests.
+
+# Implemented
 
 - Revoke active refresh tokens and terminate the user's session after a password change.
-- Change password (admin)
-- Cache frequent data using `HybridCache`
+- Change password (admin).
+- Cache frequent data using `HybridCache`.

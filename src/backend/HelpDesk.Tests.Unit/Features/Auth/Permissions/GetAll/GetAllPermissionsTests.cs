@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Settings.Admin.Permissions.GetAll;
+﻿using HelpDesk.Features.Auth.Permissions.GetAll;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;

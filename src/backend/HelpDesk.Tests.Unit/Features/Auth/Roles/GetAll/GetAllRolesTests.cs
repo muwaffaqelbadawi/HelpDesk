@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Settings.Admin.Roles.GetAll;
+﻿using HelpDesk.Features.Auth.Roles.GetAll;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;

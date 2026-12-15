@@ -1,12 +1,15 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 using HelpDesk.Infrastructure.Extensions;
+using HelpDesk.Infrastructure.Middleware;
 using HelpDesk.Infrastructure.Services.Jwt;
+using HelpDesk.Infrastructure.Services.Permissions;
 using HelpDesk.Shared.DataAccess.Readers;
 using HelpDesk.Shared.DataAccess.Repositories;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
@@ -95,10 +98,6 @@ public static class JwtExtension
 
                     OnTokenValidated = async context =>
                     {
-                        var userContext = context.HttpContext
-                            .RequestServices
-                            .GetRequiredService<IUserContext>();
-
                         var jti = context.Principal?
                             .FindFirst(JwtRegisteredClaimNames.Jti)?
                             .Value;
@@ -130,26 +129,17 @@ public static class JwtExtension
 
                         context.Response.Headers.WWWAuthenticate = "Bearer";
 
-                        var apiContext = context.HttpContext
-                            .RequestServices
-                            .GetRequiredService<IApiContext>();
-
-                        var userContext = context.HttpContext
-                            .RequestServices
-                            .GetRequiredService<IUserContext>();
-
                         await context.Response.WriteAsJsonAsync(
                             new ProblemDetails
                             {
-                                Type = $"{apiContext.BaseUrl}/errors/authentication",
+                                Type = $"{context.Request.Scheme}://{context.Request.Host}/errors/authentication",
                                 Title = nameof(context.AuthenticateFailure),
                                 Status = context.Response.StatusCode,
                                 Detail = ApiMessages.AuthenticationRequired,
                                 Instance = context.Request.Path,
                                 Extensions =
                                 {
-                                    ["traceId"] = userContext.TraceId,
-                                    ["correlationId"] = userContext.CorrelationId
+                                    ["traceId"] = context.HttpContext.TraceIdentifier,
                                 }
                             }
                         );
@@ -163,7 +153,20 @@ public static class JwtExtension
     public static WebApplicationBuilder AddAuthorizationServices(
         this WebApplicationBuilder builder)
     {
+        // Register Authorization services
         builder.Services.AddAuthorization();
+
+        // Register the PermissionHandler as a Scoped service
+        builder.Services.AddScoped<IAuthorizationHandler, PermissionHandler>();
+
+        // Register the PermissionPolicyProvider as a Singleton service
+        builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+
+        // Register the AuthorizationMiddlewareResultHandler as a Singleton service
+        builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ApiAuthorizationMiddlewareResultHandler>();
+
+        // Register the PermissionService as a scoped service
+        builder.Services.AddScoped<IPermissionService, PermissionService>();
 
         return builder;
     }

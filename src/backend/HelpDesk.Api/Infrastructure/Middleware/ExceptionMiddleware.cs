@@ -1,5 +1,4 @@
 ﻿using HelpDesk.Shared.Exceptions;
-using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -9,10 +8,7 @@ namespace HelpDesk.Infrastructure.Middleware;
 
 public sealed class ExceptionMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(
-        HttpContext context,
-        IApiContext apiContext,
-        IUserContext userContext)
+    public async Task InvokeAsync(HttpContext context)
     {
         try
         {
@@ -40,10 +36,7 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
 
             var response = CreateErrorResponse(
                 ex,
-                context,
-                apiContext,
-                userContext.TraceId,
-                userContext.CorrelationId);
+                context);
 
             await context.Response.WriteAsJsonAsync(response);
         }
@@ -51,15 +44,13 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
 
     private static ProblemDetails CreateErrorResponse(
         Exception ex,
-        HttpContext context,
-        IApiContext apiContext,
-        string traceId,
-        string correlationId)
+        HttpContext context)
     {
         var status = context.Response.StatusCode;
         var details = ex.Message;
         var path = context.Request.Path;
-        var baseUrl = apiContext.BaseUrl;
+        var baseUrl = $"{context.Request.Scheme}://{context.Request.Host}";
+        var traceId = context.TraceIdentifier;
 
         return ex switch
         {
@@ -72,9 +63,8 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Instance = path,
                 Extensions =
                 {
+                    ["errors"] = ((ValidationException)ex).Errors,
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId,
-                    ["errors"] = ((ValidationException)ex).Errors
                 }
             },
 
@@ -87,8 +77,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Instance = path,
                 Extensions =
                 {
-                    ["traceId"] = traceId,
-                    ["correlationId"] = correlationId,
                     ["errors"] = exception.Errors
                         .GroupBy(
                             error => error.PropertyName,
@@ -96,6 +84,7 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                         .ToDictionary(
                             group => group.Key,
                             group => group.ToArray()),
+                    ["traceId"] = traceId,
                 }
             },
 
@@ -109,7 +98,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -123,7 +111,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -137,7 +124,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -151,7 +137,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -165,7 +150,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -179,7 +163,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -193,7 +176,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -207,7 +189,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -221,7 +202,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -235,7 +215,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             },
 
@@ -249,7 +228,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
                 Extensions =
                 {
                     ["traceId"] = traceId,
-                    ["correlationId"] = correlationId
                 }
             }
         };

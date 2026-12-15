@@ -313,10 +313,12 @@ namespace HelpDesk.Migrations
                     b.Property<DateTimeOffset>("StartsAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("EmployeeId")
-                        .IsUnique();
+                    b.HasIndex("EmployeeId");
 
                     b.ToTable("EmployeeAvailabilities", "Business");
                 });
@@ -1399,8 +1401,8 @@ namespace HelpDesk.Migrations
             modelBuilder.Entity("HelpDesk.Infrastructure.Database.Data.Business.Entities.EmployeeAvailability", b =>
                 {
                     b.HasOne("HelpDesk.Infrastructure.Database.Data.Business.Entities.Employee", "Employee")
-                        .WithOne("Availability")
-                        .HasForeignKey("HelpDesk.Infrastructure.Database.Data.Business.Entities.EmployeeAvailability", "EmployeeId")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -1780,7 +1782,7 @@ namespace HelpDesk.Migrations
 
             modelBuilder.Entity("HelpDesk.Infrastructure.Database.Data.Business.Entities.Employee", b =>
                 {
-                    b.Navigation("Availability");
+                    b.Navigation("Availabilities");
                 });
 
             modelBuilder.Entity("HelpDesk.Infrastructure.Database.Data.Business.Entities.Language", b =>

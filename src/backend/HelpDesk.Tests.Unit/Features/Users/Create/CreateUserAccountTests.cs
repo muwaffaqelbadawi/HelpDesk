@@ -68,7 +68,7 @@ public sealed class CreateUserAccountTests
 
         var userId = Guid.NewGuid();
 
-        var user = TestUser.CreateUserCommand(userId);
+        var user = TestUser.CreateUser(userId);
 
         changePasswordLinkService
             .Setup(x => x.BuildAsync(

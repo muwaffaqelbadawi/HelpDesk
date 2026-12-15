@@ -54,8 +54,7 @@ public sealed class TokenIssuer : ITokenIssuer
         DateTimeOffset refreshTokenExpiresAt)
     {
         var (accessToken, accessTokenExpiresAt) = IssueAccessToken(user, userSessionId);
-        var (refreshToken, refreshTokenExpiration) =
-            IssueRefreshToken(refreshTokenExpiresAt);
+        var (refreshToken, refreshTokenExpiration) = IssueRefreshToken(refreshTokenExpiresAt);
 
         return new TokenResult(
             accessToken,

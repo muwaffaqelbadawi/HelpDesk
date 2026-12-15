@@ -27,7 +27,7 @@ public sealed class UserAccountCreatedEventTests
         var tempPassword = string.Empty;
 
         // User
-        var user = TestUser.CreateUserCommand(userId);
+        var user = TestUser.CreateUser(userId);
 
         // Domain event
         var @event = new UserAccountCreatedEvent(

@@ -53,7 +53,7 @@ public sealed class ChangePasswordTests
         var sessionId = Guid.NewGuid();
 
         // create new user account data
-        var user = TestUser.CreateUserCommand(userId);
+        var user = TestUser.CreateUser(userId);
 
         // now
         var now = DateTimeOffset.UtcNow;

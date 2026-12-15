@@ -1,4 +1,5 @@
-﻿using HelpDesk.Infrastructure.Database.DbContext;
+﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
+using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.DataAccess.Queries;
@@ -171,7 +172,7 @@ public sealed class UserReader(
     }
 
     // User + TicketStatus
-    public Task<UserTicketStatus?> GetUserWithTicketStatusAsync(
+    public Task<UserTicketStatusData?> GetUserWithTicketStatusAsync(
         Guid userId,
         Guid ticketId,
         CancellationToken cancellationToken)
@@ -179,7 +180,7 @@ public sealed class UserReader(
         return dbContext.Tickets
             .Where(t => t.Id == ticketId &&
                         t.CreatedById == userId)
-            .Select(t => new UserTicketStatus
+            .Select(t => new UserTicketStatusData
             {
                 User = t.CreatedBy,
                 StatusName = t.Status!.Name
@@ -229,6 +230,33 @@ public sealed class UserReader(
             .Where(u => u.Id == userId)
             .SelectUserAccount()
             .SingleAsync(cancellationToken);
+    }
+
+    public async Task<Employee?> GetEmployeeByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Employees
+            .FirstOrDefaultAsync(
+                e => e.UserId == userId,
+                cancellationToken);
+    }
+
+    public async Task<IReadOnlyCollection<EmployeeAvailabilityData>> GetEmployeeAvailabilitiesAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.EmployeeAvailabilities
+            .Where(availability => availability.Employee.UserId == userId)
+            .Select(a => new EmployeeAvailabilityData
+            {
+                Status = a.Status,
+                Reason = a.Reason,
+                StartsAt = a.StartsAt,
+                EndsAt = a.EndsAt,
+                Message = a.Message
+            })
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<UserAccountRowVersionData> GetNewRowVersionAsync(

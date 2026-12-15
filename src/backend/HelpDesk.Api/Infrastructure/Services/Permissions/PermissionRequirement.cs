@@ -2,8 +2,7 @@
 
 namespace HelpDesk.Infrastructure.Services.Permissions;
 
-public sealed class PermissionRequirement(string permission)
-    : IAuthorizationRequirement
+public sealed class PermissionRequirement(string permission) : IAuthorizationRequirement
 {
     public string Permission { get; } = permission;
 }

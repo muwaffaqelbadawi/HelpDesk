@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Settings.Admin.Roles.Delete;
+﻿using HelpDesk.Features.Auth.Roles.Delete;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;

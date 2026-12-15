@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Tickets.Attachments;
+﻿using HelpDesk.Features.Tickets.Attachments.Get;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authorization;

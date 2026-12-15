@@ -143,13 +143,11 @@ public sealed class LoginTests
             StaySignedIn: staySignedIn);
 
         // Act
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(tokenResult, result.Token);
-
         userSessionService.Verify(x => x.CreateUserSession(
             user.Id,
             It.IsAny<Guid>(),

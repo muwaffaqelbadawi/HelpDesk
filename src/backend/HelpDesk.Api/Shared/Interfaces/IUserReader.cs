@@ -1,4 +1,5 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
+using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Pagination;
 
@@ -65,7 +66,7 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     // User + TicketStatus
-    Task<UserTicketStatus?> GetUserWithTicketStatusAsync(
+    Task<UserTicketStatusData?> GetUserWithTicketStatusAsync(
         Guid userId,
         Guid ticketId,
         CancellationToken cancellationToken);
@@ -77,6 +78,14 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     Task<UserAccountData> GetByIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    Task<Employee?> GetEmployeeByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyCollection<EmployeeAvailabilityData>> GetEmployeeAvailabilitiesAsync(
         Guid userId,
         CancellationToken cancellationToken);
 

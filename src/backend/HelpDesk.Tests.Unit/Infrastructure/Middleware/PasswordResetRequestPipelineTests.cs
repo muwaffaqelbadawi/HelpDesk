@@ -22,9 +22,13 @@ public sealed class PasswordResetRequestPipelineTests
     public async Task Should_allow_password_reset_user_to_change_password_after_session_activity()
     {
         var userId = Guid.NewGuid();
+
         var sessionId = Guid.NewGuid();
+
         var now = DateTimeOffset.UtcNow;
+
         var cancellationToken = TestContext.Current.CancellationToken;
+
         var user = new ApplicationUser
         {
             Id = userId,
@@ -83,9 +87,11 @@ public sealed class PasswordResetRequestPipelineTests
             now.AddHours(2));
 
         var dateTimeService = new Mock<IDateTimeService>();
+
         dateTimeService.SetupGet(x => x.UtcNow).Returns(now);
 
         var userSessionRepository = new Mock<IUserSessionRepository>();
+
         userSessionRepository
             .Setup(x => x.RevokeAllAsync(
                 userId,
@@ -159,6 +165,7 @@ public sealed class PasswordResetRequestPipelineTests
             async context =>
             {
                 changePasswordReached = true;
+
                 await changePasswordPipeline.HandleAsync(
                     changePasswordCommand,
                     context.RequestAborted);
@@ -172,17 +179,16 @@ public sealed class PasswordResetRequestPipelineTests
                 sessionActivityPipeline,
                 Mock.Of<IRefreshTokenReader>(),
                 Mock.Of<IDateTimeService>()));
+
         var httpContext = new DefaultHttpContext();
+
         httpContext.Request.Path = "/api/auth/change-password";
+
         httpContext.RequestAborted = cancellationToken;
+
         httpContext.Response.Body = new MemoryStream();
 
-        await exceptionMiddleware.InvokeAsync(
-            httpContext,
-            Mock.Of<IApiContext>(x => x.BaseUrl == "https://localhost/api"),
-            userContext.Object);
-
-        httpContext.Response.Body.Position = 0;
+        await exceptionMiddleware.InvokeAsync(httpContext);
 
         using var reader = new StreamReader(httpContext.Response.Body);
 
@@ -199,12 +205,14 @@ public sealed class PasswordResetRequestPipelineTests
                 It.IsAny<UserSessionActivityCommand>(),
                 cancellationToken),
             Times.Once);
+
         changePasswordService.Verify(
             x => x.ChangePasswordAsync(
                 user,
                 changePasswordCommand.CurrentPassword,
                 changePasswordCommand.NewPassword),
             Times.Once);
+
         dispatcher.Verify(
             x => x.DispatchAsync(
                 It.IsAny<IDomainEvent>(),
@@ -212,7 +220,9 @@ public sealed class PasswordResetRequestPipelineTests
             Times.Once);
 
         var loginBehavior = new PasswordResetBehavior<LoginCommand, LoginResponse>(policy);
+
         var downstreamFailure = new InvalidOperationException("Login handler reached.");
+
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
             () => loginBehavior.HandleAsync(
                 new LoginCommand("test-user", "password"),
@@ -221,6 +231,4 @@ public sealed class PasswordResetRequestPipelineTests
 
         Assert.Same(downstreamFailure, exception);
     }
-
-    private sealed record OrdinaryApplicationCommand;
 }

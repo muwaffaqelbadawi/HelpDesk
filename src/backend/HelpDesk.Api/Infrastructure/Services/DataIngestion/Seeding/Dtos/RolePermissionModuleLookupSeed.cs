@@ -2,5 +2,5 @@
 
 public sealed record RolePermissionModuleLookupSeed(
     Guid RoleId,
-    Guid PermissionId,
-    Guid ModuleId);
+    Guid ModuleId,
+    Guid PermissionId);

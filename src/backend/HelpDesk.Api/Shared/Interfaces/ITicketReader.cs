@@ -12,7 +12,11 @@ public interface ITicketReader
         CancellationToken cancellationToken);
 
     // Get Assigned
-    Task<IReadOnlyCollection<TicketData>> GetAssignedAsync(
+    Task<IReadOnlyCollection<TicketData>> GetAssignedTicketsAsync(
+        CancellationToken cancellationToken);
+
+    // Get my assigned tickets
+    Task<IReadOnlyCollection<TicketData>> GetMyAssignedTicketsAsync(
         Guid userId,
         CancellationToken cancellationToken);
 

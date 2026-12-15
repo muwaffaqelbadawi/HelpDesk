@@ -1,4 +1,4 @@
-﻿using HelpDesk.Infrastructure.Logging;
+﻿using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Infrastructure.Services.UserSession;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace HelpDesk.Features.Auth.RefreshToken;
 
 public sealed class RefreshTokenHandler
-    : ICommandHandler<RefreshTokenCommand, RefreshTokenResponse>
+    : ICommandHandler<RefreshTokenCommand, TokenResult>
 {
     private readonly IRefreshTokenReader _refreshTokenReader;
     private readonly IDateTimeService _dateTimeService;
@@ -41,7 +41,7 @@ public sealed class RefreshTokenHandler
         _logger = logger;
     }
 
-    public async Task<RefreshTokenResponse> HandleAsync(
+    public async Task<TokenResult> HandleAsync(
         RefreshTokenCommand command,
         CancellationToken cancellationToken)
     {
@@ -57,6 +57,7 @@ public sealed class RefreshTokenHandler
         }
 
         var userId = existingRefreshToken.UserId;
+
         var revokedAt = existingRefreshToken.RevokedAt;
 
         // now
@@ -70,8 +71,6 @@ public sealed class RefreshTokenHandler
                userId,
                revokedAt);
 
-            // Security: If a revoked token is used, revoke ALL tokens for this user
-            // This handles token theft detection
             await _refreshTokenRepository.RevokeAllAsync(
                 userId,
                 now,
@@ -96,6 +95,7 @@ public sealed class RefreshTokenHandler
         }
 
         var expiresAt = existingRefreshToken.ExpiresAt;
+
         var isExpired = expiresAt <= now;
 
         if (isExpired)
@@ -105,9 +105,6 @@ public sealed class RefreshTokenHandler
             throw new AuthenticationFailedException("Refresh token has expired.");
         }
 
-        var isRevoked = revokedAt <= now;
-
-        // lookup user
         var user = await _userReader.GetUserAsync(userId.ToString())
             ?? throw new UserNotFoundException();
 
@@ -123,8 +120,7 @@ public sealed class RefreshTokenHandler
             ? userSession.ExpiresAt.Value
             : candidateSessionExpiresAt;
 
-        // Issue new Jwt
-        var jwt = _tokenIssuer.IssueTokenObject(
+        var token = _tokenIssuer.IssueTokenObject(
             user,
             userSessionId,
             refreshTokenExpiresAt);
@@ -132,39 +128,20 @@ public sealed class RefreshTokenHandler
         var replacementRefreshToken = _tokenIssuer.CreateRefreshTokenObject(
             user,
             userSessionId,
-            jwt);
+            token);
 
         var persistedSessionExpiresAt = await _refreshTokenRepository.RotateAsync(
             existingRefreshToken.Id,
             replacementRefreshToken,
             now,
             sessionLifetime,
-            cancellationToken);
+            cancellationToken)
+                ?? throw new AuthenticationFailedException("Invalid refresh token.");
 
-        if (persistedSessionExpiresAt is null)
+        token = token with
         {
-            throw new AuthenticationFailedException("Invalid refresh token.");
-        }
-
-        jwt = jwt with
-        {
-            RefreshTokenExpiresAt = persistedSessionExpiresAt.Value
+            RefreshTokenExpiresAt = persistedSessionExpiresAt
         };
-
-        // Successful log
-        _logger.RefreshTokenLog(
-            userSessionId,
-            userId,
-            expiresAt,
-            revokedAt,
-            now,
-            isExpired,
-            isRevoked);
-
-        // Get user
-        var userAccountData = await _userReader.GetByIdAsync(
-            userId,
-            cancellationToken);
 
         // Domain event
         await _dispatcher.DispatchAsync(
@@ -172,8 +149,6 @@ public sealed class RefreshTokenHandler
                 OccurredAt: now),
             cancellationToken);
 
-        return new RefreshTokenResponse(
-            userAccountData,
-            jwt);
+        return token;
     }
 }

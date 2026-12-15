@@ -48,6 +48,15 @@ public sealed class UserRepository(
         await transaction.CommitAsync(cancellationToken);
     }
 
+    public async Task AddEmployeeAvailabilityAsync(
+        EmployeeAvailability availability,
+        CancellationToken cancellationToken)
+    {
+        dbContext.EmployeeAvailabilities.Add(availability);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task AddToHistory(
         Guid userId,
         UserHistoryType type,

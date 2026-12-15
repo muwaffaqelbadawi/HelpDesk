@@ -22,6 +22,10 @@ public interface IUserRepository
         DateTimeOffset now,
         CancellationToken cancellationToken);
 
+    Task AddEmployeeAvailabilityAsync(
+        EmployeeAvailability availability,
+        CancellationToken cancellationToken);
+
     Task AddToHistory(
         Guid userId,
         UserHistoryType type,

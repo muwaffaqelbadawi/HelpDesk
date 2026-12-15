@@ -8,8 +8,6 @@ public sealed class TestUserContext : IUserContext
 
     public Guid GuidUserId { get; set; }
 
-    public Guid ToGuidId(string id) => Guid.Parse(id);
-
     public Guid SessionId { get; set; }
 
     public Guid JwtId { get; }

@@ -2,9 +2,7 @@ using System.Text.Json;
 using FluentValidation;
 using FluentValidation.Results;
 using HelpDesk.Infrastructure.Middleware;
-using HelpDesk.Shared.Interfaces;
 using Microsoft.AspNetCore.Http;
-using Moq;
 using Xunit;
 
 namespace HelpDesk.Tests.Unit.Infrastructure.Middleware;
@@ -31,15 +29,9 @@ public sealed class ExceptionMiddlewareTests
         context.Request.Path = "/api/admin/tickets";
         context.Response.Body = new MemoryStream();
 
-        var apiContext = Mock.Of<IApiContext>(
-            value => value.BaseUrl == "https://localhost:7082/api");
-
-        var userContext = Mock.Of<IUserContext>(
-            value => value.TraceId == "trace-123"
-                     && value.CorrelationId == "correlation-123");
-
         // Act
-        await middleware.InvokeAsync(context, apiContext, userContext);
+        await middleware.InvokeAsync(
+            context);
 
         context.Response.Body.Position = 0;
         using var document = await JsonDocument.ParseAsync(
@@ -49,18 +41,26 @@ public sealed class ExceptionMiddlewareTests
 
         // Assert
         Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+
         Assert.Equal(
-            "https://localhost:7082/api/errors/validation",
+            $"{context.Request.Scheme}://{context.Request.Host}/errors/validation",
             response.GetProperty("type").GetString());
+
+
         Assert.Equal("FluentValidationException", response.GetProperty("title").GetString());
+
         Assert.Equal(StatusCodes.Status400BadRequest, response.GetProperty("status").GetInt32());
+
         Assert.Equal("One or more validation errors occurred.", response.GetProperty("detail").GetString());
+
         Assert.Equal("/api/admin/tickets", response.GetProperty("instance").GetString());
+
         Assert.True(response.TryGetProperty("errors", out var errors), response.GetRawText());
+
         Assert.Equal(
             "'Page Size' must be between 1 and 100. You entered 101.",
             errors.GetProperty("PageSize")[0].GetString());
-        Assert.Equal("trace-123", response.GetProperty("traceId").GetString());
-        Assert.Equal("correlation-123", response.GetProperty("correlationId").GetString());
+
+        Assert.Equal(context.TraceIdentifier, response.GetProperty("traceId").GetString());
     }
 }

@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Settings.Admin.Modules.GetMy;
+﻿using HelpDesk.Features.Auth.Modules.GetMy;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;

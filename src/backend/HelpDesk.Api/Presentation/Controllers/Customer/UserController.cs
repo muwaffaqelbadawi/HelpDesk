@@ -16,10 +16,25 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
 
     // Get
     [HttpGet]
+
+    // 200 success
     [ProducesResponseType<ApiResponse<GetMyAccountResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.GetUserAccount)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<GetMyAccountResponse>>> GetMytUserAccount(
         [FromServices] IQueryHandler<GetMyAccountResponse> handler,
         CancellationToken cancellationToken)
@@ -34,10 +49,25 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
 
     // Update
     [HttpPut]
+
+    // 200 success
     [ProducesResponseType<ApiResponse<UpdateMyAccountResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.UpdateUserAccount)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<UpdateMyAccountResponse>>> UpdateMyUserAccount(
         [FromServices] ICommandHandler<UpdateMyAccountCommand, UpdateMyAccountResponse> handler,
         [FromBody] UpdateMyAccountBody body,

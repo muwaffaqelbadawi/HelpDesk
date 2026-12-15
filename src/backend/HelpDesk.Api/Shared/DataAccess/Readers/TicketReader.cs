@@ -37,7 +37,20 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
             TotalPages: totalPages);
     }
 
-    public async Task<IReadOnlyCollection<TicketData>> GetAssignedAsync(
+    // Admin (All tickets marked as assigned)
+    public async Task<IReadOnlyCollection<TicketData>> GetAssignedTicketsAsync(
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.Tickets
+            .AsNoTracking()
+            .Where(t => t.AssignedToId != null)
+            .OrderByDescending(t => t.AssignedAt)
+            .SelectTicketData()
+            .ToListAsync(cancellationToken);
+    }
+
+    // Support (Tickets assigned to Support)
+    public async Task<IReadOnlyCollection<TicketData>> GetMyAssignedTicketsAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {
@@ -48,6 +61,10 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
             .SelectTicketData()
             .ToListAsync(cancellationToken);
     }
+
+
+
+
 
     public async Task<IReadOnlyCollection<TicketData>> GetAsync(
         string? search,
@@ -172,15 +189,15 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
     }
 
     // Priority
-    public async Task<string?> GetTicketPriorityNameAsync(
+    public Task<string?> GetTicketPriorityNameAsync(
         Guid userId,
         Guid ticketId,
         CancellationToken cancellationToken)
     {
-        return await dbContext.Tickets
+        return dbContext.Tickets
             .Where(t => t.Id == ticketId
                     && t.CreatedById == userId)
-            .Select(t => t.Priority!.Name)
+            .Select(t => t.Priority != null ? t.Priority.Name : null)
             .SingleOrDefaultAsync(cancellationToken);
     }
 }

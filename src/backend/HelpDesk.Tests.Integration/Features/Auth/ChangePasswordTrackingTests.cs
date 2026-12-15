@@ -192,6 +192,7 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
             await dbContext.SaveChangesAsync(CancellationToken.None);
 
             userContext.GuidUserId = testUser.UserId;
+
             userContext.SessionId = sessionId;
 
             await handler.HandleAsync(
@@ -233,8 +234,11 @@ public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory facto
     private async Task<TestUser> CreateTestUserAsync()
     {
         await using var scope = factory.Services.CreateAsyncScope();
+
         var services = scope.ServiceProvider;
+
         var dbContext = services.GetRequiredService<AppDbContext>();
+
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
 
         var createdById = await dbContext.Users

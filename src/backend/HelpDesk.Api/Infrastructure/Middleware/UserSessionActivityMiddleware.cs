@@ -1,5 +1,5 @@
 ﻿using HelpDesk.Features.Auth.UserSession.Activity;
-using HelpDesk.Infrastructure.Services.Jwt;
+using HelpDesk.Infrastructure.Services.Cookies;
 using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Infrastructure.Middleware;

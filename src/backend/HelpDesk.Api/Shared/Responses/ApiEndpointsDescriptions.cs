@@ -21,7 +21,7 @@ public static class ApiEndpointsDescriptions
     public const string LogoutAll = "Log the user out from all devices.";
 
     // User Session
-    public const string TerminateAllOtherSessions = "terminate all other user sessions";
+    public const string TerminateAllOtherSessions = "terminate all other user sessions.";
 
     // Refresh Token
     public const string RefreshToken = "Refresh the user token.";
@@ -106,13 +106,17 @@ public static class ApiEndpointsDescriptions
     public const string GetAllUsers = "Get all users.";
     public const string GetUserById = "Get user ID.";
     public const string GetUserStatus = "Get user status.";
-    public const string CreateUser = "Create a user account";
-    public const string DeleteUser = "Delete a user account";
-    public const string GetFullEnName = "Get user English name";
-    public const string SetFullEnName = "Set user English name";
-    public const string GetFullArName = "Get user Arabic name";
-    public const string SetFullArName = "Set use Arabic name";
-    public const string SetUserStatus = "Set user status name";
+    public const string CreateUser = "Create a user account.";
+    public const string DeleteUser = "Delete a user account.";
+    public const string GetFullEnName = "Get user English name.";
+    public const string SetFullEnName = "Set user English name.";
+    public const string GetFullArName = "Get user Arabic name.";
+    public const string SetFullArName = "Set use Arabic name.";
+    public const string SetUserStatus = "Set user status name.";
+
+    // Employees
+    public const string GetAvailability = "Get employee availability.";
+    public const string CreateAvailability = "Create employee availability.";
 
     // DataImport
     public const string ImportData = "Import the data from attached storage.";

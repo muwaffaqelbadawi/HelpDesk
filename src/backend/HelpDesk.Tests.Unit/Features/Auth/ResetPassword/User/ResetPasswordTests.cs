@@ -49,7 +49,7 @@ public sealed class ResetPasswordTests
         var userId = Guid.NewGuid();
 
         // user
-        var user = TestUser.CreateUserCommand(userId);
+        var user = TestUser.CreateUser(userId);
 
         //// user account data
         var userAccountData = new UserAccountData();

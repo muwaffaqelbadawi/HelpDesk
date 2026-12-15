@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Tickets.GetAssigned;
+﻿using HelpDesk.Features.Tickets.GetAssigned.Admin;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
 using Microsoft.AspNetCore.Authorization;
@@ -15,17 +15,17 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     [HttpGet("assigned")]
     [Authorize(Policy = "Permission:Tickets.Assigned")]
-    [ProducesResponseType<ApiResponse<AssignedTicketsResponse>>(
+    [ProducesResponseType<ApiResponse<GetAssignedTicketsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.GetAssignedTickets)]
     public async Task<IActionResult> GetAssignedTickets(
-        [FromServices] IQueryHandler<AssignedTicketsResponse> handler,
+        [FromServices] IQueryHandler<GetAssignedTicketsResponse> handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(cancellationToken);
 
-        return Ok(new ApiResponse<AssignedTicketsResponse>(
+        return Ok(new ApiResponse<GetAssignedTicketsResponse>(
             message: ApiMessages.TicketAssigned,
             time: dateTimeService,
             data: result));

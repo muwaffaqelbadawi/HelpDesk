@@ -1,4 +1,5 @@
-﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
+using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Pagination;
@@ -238,7 +239,7 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
         throw new NotImplementedException();
     }
 
-    public Task<UserTicketStatus?> GetUserWithTicketStatusAsync(
+    public Task<UserTicketStatusData?> GetUserWithTicketStatusAsync(
         Guid userId,
         Guid ticketId, CancellationToken cancellationToken)
     {
@@ -260,6 +261,27 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
     }
 
     public Task<string?> GetTimeZoneNameAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<Employee?> GetEmployeeByUserIdAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<EmployeeAvailabilityData?> GetEmployeeAvailabilityAsync(
+        Guid employeeId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IReadOnlyCollection<EmployeeAvailabilityData>?> GetEmployeeAvailabilitiesAsync(
         Guid userId,
         CancellationToken cancellationToken)
     {

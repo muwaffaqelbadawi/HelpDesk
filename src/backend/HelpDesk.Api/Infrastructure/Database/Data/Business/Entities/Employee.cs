@@ -61,5 +61,5 @@ public sealed class Employee
     public byte[] RowVersion { get; set; } = null!;
 
     // Availability
-    public EmployeeAvailability? Availability { get; set; }
+    public ICollection<EmployeeAvailability> Availabilities { get; set; } = [];
 }

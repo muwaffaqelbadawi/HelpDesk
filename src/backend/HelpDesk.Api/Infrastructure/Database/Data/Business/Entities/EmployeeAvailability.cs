@@ -6,6 +6,10 @@ public sealed class EmployeeAvailability
 
     public Guid EmployeeId { get; set; }
 
+    public Employee Employee { get; set; } = null!;
+
+    public AvailabilityStatus Status { get; set; }
+
     public AvailabilityReason Reason { get; set; }
 
     public DateTimeOffset StartsAt { get; set; }
@@ -15,6 +19,4 @@ public sealed class EmployeeAvailability
     public string? Message { get; set; }
 
     public bool IsDeleted { get; set; }
-
-    public Employee Employee { get; set; } = null!;
 }

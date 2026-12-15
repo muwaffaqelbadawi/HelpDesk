@@ -1,4 +1,4 @@
-﻿using HelpDesk.Features.Settings.Admin.Roles.Assign;
+﻿using HelpDesk.Features.Auth.Roles.Assign;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;

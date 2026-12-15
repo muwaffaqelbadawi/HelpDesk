@@ -45,20 +45,21 @@ public sealed class SetTicketPriorityHandler
         // priority ID
         var priorityId = command.PriorityId;
 
-        var ticket = await _ticketReader.GetTicketWithPriorityAsync(
+        // read previous priority
+        var previousPriority = await _ticketReader.GetTicketPriorityNameAsync(
             userId,
             ticketId,
             cancellationToken)
                 ?? throw new TicketNotFoundException();
 
-        var user = ticket.CreatedBy;
-
+        // update new priority
         var rows = await _ticketRepository.UpdatePriorityAsync(
             userId,
             ticketId,
             priorityId,
             cancellationToken);
 
+        // check concurrency
         if (rows == 0)
         {
             _logger.LogWarning(
@@ -68,13 +69,12 @@ public sealed class SetTicketPriorityHandler
             throw new TicketNotFoundException();
         }
 
+        // read new priority
         var newPriority = await _ticketReader.GetTicketPriorityNameAsync(
             userId,
             ticketId,
             cancellationToken)
                 ?? throw new TicketNotFoundException();
-
-        var previousPriority = ticket.Priority?.Name;
 
         // Domain event
         await _dispatcher.DispatchAsync(

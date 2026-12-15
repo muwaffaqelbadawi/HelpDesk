@@ -1,5 +1,4 @@
-﻿using HelpDesk.Infrastructure.Logging;
-using HelpDesk.Infrastructure.Services.UserSession;
+﻿using HelpDesk.Infrastructure.Services.UserSession;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Options;
@@ -80,21 +79,5 @@ public sealed class UserSessionActivityHandler
             throw new AuthenticationRequiredException(
                 "User session is no longer active.");
         }
-
-        var userId = session.UserId;
-        var expiresAt = updatedSession.ExpiresAt;
-        var revokedAt = session.RevokedAt;
-        var isExpired = expiresAt <= now;
-        var isRevoked = revokedAt <= now;
-
-        // Successful log
-        _logger.UserSessionActivityLog(
-            sessionId,
-            userId,
-            expiresAt,
-            revokedAt,
-            now,
-            isExpired,
-            isRevoked);
     }
 }

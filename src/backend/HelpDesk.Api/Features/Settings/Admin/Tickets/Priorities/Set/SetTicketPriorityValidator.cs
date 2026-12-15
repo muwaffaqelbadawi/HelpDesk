@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using HelpDesk.Features.Settings.Admin.Sectors.Set;
+using HelpDesk.Features.Settings.Admin.Users.Sectors.Set;
 using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Settings.Admin.Tickets.Priorities.Set;

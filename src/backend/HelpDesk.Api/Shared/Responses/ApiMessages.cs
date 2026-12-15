@@ -52,6 +52,8 @@ public static class ApiMessages
     public const string UsersRetrieved = "Users retrieved successfully.";
     public const string UserRetrieved = "User retrieved successfully.";
     public const string UsersCreated = "Users created successfully.";
+    public const string UserUpdated = "User updated successfully.";
+    public const string UserDeleted = "User deleted successfully.";
     public const string UserStatusRetrieved = "Users status retrieved successfully.";
     public const string UserStatusSet = "User status set successfully.";
     public const string UserTimeZoneSet = "User TimeZone set successfully.";
@@ -63,6 +65,10 @@ public static class ApiMessages
     public const string UserPhoneNumberSet = "User phone number set successfully.";
     public const string UserPreferredLanguageSet =
         "User preferred language set successfully.";
+
+    // Employee messages
+    public const string AvailabilityRetrieved = "Employee availability retrieved successfully";
+    public const string AvailabilityCreated = "Employee availability created successfully";
 
     // Email messages
     public const string TestEmail = "Test email sent successfully.";

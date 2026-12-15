@@ -2,7 +2,6 @@
 
 public interface IUserContext
 {
-    // User context
     string UserId { get; }
 
     Guid GuidUserId { get; }
@@ -19,7 +18,6 @@ public interface IUserContext
 
     bool HasClaims { get; }
 
-    // Request/Connection/TraceIdentifier contexts
     string? UserAgent { get; }
 
     string? Browser { get; }
@@ -29,7 +27,4 @@ public interface IUserContext
     string TraceId { get; }
 
     string CorrelationId { get; }
-
-    // Method
-    Guid ToGuidId(string id);
 }

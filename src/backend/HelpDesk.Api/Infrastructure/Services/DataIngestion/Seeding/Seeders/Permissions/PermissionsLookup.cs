@@ -12,6 +12,11 @@ public static class PermissionsLookup
             Code: "GET"),
 
         new(
+            Id: PermissionIds.Set,
+            Name: "Set",
+            Code: "SET"),
+
+        new(
             Id: PermissionIds.Create,
             Name: "Create",
             Code: "CREATE"),
@@ -35,5 +40,10 @@ public static class PermissionsLookup
             Id: PermissionIds.Assigned,
             Name: "Assigned",
             Code: "ASSIGNED"),
+
+        new(
+            Id: PermissionIds.Available,
+            Name: "Available",
+            Code: "AVAILABLE"),
     ];
 }

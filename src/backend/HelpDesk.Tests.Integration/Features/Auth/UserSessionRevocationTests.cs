@@ -157,19 +157,25 @@ public sealed class UserSessionRevocationTests
         SessionState state)
     {
         var now = DateTimeOffset.UtcNow;
+
         var userId = Guid.NewGuid();
+
         var sessionId = Guid.NewGuid();
+
         var sessionStore = new InMemoryUserSessionStore(
             userId,
             sessionId,
             now,
             state);
+
         var executions = new TicketEndpointExecutions();
+
         await using var app = await CreateAppAsync(
             sessionStore,
             executions,
             userId,
             now);
+
         using var client = app.GetTestClient();
 
         using var response = await SendAsync(
@@ -193,6 +199,7 @@ public sealed class UserSessionRevocationTests
             EnvironmentName = "Testing"
         });
         builder.WebHost.UseTestServer();
+
         builder.Configuration.AddInMemoryCollection(
             new Dictionary<string, string?>
             {
@@ -202,41 +209,60 @@ public sealed class UserSessionRevocationTests
             });
 
         builder.AddJwtOptions();
+
         builder.Services.AddAuthorization();
+
         builder.Services.AddHttpContextAccessor();
+
         builder.Services.AddScoped<IUserContext, UserContext>();
-        builder.Services.AddSingleton<IApiContext, TestApiContext>();
+
         builder.Services.AddSingleton<IJwtRevocationStore, AllowAllJwtRevocationStore>();
+
         builder.Services.AddSingleton<IDateTimeService>(new FixedDateTimeService(now));
-        builder.Services.AddSingleton<IOptions<UserSessionOptions>>(
+
+        builder.Services.AddSingleton(
             Options.Create(new UserSessionOptions
             {
                 DefaultSessionExpiryMinutes = 30,
                 PersistentSessionExpiryDays = 7
             }));
+
         builder.Services.AddSingleton(sessionStore);
+
         builder.Services.AddSingleton<IUserSessionReader>(
             services => services.GetRequiredService<InMemoryUserSessionStore>());
+
         builder.Services.AddSingleton<IUserSessionRepository>(
             services => services.GetRequiredService<InMemoryUserSessionStore>());
+
         builder.Services.AddSingleton(executions);
+
         builder.Services.AddScoped<
-            ICommandHandler<UserSessionActivityCommand>,
-            UserSessionActivityHandler>();
+            ICommandHandler<UserSessionActivityCommand>, UserSessionActivityHandler>();
+
         builder.Services.AddSingleton<IRefreshTokenReader, NoOpRefreshTokenReader>();
+
         builder.Services.AddScoped<
             ICommandHandler<LogoutCommand, LogoutResponse>,
             LogoutHandler>();
+
         builder.Services.AddSingleton<IRefreshTokenRepository, NoOpRefreshTokenRepository>();
+
         builder.Services.AddSingleton<IUserReader>(
             new TestUserReader(new ApplicationUser { Id = userId }));
+
         builder.Services.AddSingleton<IDomainEventDispatcher, NoOpDomainEventDispatcher>();
 
         var app = builder.Build();
+
         app.UseExceptionHandling();
+
         app.UseAuthentication();
+
         app.UseUserSessionActivity();
+
         app.UseAuthorization();
+
         app.MapGet(
                 "/me/tickets",
                 (TicketEndpointExecutions count) =>
@@ -245,6 +271,7 @@ public sealed class UserSessionRevocationTests
                     return Results.Ok();
                 })
             .RequireAuthorization();
+
         app.MapPost(
                 "/logout",
                 async (
@@ -258,6 +285,7 @@ public sealed class UserSessionRevocationTests
                     return Results.Ok();
                 })
             .RequireAuthorization();
+
         await app.StartAsync(TestContext.Current.CancellationToken);
 
         return app;
@@ -316,7 +344,7 @@ public sealed class UserSessionRevocationTests
         : IUserSessionReader,
           IUserSessionRepository
     {
-        private readonly object _sync = new();
+        private readonly Lock _sync = new();
         private readonly bool _pauseFirstActivityUpdate;
         private readonly TaskCompletionSource _firstActivityUpdateStarted = new(
             TaskCreationOptions.RunContinuationsAsynchronously);

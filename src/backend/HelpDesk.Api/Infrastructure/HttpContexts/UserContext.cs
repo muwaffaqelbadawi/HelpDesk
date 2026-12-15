@@ -9,7 +9,6 @@ namespace HelpDesk.Infrastructure.HttpContexts;
 
 public sealed class UserContext(IHttpContextAccessor context) : IUserContext
 {
-    // User context
     public string UserId
     {
         get
@@ -109,7 +108,6 @@ public sealed class UserContext(IHttpContextAccessor context) : IUserContext
             .User
             .Claims is null;
 
-    // Request/Connection/TraceIdentifier contexts
     public string? UserAgent =>
         context.HttpContext?
             .Request
@@ -139,12 +137,4 @@ public sealed class UserContext(IHttpContextAccessor context) : IUserContext
     public string CorrelationId =>
         context.HttpContext?.TraceIdentifier
         ?? Guid.NewGuid().ToString();
-
-    // Method
-    public Guid ToGuidId(string id)
-    {
-        return !Guid.TryParse(id, out var guid)
-            ? throw new AuthenticationRequiredException()
-            : guid;
-    }
 }

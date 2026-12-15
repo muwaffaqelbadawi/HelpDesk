@@ -20,7 +20,7 @@ public sealed class UserAccountCreatedEventDispatcherTests
         var userId = Guid.NewGuid();
 
         // Create a real user with the same userId
-        var user = TestUser.CreateUserCommand(userId);
+        var user = TestUser.CreateUser(userId);
 
         // Mock date time service to return a specific current time
         var now = new DateTimeOffset();

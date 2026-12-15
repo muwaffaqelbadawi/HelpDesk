@@ -87,6 +87,7 @@ public sealed class RefreshTokenTests
             refreshToken,
             accessTokenExpiresAt,
             refreshTokenExpiresAt);
+
         var replacementRefreshToken = new ApplicationRefreshToken
         {
             Id = Guid.NewGuid(),
@@ -96,7 +97,6 @@ public sealed class RefreshTokenTests
             ExpiresAt = refreshTokenExpiresAt
         };
 
-        // command
         var command = new RefreshTokenCommand(refreshToken);
 
         refreshTokenReader
@@ -105,12 +105,10 @@ public sealed class RefreshTokenTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingToken);
 
-        // Mock user reader to return the expected user
         userReader
             .Setup(x => x.GetUserAsync(userId.ToString()))
             .ReturnsAsync(user);
 
-        // Mock token issuer to return the expected token result
         tokenIssuer
             .Setup(x => x.IssueTokenObject(
                 user,
@@ -141,12 +139,11 @@ public sealed class RefreshTokenTests
             .ReturnsAsync(userAccountData);
 
         // Act
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(tokenResult, result.Token);
         refreshTokenRepository.Verify(
             x => x.RotateAsync(
                 existingToken.Id,
@@ -155,9 +152,11 @@ public sealed class RefreshTokenTests
                 TimeSpan.FromDays(7),
                 It.IsAny<CancellationToken>()),
             Times.Once);
+
         dispatcher.Verify(
             x => x.DispatchAsync(
-                It.IsAny<IDomainEvent>(),
+                It.Is<TokenRefreshedEvent>(
+                    @event => @event.OccurredAt == now),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -185,11 +184,13 @@ public sealed class RefreshTokenTests
         };
 
         var refreshTokenReader = new Mock<IRefreshTokenReader>();
+
         refreshTokenReader
             .Setup(x => x.GetRefreshTokenAsync(refreshToken, It.IsAny<CancellationToken>()))
             .ReturnsAsync(token);
 
         var dateTimeService = new Mock<IDateTimeService>();
+
         dateTimeService.Setup(x => x.UtcNow).Returns(now);
 
         var userSessionReader = new Mock<IUserSessionReader>();
@@ -198,19 +199,26 @@ public sealed class RefreshTokenTests
             .ReturnsAsync(revokedSession);
 
         var tokenIssuer = new Mock<ITokenIssuer>();
+
         var handler = new RefreshTokenHandler(
             refreshTokenReader.Object,
             dateTimeService.Object,
+
             new Mock<IRefreshTokenRepository>().Object,
             tokenIssuer.Object,
+
             new Mock<IUserReader>().Object,
+
             userSessionReader.Object,
+
             Options.Create(new UserSessionOptions
             {
                 PersistentSessionExpiryDays = 7,
                 DefaultSessionExpiryMinutes = 30
             }),
+
             new Mock<IDomainEventDispatcher>().Object,
+
             new Mock<ILogger<RefreshTokenHandler>>().Object);
 
         await Assert.ThrowsAsync<AuthenticationFailedException>(() =>

@@ -1,10 +1,11 @@
-﻿using HelpDesk.Shared.Exceptions;
+﻿using HelpDesk.Infrastructure.Services.Jwt;
+using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Auth.Login;
 
 public sealed class LoginHandler
-    : ICommandHandler<LoginCommand, LoginResponse>
+    : ICommandHandler<LoginCommand, TokenResult>
 {
     private readonly IIdentityResolver _identityResolver;
     private readonly IUserSessionService _userSessionService;
@@ -38,7 +39,7 @@ public sealed class LoginHandler
         _logger = logger;
     }
 
-    public async Task<LoginResponse> HandleAsync(
+    public async Task<TokenResult> HandleAsync(
         LoginCommand command,
         CancellationToken cancellationToken)
     {
@@ -68,8 +69,8 @@ public sealed class LoginHandler
             command.StaySignedIn,
             now);
 
-        // Create the JWT using the same session ID
-        var jwt = _tokenIssuer.IssueTokenObject(
+        // Create the token using the same session ID
+        var token = _tokenIssuer.IssueTokenObject(
             user,
             userSessionId,
             userSession.ExpiresAt
@@ -80,7 +81,7 @@ public sealed class LoginHandler
         var refreshToken = _tokenIssuer.CreateRefreshTokenObject(
             user,
             userSessionId,
-            jwt);
+            token);
 
         await _userRepository.CompleteLoginAsync(
             userId,
@@ -157,7 +158,6 @@ public sealed class LoginHandler
             "User {userId} logged in successfully",
             userId);
 
-        // Return response
-        return new LoginResponse(jwt);
+        return token;
     }
 }

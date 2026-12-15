@@ -4,8 +4,9 @@ namespace HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.RolePer
 
 public static class RolePermissionModulesLookup
 {
-    public static IReadOnlyCollection<RolePermissionModuleLookupSeed> Maps { get; } =
+    public static IReadOnlyCollection<RolePermissionModuleLookupSeed> Maps =>
     [
-        .. RolePermissionModuleMatrix.SuperAdmin
+        .. RolePermissionModuleMatrix.SuperAdminPermissions,
+        .. RolePermissionModuleMatrix.SupportPermissions,
     ];
 }

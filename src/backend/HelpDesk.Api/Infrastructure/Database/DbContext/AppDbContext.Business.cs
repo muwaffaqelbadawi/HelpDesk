@@ -395,10 +395,9 @@ public partial class AppDbContext
                 .HasForeignKey(e => e.SectorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Employee (Relation)
-            entity.HasOne(e => e.Availability)
-                .WithOne(a => a.Employee)
-                .HasForeignKey<EmployeeAvailability>(a => a.EmployeeId)
+            entity.HasMany(e => e.Availabilities)
+                .WithOne(e => e.Employee)
+                .HasForeignKey(e => e.EmployeeId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -424,6 +423,9 @@ public partial class AppDbContext
 
             // EmployeeId (Property)
             entity.Property(e => e.EmployeeId);
+
+            // Status (Property)
+            entity.Property(e => e.Status);
 
             // Reason (Property)
             entity.Property(e => e.Reason);
