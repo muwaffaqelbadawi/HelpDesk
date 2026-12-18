@@ -12,6 +12,7 @@ public sealed class RolesRepository(AppDbContext dbContext) : IRolesRepository
         CancellationToken cancellationToken)
     {
         dbContext.UserRoles.Add(newRole);
+
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 

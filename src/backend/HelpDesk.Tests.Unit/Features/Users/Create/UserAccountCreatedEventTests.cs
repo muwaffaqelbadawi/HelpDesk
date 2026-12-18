@@ -35,8 +35,8 @@ public sealed class UserAccountCreatedEventTests
             UserName: user.UserName!,
             Email: user.Email!,
             TempPassword: tempPassword,
-            ResetPasswordLink: "resetPasswordLink",
-            LinkExpiration: "LinkExpiration",
+            ChangePasswordLink: "changePasswordLink",
+            ChangePasswordLinkExpiresAt: "changePasswordLinkExpiresAt",
             OccurredAt: now);
 
         // SUT (System Under Test)

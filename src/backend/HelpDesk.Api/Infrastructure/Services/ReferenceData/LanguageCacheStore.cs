@@ -26,7 +26,6 @@ public sealed class LanguageCacheStore(
     private async Task<IReadOnlyCollection<SeedData>> GetLanguagesFromDatabaseAsync(
         CancellationToken cancellationToken)
     {
-        return await userReader.GetAllActiveLanguagesAsync(
-            cancellationToken);
+        return await userReader.GetAllLanguagesAsync(cancellationToken);
     }
 }

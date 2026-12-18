@@ -14,8 +14,7 @@ public static class ApiMessages
     public const string Login = "User logged in successfully.";
     public const string Logout = "User logged out successfully.";
     public const string LogoutAll = "User logged out from all devices successfully.";
-    public const string TerminateAllOtherUserSessions =
-        "All other sessions has terminated successfully";
+    public const string TerminateAllOtherUserSessions = "All other sessions has terminated successfully";
     public const string TokenRefreshed = "Token refreshed successfully.";
     public const string PasswordReset = "Password reset successfully.";
     public const string RevokedTokens = "Access token revoked successfully.";
@@ -39,32 +38,34 @@ public static class ApiMessages
     public const string TicketAssigned = "Ticket assigned successfully.";
     public const string TicketCreated = "Ticket created successfully.";
     public const string TicketUpdated = "Ticket updated successfully.";
-    public const string TicketStatusSet = "Ticket status set successfully.";
-    public const string TicketPrioritySet = "Ticket priority set successfully.";
+    public const string TicketStatusUpdated = "Ticket status updated successfully.";
+    public const string TicketPriorityUpdated = "Ticket priority updated successfully.";
     public const string TicketPriorityRetrieved = "Ticket priority retrieved successfully.";
+    public const string TicketPrioritiesRetrieved = "Ticket priorities retrieved successfully.";
+    public const string TicketStatusesRetrieved = "Ticket statuses retrieved successfully.";
     public const string TicketStatusRetrieved = "Ticket status retrieved successfully.";
 
     // User messages
     public const string FullEnNameRetrieved = "Users English name retrieved successfully.";
-    public const string FullEnNameSet = "Users English name set successfully.";
+    public const string FullEnNameUpdated = "Users English name updated successfully.";
     public const string FullArNameRetrieved = "Users Arabic name retrieved successfully.";
-    public const string FullArNameSet = "Users Arabic name set successfully.";
+    public const string FullArNameUpdated = "Users Arabic name updated successfully.";
     public const string UsersRetrieved = "Users retrieved successfully.";
     public const string UserRetrieved = "User retrieved successfully.";
-    public const string UsersCreated = "Users created successfully.";
+    public const string UserCreated = "User created successfully.";
     public const string UserUpdated = "User updated successfully.";
     public const string UserDeleted = "User deleted successfully.";
     public const string UserStatusRetrieved = "Users status retrieved successfully.";
-    public const string UserStatusSet = "User status set successfully.";
-    public const string UserTimeZoneSet = "User TimeZone set successfully.";
-    public const string UserBranchSet = "User branch set successfully.";
-    public const string UserDepartmentSet = "User department set successfully.";
-    public const string UserSectorSet = "User sector set successfully.";
-    public const string UserCompanySet = "User company set successfully.";
-    public const string UserCountrySet = "User country set successfully.";
-    public const string UserPhoneNumberSet = "User phone number set successfully.";
-    public const string UserPreferredLanguageSet =
-        "User preferred language set successfully.";
+    public const string UserStatusUpdated = "User status updated successfully.";
+    public const string UserTimeZoneUpdated = "User TimeZone updated successfully.";
+    public const string UserBranchUpdated = "User branch updated successfully.";
+    public const string UserDepartmentUpdated = "User department updated successfully.";
+    public const string UserSectorUpdated = "User sector updated successfully.";
+    public const string UserCompanyUpdated = "User company updated successfully.";
+    public const string UserCountryUpdated = "User country updated successfully.";
+    public const string UserPhoneNumberUpdated = "User phone number updated successfully.";
+    public const string UserLanguageUpdated = "User language updated successfully.";
+    public const string UserTicketRetrieved = "User ticket retrieved successfully.";
 
     // Employee messages
     public const string AvailabilityRetrieved = "Employee availability retrieved successfully";
@@ -84,7 +85,9 @@ public static class ApiMessages
     public const string TimeZonesRetrieved = "All TimeZones retrieved successfully.";
     public const string LanguagesRetrieved = "All languages retrieved successfully.";
     public const string DepartmentsRetrieved = "All departments retrieved successfully.";
+    public const string UserDepartmentRetrieved = "User department retrieved successfully.";
     public const string SectorsRetrieved = "All sectors retrieved successfully.";
+    public const string UserSectorRetrieved = "User sector retrieved successfully.";
     public const string CountriesRetrieved = "All countries retrieved successfully.";
     public const string BranchesRetrieved = "All branches retrieved successfully.";
     public const string CompaniesRetrieved = "All companies retrieved successfully.";

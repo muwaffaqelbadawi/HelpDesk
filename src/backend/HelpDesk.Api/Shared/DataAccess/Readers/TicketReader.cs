@@ -99,6 +99,18 @@ public sealed class TicketReader(AppDbContext dbContext) : ITicketReader
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    public Task<TicketData?> GetUserTicketByIdAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Tickets
+            .AsNoTracking()
+            .Where(ticket => ticket.CreatedById == userId && ticket.Id == ticketId)
+            .SelectTicketData()
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyCollection<TicketData>> GetMyTicketsAsync(
         Guid userId,
         CancellationToken cancellationToken)

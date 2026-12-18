@@ -31,14 +31,8 @@ public static class AuthenticationServicesExtension
         // Register the ModulesReader as a scoped service
         builder.Services.AddScoped<IModulesReader, ModulesReader>();
 
-        // Register the ModuleRepository as a scoped service
-        builder.Services.AddScoped<IModulesRepository, ModulesRepository>();
-
         // Register the PermissionReader as a scoped service
         builder.Services.AddScoped<IPermissionsReader, PermissionsReader>();
-
-        // Register the PermissionRepository as a scoped service
-        builder.Services.AddScoped<IPermissionsRepository, PermissionsRepository>();
 
         // Register the UserIdentityFilter as a scoped service
         builder.Services.AddScoped<IdentityFilter>();

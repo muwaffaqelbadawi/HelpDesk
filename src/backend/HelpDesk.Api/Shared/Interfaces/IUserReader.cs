@@ -15,62 +15,6 @@ public interface IUserReader
     // User
     Task<ApplicationUser?> GetUserAsync(string userId);
 
-    // User + FullEnName
-    Task<UserWithFullEnNameData?> GetUserWithFullEnNameAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + FullArName
-    Task<UserWithFullArNameData?> GetUserWithFullArNameAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + Status
-    Task<ApplicationUser?> GetUserWithStatusAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + preferredLanguage
-    Task<ApplicationUser?> GetUserWithPreferredLanguageAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + Sector
-    Task<ApplicationUser?> GetUserWithSectorAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + Branch
-    Task<ApplicationUser?> GetUserWithBranchAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + Department
-    Task<ApplicationUser?> GetUserWithDepartmentAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + Company
-    Task<ApplicationUser?> GetUserWithCompanyAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + Country
-    Task<ApplicationUser?> GetUserWithCountryAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + PhoneNumber
-    Task<ApplicationUser?> GetUserWithPhoneNumberAsync(
-        Guid userId,
-        CancellationToken cancellationToken);
-
-    // User + TicketStatus
-    Task<UserTicketStatusData?> GetUserWithTicketStatusAsync(
-        Guid userId,
-        Guid ticketId,
-        CancellationToken cancellationToken);
-
     Task<ApplicationUser?> GetUserByEmailAsync(string email);
 
     Task<PagedResult<UserAccountData>> GetAllAsync(
@@ -97,7 +41,6 @@ public interface IUserReader
         Guid userId,
         CancellationToken cancellationToken);
 
-
     // ----- Settings -----
 
     // FullEnName
@@ -111,7 +54,11 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     // TimeZone
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveTimeZonesAsync(
+    Task<IReadOnlyCollection<SeedData>> GetAllTimeZonesAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserTimeZoneAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<string?> GetTimeZoneNameAsync(
@@ -123,7 +70,11 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     // Language
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveLanguagesAsync(
+    Task<IReadOnlyCollection<SeedData>> GetAllLanguagesAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserLanguageAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsLanguageExistAndActiveAsync(
@@ -131,15 +82,23 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     // Sector
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveSectorsAsync(
+    Task<IReadOnlyCollection<SeedData>> GetAllSectorsAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserSectorAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsSectorExistAndActiveAsync(
         Guid sectorId,
         CancellationToken cancellationToken);
 
-    // Branche
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveBranchesAsync(
+    // Branches
+    Task<IReadOnlyCollection<SeedData>> GetAllBranchesAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserBranchAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsBranchExistAndActiveAsync(
@@ -151,7 +110,11 @@ public interface IUserReader
         Guid userId,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveDepartmentsAsync(
+    Task<IReadOnlyCollection<SeedData>> GetAllDepartmentsAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserDepartmentAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsDepartmentExistAndActiveAsync(
@@ -159,22 +122,30 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     // Companies
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveCompaniesAsync(
+    Task<IReadOnlyCollection<SeedData>> GetAllCompaniesAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserCompanyAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsCompanyExistAndActiveAsync(
         Guid companyId,
         CancellationToken cancellationToken);
 
-    // Country
-    Task<IReadOnlyCollection<SeedData>> GetAllActiveCountriesAsync(
+    // Countries
+    Task<IReadOnlyCollection<SeedData>> GetAllCountriesAsync(
+        CancellationToken cancellationToken);
+
+    Task<string?> GetUserCountryAsync(
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task<bool> IsCountryExistAndActiveAsync(
        Guid countryId,
        CancellationToken cancellationToken);
 
-    // Status
+    // User status
     Task<string?> GetStatusNameAsync(
         Guid userId,
         CancellationToken cancellationToken);

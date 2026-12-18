@@ -8,7 +8,6 @@ public sealed class SetPhoneNumberHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
-    private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<SetPhoneNumberHandler> _logger;
@@ -16,14 +15,12 @@ public sealed class SetPhoneNumberHandler
     public SetPhoneNumberHandler(
         IUserContext userContext,
         IUserRepository userRepository,
-        IUserReader userReader,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
         ILogger<SetPhoneNumberHandler> logger)
     {
         _userContext = userContext;
         _userRepository = userRepository;
-        _userReader = userReader;
         _dateTimeService = dateTimeService;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -48,22 +45,6 @@ public sealed class SetPhoneNumberHandler
         if (rows == 0)
         {
             throw new UserNotFoundException();
-        }
-
-        // user 
-        var user = await _userReader.GetUserWithPhoneNumberAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
-
-        if (user.PhoneNumber is null)
-        {
-            _logger.LogWarning(
-                "User: {UserId} has no assigned PhoneNumber.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                $"The user does not have an assigned sector.");
         }
 
         // --------- Confirm phone number process  ---------
@@ -100,6 +81,6 @@ public sealed class SetPhoneNumberHandler
         _logger.LogInformation("User: {userId} Language changed successfully",
             userId);
 
-        return new SetPhoneNumberResponse(phoneNumber);
+        return new SetPhoneNumberResponse();
     }
 }

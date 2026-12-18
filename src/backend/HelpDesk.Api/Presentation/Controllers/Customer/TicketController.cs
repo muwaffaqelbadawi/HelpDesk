@@ -15,14 +15,33 @@ namespace HelpDesk.Presentation.Controllers.Customer;
 public sealed class TicketController(IDateTimeService dateTimeService) : ControllerBase
 {
     // Role: "Customer"
+    // Module: "Tickets"
+
+
+
 
     // Tickets
     // GetMy
     [HttpGet]
+
+    // 200 success
     [ProducesResponseType<ApiResponse<GetMyTicketsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.GetTickets)]
+        Description = ApiEndpointsDescriptions.GetUserTickets)]
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<GetMyTicketsResponse>>> GetMyTickets(
         [FromServices] IQueryHandler<GetMyTicketsResponse> handler,
         CancellationToken cancellationToken)
@@ -38,10 +57,25 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     // Tickets
     // Create
     [HttpPost]
+
+    // 201 success
     [ProducesResponseType<ApiResponse<CreateTicketResponse>>(
         statusCode: StatusCodes.Status201Created,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.CreateTicket)]
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<CreateTicketResponse>>> CreateTicket(
         [FromServices] ICommandHandler<CreateTicketCommand, CreateTicketResponse> handler,
         [FromForm] CreateTicketForm form,
@@ -62,7 +96,7 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
             time: dateTimeService,
             data: result);
 
-        var ticketId = result.TicketData.Id;
+        var ticketId = result.TicketId;
 
         return CreatedAtRoute(
             routeValues: new { ticketId },
@@ -71,10 +105,25 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // Update
     [HttpPut("{ticketId:guid}")]
+
+    // 200 success
     [ProducesResponseType<ApiResponse<UpdateTicketResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.UpdateTicket)]
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<IActionResult> UpdateTicket(
         [FromServices] ICommandHandler<UpdateTicketCommand, UpdateTicketResponse> handler,
         [FromRoute] Guid ticketId,
@@ -99,9 +148,24 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
 
     // Delete
     [HttpDelete("{ticketId:guid}")]
+
+    // 204 success
     [ProducesResponseType(
         statusCode: StatusCodes.Status204NoContent,
         Description = ApiEndpointsDescriptions.DeleteTicket)]
+
+    // challenged 401
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status401Unauthorized,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+    type: typeof(ProblemDetails),
+    statusCode: StatusCodes.Status403Forbidden,
+    contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<IActionResult> DeleteTicket(
         [FromServices] ICommandHandler<DeleteTicketCommand> handler,
         [FromRoute] Guid ticketId,

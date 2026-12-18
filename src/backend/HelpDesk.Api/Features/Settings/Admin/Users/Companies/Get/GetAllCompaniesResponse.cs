@@ -3,4 +3,4 @@
 namespace HelpDesk.Features.Settings.Admin.Users.Companies.Get;
 
 public sealed record GetAllCompaniesResponse(
-    IReadOnlyCollection<SeedData> Companies);
+    IReadOnlyCollection<SeedData> Company);

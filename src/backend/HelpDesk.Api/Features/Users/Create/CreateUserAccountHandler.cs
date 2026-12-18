@@ -11,7 +11,6 @@ public sealed class CreateUserAccountHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
-    private readonly IUserReader _userReader;
     private readonly ITemporaryPasswordGenerator _passwordGenerator;
     private readonly INumberingService _numberingService;
     private readonly IDateTimeService _dateTimeService;
@@ -23,7 +22,6 @@ public sealed class CreateUserAccountHandler
     public CreateUserAccountHandler(
         IUserContext userContext,
         IUserRepository userRepository,
-        IUserReader userReader,
         ITemporaryPasswordGenerator passwordGenerator,
         INumberingService numberingService,
         IDateTimeService dateTimeService,
@@ -34,7 +32,6 @@ public sealed class CreateUserAccountHandler
     {
         _userContext = userContext;
         _userRepository = userRepository;
-        _userReader = userReader;
         _passwordGenerator = passwordGenerator;
         _numberingService = numberingService;
         _dateTimeService = dateTimeService;
@@ -91,11 +88,6 @@ public sealed class CreateUserAccountHandler
         // user ID
         var userId = user.Id;
 
-        // User reader
-        var userAccountData = await _userReader.GetByIdAsync(
-            userId: userId,
-            cancellationToken: cancellationToken);
-
         // Successful log
         _logger.LogInformation("User {user} created successfully",
             userId);
@@ -139,6 +131,6 @@ public sealed class CreateUserAccountHandler
                 now),
             cancellationToken: cancellationToken);
 
-        return new CreateUserAccountResponse(userAccountData);
+        return new CreateUserAccountResponse(userId);
     }
 }

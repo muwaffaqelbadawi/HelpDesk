@@ -5,8 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.Shared.DataAccess.Repositories;
 
-public sealed class RefreshTokenRepository(AppDbContext dbContext)
-    : IRefreshTokenRepository
+public sealed class RefreshTokenRepository(AppDbContext dbContext) : IRefreshTokenRepository
 {
     public async Task AddAsync(
         ApplicationRefreshToken refreshToken,
@@ -67,10 +66,10 @@ public sealed class RefreshTokenRepository(AppDbContext dbContext)
         TimeSpan sessionLifetime,
         CancellationToken cancellationToken)
     {
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(
-            cancellationToken);
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         var candidateExpiration = now.Add(sessionLifetime);
+
         var sessionRows = await dbContext.UserSessions
             .Where(x => x.Id == replacement.UserSessionId
                 && x.UserId == replacement.UserId

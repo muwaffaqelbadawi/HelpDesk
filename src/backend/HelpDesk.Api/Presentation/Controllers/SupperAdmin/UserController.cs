@@ -134,15 +134,18 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
             command,
             cancellationToken);
 
-        var value = new ApiResponse<CreateUserAccountResponse>(
-            message: ApiMessages.UsersCreated,
+        var response = new ApiResponse<CreateUserAccountResponse>(
+            message: ApiMessages.UserCreated,
             time: dateTimeService,
             data: result);
 
         return CreatedAtRoute(
             routeName: nameof(GetByIdUserAccount),
-            routeValues: new { userId = result.UserAccountData.UserId },
-            value: value);
+            routeValues: new
+            {
+                userId = result.UserId
+            },
+            value: response);
     }
 
     // Update

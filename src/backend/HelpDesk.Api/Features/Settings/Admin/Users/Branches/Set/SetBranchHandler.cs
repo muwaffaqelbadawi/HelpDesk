@@ -8,7 +8,6 @@ public sealed class SetBranchHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
-    private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<SetBranchHandler> _logger;
@@ -16,14 +15,12 @@ public sealed class SetBranchHandler
     public SetBranchHandler(
         IUserContext userContext,
         IUserRepository userRepository,
-        IUserReader userReader,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
         ILogger<SetBranchHandler> logger)
     {
         _userContext = userContext;
         _userRepository = userRepository;
-        _userReader = userReader;
         _dateTimeService = dateTimeService;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -33,32 +30,20 @@ public sealed class SetBranchHandler
         SetBranchCommand command,
         CancellationToken cancellationToken)
     {
-        // updater ID
-        var updaterUserId = _userContext.GuidUserId;
-
         // user ID
         var userId = command.UserId;
-
-        // branch ID
-        var branchId = command.BranchId;
-
-        // user 
-        var user = await _userReader.GetUserWithBranchAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
 
         // user branch
         var updatedUserBranchRows = await _userRepository.UpdateBranchAsync(
             userId,
-            branchId,
+            command.BranchId,
             cancellationToken);
 
         if (updatedUserBranchRows == 0)
         {
             _logger.LogWarning(
                 "Cannot update the branch because the user: {userId} does not have an associated employee record.",
-                user.Id);
+                userId);
 
             throw new EmployeeNotFoundException();
         }
@@ -66,7 +51,7 @@ public sealed class SetBranchHandler
         // updated by user
         var updatedUserRows = await _userRepository.UpdateByIdAsync(
             userId,
-            updaterUserId,
+             _userContext.GuidUserId,
             cancellationToken);
 
         if (updatedUserRows == 0)
@@ -74,40 +59,16 @@ public sealed class SetBranchHandler
             throw new UserNotFoundException();
         }
 
-        if (user.Employee is null)
-        {
-            _logger.LogWarning(
-                "Cannot retrieve the branch because user {UserId} has no associated employee.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "Cannot retrieve the branch because the user has no associated employee.");
-        }
-
-        if (user.Employee.Branch is null)
-        {
-            _logger.LogWarning(
-                "Employee associated with user {UserId} has no assigned branch.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "The employee does not have an assigned branch.");
-        }
-
-        // now
-        var now = _dateTimeService.UtcNow;
-
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new BranchSetEvent(
-                OccurredAt: now),
+                OccurredAt: _dateTimeService.UtcNow),
             cancellationToken: cancellationToken);
 
         // Successful log
         _logger.LogInformation("User: {userId} branch changed successfully",
             userId);
 
-        return new SetBranchResponse(
-            user.Employee.Branch.Name);
+        return new SetBranchResponse();
     }
 }

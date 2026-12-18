@@ -117,7 +117,7 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     [HttpPost("users/{userId:guid}/roles")]
 
     // 200 success
-    [ProducesResponseType<ApiResponse<AssignRoleResponse>>(
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.AssignRole)]
@@ -134,8 +134,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<ActionResult<ApiResponse<AssignRoleResponse>>> AssignRole(
-        [FromServices] ICommandHandler<AssignRoleCommand, AssignRoleResponse> handler,
+    public async Task<ActionResult<ApiResponse>> AssignRole(
+        [FromServices] ICommandHandler<AssignRoleCommand> handler,
         [FromRoute] Guid userId,
         [FromBody] AssignRoleBody body,
         CancellationToken cancellationToken)
@@ -144,26 +144,25 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             UserId: userId,
             RoleId: body.RoleId);
 
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             cancellationToken);
 
-        return Ok(new ApiResponse<AssignRoleResponse>(
+        return Ok(new ApiResponse(
             message: ApiMessages.RoleAssigned,
-            time: dateTimeService,
-            data: result));
+            time: dateTimeService));
     }
 
     // Roles
-    // Get
+    // Get user roles
     [HttpGet("users/{userId:guid}/roles")]
-    [Authorize(Policy = ApiPolicies.GetRole)]
+    [Authorize(Policy = ApiPolicies.GetUserRoles)]
 
     // 200 success
     [ProducesResponseType<ApiResponse<GetAllUserRolesResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.GetRoles)]
+        Description = ApiEndpointsDescriptions.GetUserRoles)]
 
     // challenged 401
     [ProducesResponseType(
@@ -177,7 +176,7 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<ActionResult<ApiResponse<GetAllUserRolesResponse>>> GetAllUserRoles(
+    public async Task<ActionResult<ApiResponse<GetAllUserRolesResponse>>> GetUserRoles(
         [FromServices] IQueryHandler<GetAllUserRolesQuery, GetAllUserRolesResponse> handler,
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
@@ -195,15 +194,15 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     }
 
     // Roles
-    // Update
-    [Authorize(Policy = ApiPolicies.UpdateRole)]
-    [HttpPatch("users/{userId:guid}/roles")]
+    // Update user role
+    [Authorize(Policy = ApiPolicies.UpdateUserRole)]
+    [HttpPut("users/{userId:guid}/roles")]
 
     // 200 success
     [ProducesResponseType<ApiResponse<UpdateRoleResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.UpdateRole)]
+        Description = ApiEndpointsDescriptions.UpdateUserRole)]
 
     // challenged 401
     [ProducesResponseType(
@@ -217,7 +216,7 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<ActionResult<ApiResponse<UpdateRoleResponse>>> UpdateRole(
+    public async Task<ActionResult<ApiResponse<UpdateRoleResponse>>> UpdateUserRole(
          [FromServices] ICommandHandler<UpdateRoleCommand, UpdateRoleResponse> handler,
          [FromRoute] Guid userId,
          [FromBody] UpdateRoleBody body,
@@ -238,14 +237,14 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     }
 
     // Roles
-    // Delete
-    [Authorize(Policy = ApiPolicies.RemoveRole)]
-    [HttpDelete("{userId:guid}/roles")]
+    // Remove user role
+    [Authorize(Policy = ApiPolicies.RemoveUserRole)]
+    [HttpDelete("users/{userId:guid}/roles")]
 
     // 200 success
     [ProducesResponseType(
         statusCode: StatusCodes.Status204NoContent,
-        Description = ApiEndpointsDescriptions.DeleteRole)]
+        Description = ApiEndpointsDescriptions.RemoveUserRole)]
 
     // challenged 401
     [ProducesResponseType(
@@ -259,7 +258,7 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<IActionResult> RemoveRoleAssignment(
+    public async Task<IActionResult> RemoveUserRole(
         [FromServices] ICommandHandler<DeleteRoleCommand> handler,
         [FromRoute] Guid userId,
         [FromBody] DeleteRoleBody body,
@@ -277,15 +276,15 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     }
 
     // Modules
-    // Get
+    // Get user modules
     [HttpGet("users/{userId:guid}/modules")]
-    [Authorize(Policy = ApiPolicies.GetModule)]
+    [Authorize(Policy = ApiPolicies.GetUserModules)]
 
     // 200 success
     [ProducesResponseType<ApiResponse<GetAllUserModulesResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.GetModules)]
+        Description = ApiEndpointsDescriptions.GetUserModules)]
 
     // challenged 401
     [ProducesResponseType(
@@ -299,15 +298,13 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<ActionResult<ApiResponse<GetAllUserModulesResponse>>> GetAllUserModules(
+    public async Task<ActionResult<ApiResponse<GetAllUserModulesResponse>>> GetUserModules(
         [FromServices] IQueryHandler<GetAllUserModulesQuery, GetAllUserModulesResponse> handler,
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var query = new GetAllUserModulesQuery(userId);
-
         var result = await handler.HandleAsync(
-            query,
+            new GetAllUserModulesQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllUserModulesResponse>(
@@ -317,15 +314,15 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     }
 
     // Permissions
-    // Get
+    // Get user permissions
     [HttpGet("users/{userId:guid}/permissions")]
-    [Authorize(Policy = ApiPolicies.GetPermissions)]
+    [Authorize(Policy = ApiPolicies.GetUserPermissions)]
 
     // 200 success
     [ProducesResponseType<ApiResponse<GetAllUserPermissionsResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.GetPermissions)]
+        Description = ApiEndpointsDescriptions.GetUserPermissions)]
 
     // challenged 401
     [ProducesResponseType(
@@ -339,15 +336,13 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<ActionResult<ApiResponse<GetAllUserPermissionsResponse>>> GetAllUserPermissions(
+    public async Task<ActionResult<ApiResponse<GetAllUserPermissionsResponse>>> GetUserPermissions(
         [FromServices] IQueryHandler<GetAllUserPermissionsQuery, GetAllUserPermissionsResponse> handler,
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var query = new GetAllUserPermissionsQuery(userId);
-
         var result = await handler.HandleAsync(
-            query,
+            new GetAllUserPermissionsQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllUserPermissionsResponse>(

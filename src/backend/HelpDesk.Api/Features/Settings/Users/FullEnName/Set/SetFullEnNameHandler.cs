@@ -8,7 +8,6 @@ public sealed class SetFullEnNameHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
-    private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<SetFullEnNameHandler> _logger;
@@ -16,14 +15,12 @@ public sealed class SetFullEnNameHandler
     public SetFullEnNameHandler(
         IUserContext userContext,
         IUserRepository userRepository,
-        IUserReader userReader,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
         ILogger<SetFullEnNameHandler> logger)
     {
         _userContext = userContext;
         _userRepository = userRepository;
-        _userReader = userReader;
         _dateTimeService = dateTimeService;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -37,13 +34,6 @@ public sealed class SetFullEnNameHandler
 
         // FullEnName ID
         var fullEnName = command.FullEnName;
-
-        var userObj = await _userReader.GetUserWithFullEnNameAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
-
-        var user = userObj.User;
 
         // update FullEnName
         var updatedUserFullEnNameRows = await _userRepository.UpdateFullEnNameAsync(
@@ -60,26 +50,6 @@ public sealed class SetFullEnNameHandler
             throw new EmployeeNotFoundException();
         }
 
-        if (user.Employee is null)
-        {
-            _logger.LogWarning(
-                "Cannot retrieve the FullEnName because user {UserId} has no associated employee.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "Cannot retrieve the FullEnName because the user has no associated employee.");
-        }
-
-        if (user.Employee.FullEnName is null)
-        {
-            _logger.LogWarning(
-                "Employee associated with user {UserId} has no assigned FullEnName.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "The employee does not have an assigned FullEnName.");
-        }
-
         // now
         var now = _dateTimeService.UtcNow;
 
@@ -93,7 +63,6 @@ public sealed class SetFullEnNameHandler
         _logger.LogInformation("User: {userId} FullEnName changed successfully",
             userId);
 
-        return new SetFullEnNameResponse(
-            user.Employee.FullEnName);
+        return new SetFullEnNameResponse();
     }
 }

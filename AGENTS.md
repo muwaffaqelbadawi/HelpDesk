@@ -23,6 +23,12 @@ This is the repository-level starting point for coding agents working in HelpDes
 3. Make the smallest change that addresses the task and keep unrelated work untouched.
 4. Run the relevant verification described in `SKILL.md`; report checks that could not be run and why.
 
+## API Documentation Standards
+
+The authoritative guide for OpenAPI-compliant endpoint documentation is [`docs/API_CONVENTIONS.md`](docs/API_CONVENTIONS.md), covering operation descriptions, summaries, parameters, request and response documentation, and relevant metadata. The general reference for HelpDesk API documentation, design decisions, and API-level documentation expectations is [`docs/API_DESIGN.md`](docs/API_DESIGN.md).
+
+Consult both documents when creating, modifying, or reviewing API endpoints and their documentation. Compliance with the applicable conventions is mandatory.
+
 For API integration tests, inspect and reuse the established `Fixtures/` and `TestData/` patterns before adding helpers or test infrastructure. Integration-test classes sharing `HelpDeskApplicationFactory` and its database must join the `IntegrationTestCollection` collection, which owns the shared factory; do not add `IClassFixture<HelpDeskApplicationFactory>` or create individual factory fixtures. This convention applies only to tests sharing that factory and database. The canonical guidance, including the current factory and test-data responsibilities, is in the integration-testing section of [SKILL.md](SKILL.md).
 
 ## Anonymous endpoint convention

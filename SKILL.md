@@ -93,6 +93,14 @@ Do not change production code, rewrite working tests, or redesign the test archi
 - Avoid unrelated refactors and generated output (`bin/`, `obj/`, `node_modules/`, `dist/`) unless explicitly required.
 - Never commit secrets. Keep changes reviewable and prefer explicit, readable code.
 
+## API Documentation Standards
+
+- Read [`docs/API_CONVENTIONS.md`](docs/API_CONVENTIONS.md) before implementing or modifying API endpoints. Apply its mandatory OpenAPI documentation conventions, including accurate operation descriptions, summaries, parameters, request and response documentation, and relevant metadata.
+- Read [`docs/API_DESIGN.md`](docs/API_DESIGN.md) when a task affects API design, behavior, contracts, or general API documentation.
+- Ensure every newly created or modified endpoint has appropriate OpenAPI documentation consistent with the established conventions. Keep it synchronized with the implementation, including request parameters, response contracts, authorization requirements, and applicable error responses.
+- When API behavior or design changes, assess whether [`docs/API_DESIGN.md`](docs/API_DESIGN.md) also requires an update.
+- Never invent API documentation, response contracts, or behavior unsupported by the implementation. Avoid duplicating information already maintained in either authoritative API document.
+
 ## Changelog and feature inventory
 
 Feature-related planning and implementation must consult both [`CHANGELOG.md`](CHANGELOG.md) and [`FEATURES.md`](FEATURES.md). Both documents must remain consistent with the actual repository implementation.

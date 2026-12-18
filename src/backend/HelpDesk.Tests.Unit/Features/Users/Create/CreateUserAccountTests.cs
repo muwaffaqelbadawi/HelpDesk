@@ -2,7 +2,6 @@ using HelpDesk.Features.Users.Create;
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.UserStatuses;
-using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Tests.Unit.TestData;
 using Microsoft.Extensions.Logging;
@@ -19,24 +18,18 @@ public sealed class CreateUserAccountTests
         // Arrange
         var userContext = new Mock<IUserContext>();
         var userRepository = new Mock<IUserRepository>();
-        var userReader = new Mock<IUserReader>();
         var passwordGenerator = new Mock<ITemporaryPasswordGenerator>();
         var numberingService = new Mock<INumberingService>();
         var dateTimeService = new Mock<IDateTimeService>();
-
         var changePasswordLinkService = new Mock<IChangePasswordLinkService>();
         var changePasswordLinkExpirationService = new Mock<IChangePasswordLinkExpirationService>();
-
         var queueEmailService = new Mock<IQueueEmailService>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<CreateUserAccountHandler>>();
 
-        // SUT (System Under Test)
-        // Real handler instance with mocked dependencies
         var handler = new CreateUserAccountHandler(
             userContext.Object,
             userRepository.Object,
-            userReader.Object,
             passwordGenerator.Object,
             numberingService.Object,
             dateTimeService.Object,
@@ -72,7 +65,7 @@ public sealed class CreateUserAccountTests
 
         changePasswordLinkService
             .Setup(x => x.BuildAsync(
-                user))
+                It.IsAny<ApplicationUser>()))
             .ReturnsAsync(It.IsAny<string>);
 
         changePasswordLinkExpirationService
@@ -89,6 +82,7 @@ public sealed class CreateUserAccountTests
 
         // Variable to capture the created employee and user
         Employee createdEmployee = null!;
+
         ApplicationUser createdUser = null!;
 
         // Mock user repository to capture the user being added
@@ -101,19 +95,11 @@ public sealed class CreateUserAccountTests
             .Callback<ApplicationUser, Employee, string, CancellationToken>(
                 (user, employee, password, cancellationToken) =>
                 {
+                    user.Id = userId;
+                    employee.UserId = userId;
                     createdEmployee = employee;
                     createdUser = user;
                 });
-
-        // Prepare expected user account data for assertion
-        var expectedUserAccountData = new UserAccountData();
-
-        // Mock user reader to return the expected user account data
-        userReader
-            .Setup(x => x.GetByIdAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(expectedUserAccountData);
 
         // Act
         var result = await handler.HandleAsync(
@@ -126,6 +112,7 @@ public sealed class CreateUserAccountTests
 
         // Verify that the created employee
         Assert.Equal(employeeNumber, createdEmployee.Number);
+        Assert.Equal(userId, createdEmployee.UserId);
         Assert.Equal(command.FullEnName, createdEmployee.FullEnName);
         Assert.Equal(command.FullArName, createdEmployee.FullArName);
         Assert.Equal(currentUserId, createdEmployee.CreatedById);
@@ -140,12 +127,8 @@ public sealed class CreateUserAccountTests
         Assert.Equal(currentUserId, createdUser.CreatedById);
         Assert.Equal(now, createdUser.CreatedAt);
 
-        // Verify the output
-        Assert.Equal(expectedUserAccountData, result.UserAccountData);
-
         // Test the dependencies were called as expected
         userRepository.Verify(
-
             x => x.AddAsync(
                     It.IsAny<ApplicationUser>(),
                     It.IsAny<Employee>(),
@@ -153,10 +136,18 @@ public sealed class CreateUserAccountTests
                     It.IsAny<CancellationToken>()),
                 Times.Once());
 
-        userReader.Verify(
-            x => x.GetByIdAsync(
-                It.IsAny<Guid>(),
+        dispatcher.Verify(
+            x => x.DispatchAsync(
+                It.Is<UserAccountCreatedEvent>(
+                    @event =>
+                        @event.UserId == createdUser.Id &&
+                        @event.UserName == command.UserName &&
+                        @event.Email == command.Email &&
+                        @event.TempPassword == It.IsAny<string>() &&
+                        @event.ChangePasswordLink == It.IsAny<string>() &&
+                        @event.ChangePasswordLinkExpiresAt == It.IsAny<string>() &&
+                        @event.OccurredAt == now),
                 It.IsAny<CancellationToken>()),
-                Times.Once());
+            Times.Once());
     }
 }

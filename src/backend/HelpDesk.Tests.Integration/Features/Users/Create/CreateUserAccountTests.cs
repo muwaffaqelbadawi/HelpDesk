@@ -1,7 +1,6 @@
 ﻿using HelpDesk.Features.Users.Create;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.UserStatuses;
-using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Tests.Integration.Collections;
 using HelpDesk.Tests.Integration.Fixtures;
@@ -66,36 +65,23 @@ public sealed class CreateUserAccountTests(HelpDeskApplicationFactory factory)
                     x => x.UserId == user.Id,
                     CancellationToken.None);
 
-            var account = response.UserAccountData;
-
-            var accountEmployee = Assert.IsType<EmployeeData>(account.Employee);
+            var userId = response.UserId;
 
             var databaseName = await db.Database
                 .SqlQueryRaw<string>("SELECT DB_NAME() AS [Value]")
                 .SingleAsync(TestContext.Current.CancellationToken);
 
-            Assert.Equal(user.Id, account.UserId);
+            Assert.Equal(user.Id, userId);
             Assert.Equal(command.UserName, user.UserName);
-            Assert.Equal(command.UserName, account.UserName);
             Assert.Equal(command.Email, user.Email);
-            Assert.Equal(command.Email, account.Email);
             Assert.Equal(UserStatusIds.Active, user.StatusId);
             Assert.True(user.MustResetPassword);
-            Assert.True(account.MustResetPassword);
-            Assert.Null(user.LastPasswordChangedAt);
-            Assert.Null(account.TimeZoneId);
-            Assert.Null(account.PreferredLanguageId);
-            Assert.Empty(account.Roles);
-            Assert.Equal(employee.Id, accountEmployee.EmployeeId);
             Assert.Equal(user.Id, employee.UserId);
             Assert.Equal(superadmin.Id, user.CreatedById);
             Assert.Equal(superadmin.Id, employee.CreatedById);
             Assert.Equal(command.FullEnName, employee.FullEnName);
-            Assert.Equal(command.FullEnName, accountEmployee.FullEnName);
             Assert.Equal(command.FullArName, employee.FullArName);
-            Assert.Equal(command.FullArName, accountEmployee.FullArName);
             Assert.False(string.IsNullOrWhiteSpace(employee.Number));
-            Assert.Equal(employee.Number, accountEmployee.EmployeeNumber);
             Assert.Equal(user.CreatedAt, employee.CreatedAt);
 
             Assert.Equal("HelpDesk_IntegrationTests", databaseName);
@@ -109,6 +95,7 @@ public sealed class CreateUserAccountTests(HelpDeskApplicationFactory factory)
                     var createdUserId = await DeleteCreatedUserDataAsync(command.UserName);
 
                     await using var verifyScope = factory.Services.CreateAsyncScope();
+
                     var db = verifyScope.ServiceProvider.GetRequiredService<AppDbContext>();
 
                     Assert.Null(await db.Users

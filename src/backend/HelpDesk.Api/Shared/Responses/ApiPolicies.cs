@@ -7,20 +7,20 @@ public sealed class ApiPolicies
     public const string ChangePassword = "Permission:Passwords.Change";
 
     // Roles
-    public const string GetRole = "Permission:Roles.Get";
-    public const string UpdateRole = "Permission:Roles.Update";
-    public const string RemoveRole = "Permission:Roles.Delete";
+    public const string GetUserRoles = "Permission:Roles.Get";
+    public const string UpdateUserRole = "Permission:Roles.Update";
+    public const string RemoveUserRole = "Permission:Roles.Delete";
     public const string AssignRole = "Permission:Roles.Assign";
 
     // Modules
-    public const string GetModule = "Permission:Modules.Get";
+    public const string GetUserModules = "Permission:Modules.Get";
 
     // Permissions
-    public const string GetPermissions = "Permission:Permissions.Get";
+    public const string GetUserPermissions = "Permission:Permissions.Get";
 
     // Settings
     public const string GetSettings = "Permission:Settings.Get";
-    public const string SetSettings = "Permission:Settings.Set";
+    public const string UpdateSettings = "Permission:Settings.Update";
 
     // Tickets
     public const string GetTickets = "Permission:Tickets.Get";

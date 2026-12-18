@@ -26,7 +26,6 @@ public sealed class TimeZoneCacheStore(
     private async Task<IReadOnlyCollection<SeedData>> GetTimeZoneFromDatabaseAsync(
         CancellationToken cancellationToken)
     {
-        return await userReader.GetAllActiveTimeZonesAsync(
-            cancellationToken);
+        return await userReader.GetAllTimeZonesAsync(cancellationToken);
     }
 }

@@ -32,6 +32,12 @@ public interface ITicketReader
         Guid ticketId,
         CancellationToken cancellationToken);
 
+    // User Ticket By ID
+    Task<TicketData?> GetUserTicketByIdAsync(
+        Guid userId,
+        Guid ticketId,
+        CancellationToken cancellationToken);
+
     // My tickets
     Task<IReadOnlyCollection<TicketData>> GetMyTicketsAsync(
         Guid userId,

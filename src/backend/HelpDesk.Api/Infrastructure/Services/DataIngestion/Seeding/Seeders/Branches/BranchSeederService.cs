@@ -53,7 +53,7 @@ public sealed class BranchSeederService(
             version: version);
 
         // Load existing Branches into Dictionary
-        var existingModules = await dbContext.Branches
+        var existingBranches = await dbContext.Branches
             .ToDictionaryAsync(
                 x => x.Code,
                 cancellationToken);
@@ -63,7 +63,7 @@ public sealed class BranchSeederService(
         {
             var normalizedName = normalizer.NormalizeName(seed.Name);
 
-            if (!existingModules.TryGetValue(seed.Code, out var existing))
+            if (!existingBranches.TryGetValue(seed.Code, out var existing))
             {
                 dbContext.Branches.Add(
                     new Branch

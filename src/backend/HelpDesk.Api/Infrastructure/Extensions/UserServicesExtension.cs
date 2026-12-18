@@ -15,6 +15,9 @@ public static class UserServicesExtension
         // Register UserReader as scoped service
         services.AddScoped<IUserReader, UserReader>();
 
+        // Register UserSettingsRepository as scoped service
+        services.AddScoped<IUserSettingsRepository, UserSettingsRepository>();
+
         return services;
     }
 }

@@ -1,6 +1,5 @@
 ﻿using HelpDesk.Features.Auth.Roles.Assign;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -17,7 +16,6 @@ public sealed class AssignRoleTests
         var userContext = new Mock<IUserContext>();
         var rolesRepository = new Mock<IRolesRepository>();
         var dateTimeService = new Mock<IDateTimeService>();
-        var userReader = new Mock<IUserReader>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<AssignRoleHandler>>();
 
@@ -26,7 +24,6 @@ public sealed class AssignRoleTests
             userContext.Object,
             rolesRepository.Object,
             dateTimeService.Object,
-            userReader.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -71,25 +68,8 @@ public sealed class AssignRoleTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        // create new user account data
-        var userAccountData = new UserAccountData();
-
-        userReader
-            .Setup(x => x.GetByIdAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(userAccountData);
-
-        // Create user returned by the provider
-        var user = new ApplicationUser();
-
-        // Mock user reader to return the expected user
-        userReader
-            .Setup(x => x.GetUserAsync(userId.ToString()))
-            .ReturnsAsync(user);
-
         // Act
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             CancellationToken.None);
 
@@ -111,7 +91,6 @@ public sealed class AssignRoleTests
         var userContext = new Mock<IUserContext>();
         var rolesRepository = new Mock<IRolesRepository>();
         var dateTimeService = new Mock<IDateTimeService>();
-        var userReader = new Mock<IUserReader>();
         var dispatcher = new Mock<IDomainEventDispatcher>();
         var logger = new Mock<ILogger<AssignRoleHandler>>();
 
@@ -120,7 +99,6 @@ public sealed class AssignRoleTests
             userContext.Object,
             rolesRepository.Object,
             dateTimeService.Object,
-            userReader.Object,
             dispatcher.Object,
             logger.Object);
 
@@ -172,25 +150,7 @@ public sealed class AssignRoleTests
                 It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        // create new user account data
-        var userAccountData = new UserAccountData();
-
-        userReader
-            .Setup(x => x.GetByIdAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(userAccountData);
-
-        // Create user returned by the provider
-        var user = new ApplicationUser();
-
-        // Mock user reader to return the expected user
-        userReader
-            .Setup(x => x.GetUserAsync(userId.ToString()))
-            .ReturnsAsync(user);
-
-        // Act
-        var result = await handler.HandleAsync(
+        await handler.HandleAsync(
             command,
             CancellationToken.None);
 

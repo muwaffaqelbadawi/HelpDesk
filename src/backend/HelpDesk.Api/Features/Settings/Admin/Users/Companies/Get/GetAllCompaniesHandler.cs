@@ -13,9 +13,7 @@ public sealed class GetAllCompaniesHandler(
     {
         var userId = userContext.UserId;
 
-        var companies = await userReader
-            .GetAllActiveCompaniesAsync(
-                cancellationToken);
+        var companies = await userReader.GetAllCompaniesAsync(cancellationToken);
 
         logger.LogInformation("All companies retrieved successfully by user: {userId}",
             userId);

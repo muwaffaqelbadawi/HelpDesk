@@ -1,13 +1,13 @@
-﻿using HelpDesk.Features.Settings.Users.Countries.Get;
+﻿using HelpDesk.Features.Settings.Users.Countries.GetAll;
 using HelpDesk.Features.Settings.Users.Countries.Set;
 using HelpDesk.Features.Settings.Users.FullArName.Get;
 using HelpDesk.Features.Settings.Users.FullArName.Set;
 using HelpDesk.Features.Settings.Users.FullEnName.Get;
 using HelpDesk.Features.Settings.Users.FullEnName.Set;
-using HelpDesk.Features.Settings.Users.Languages.Get;
+using HelpDesk.Features.Settings.Users.Languages.GetAll;
 using HelpDesk.Features.Settings.Users.Languages.Set;
 using HelpDesk.Features.Settings.Users.PhoneNumbers.Set;
-using HelpDesk.Features.Settings.Users.TimeZones.Get;
+using HelpDesk.Features.Settings.Users.TimeZones.GetAll;
 using HelpDesk.Features.Settings.Users.TimeZones.Set;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Responses;
@@ -17,19 +17,35 @@ using Microsoft.AspNetCore.Mvc;
 namespace HelpDesk.Presentation.Controllers.Customer;
 
 [ApiController]
-[Route("api/me/settings")]
+[Route("api/me")]
 [Authorize]
 public sealed class SettingsController(IDateTimeService dateTimeService) : ControllerBase
 {
     // Role: "Customer"
+    // Module: "Settings"
 
-    // FullEnName
-    // Get
-    [HttpGet("get-full-en-name")]
+    // 1- Retrieve user full English name
+    // GET api/me/full-en-name
+    [HttpGet("full-en-name")]
+
+    // success 200
     [ProducesResponseType<ApiResponse<GetFullEnNameResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.GetFullEnName)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
     public async Task<ActionResult<ApiResponse<GetFullEnNameResponse>>> GetFullEnName(
         [FromServices] IQueryHandler<GetFullEnNameResponse> handler,
         CancellationToken cancellationToken)
@@ -43,13 +59,26 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // FullEnName
-    // Set
-    [HttpPost("set-full-en-name")]
+    // Update
+    [HttpPut("full-en-name")]
     [ProducesResponseType<ApiResponse<SetFullEnNameResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.SetFullEnName)]
-    public async Task<ActionResult<ApiResponse<SetFullEnNameResponse>>> SetFullEnName(
+        Description = ApiEndpointsDescriptions.UpdateUserFullEnName)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    public async Task<ActionResult<ApiResponse<SetFullEnNameResponse>>> UpdateUserFullEnName(
         [FromServices] ICommandHandler<SetFullEnNameCommand, SetFullEnNameResponse> handler,
         [FromBody] SetFullEnNameBody body,
         CancellationToken cancellationToken)
@@ -61,7 +90,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             cancellationToken);
 
         return Ok(new ApiResponse<SetFullEnNameResponse>(
-            message: ApiMessages.FullArNameSet,
+            message: ApiMessages.FullEnNameUpdated,
             time: dateTimeService,
             data: result));
     }
@@ -73,6 +102,8 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.GetFullArName)]
+
+
     public async Task<ActionResult<ApiResponse<GetFullArNameResponse>>> GetFullArName(
         [FromServices] IQueryHandler<GetFullArNameResponse> handler,
         CancellationToken cancellationToken)
@@ -86,13 +117,15 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     }
 
     // FirstArName
-    // Set
-    [HttpPost("set-full-ar-name")]
+    // Update
+    [HttpPut("full-ar-name")]
     [ProducesResponseType<ApiResponse<SetFullArNameResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.SetFullArName)]
-    public async Task<ActionResult<ApiResponse<SetFullArNameResponse>>> SetFullArName(
+        Description = ApiEndpointsDescriptions.UpdateUserFullArName)]
+
+
+    public async Task<ActionResult<ApiResponse<SetFullArNameResponse>>> UpdateUserFullArName(
         [FromServices] ICommandHandler<SetFullArNameCommand, SetFullArNameResponse> handler,
         [FromBody] SetFullArNameBody body,
         CancellationToken cancellationToken)
@@ -104,7 +137,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             cancellationToken);
 
         return Ok(new ApiResponse<SetFullArNameResponse>(
-            message: ApiMessages.FullEnNameSet,
+            message: ApiMessages.FullArNameUpdated,
             time: dateTimeService,
             data: result));
     }
@@ -116,6 +149,8 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.GetAllTimeZones)]
+
+
     public async Task<ActionResult<ApiResponse<GetAllTimeZonesResponse>>> GetAllTimeZones(
         [FromServices] IQueryHandler<GetAllTimeZonesResponse> handler,
         CancellationToken cancellationToken)
@@ -130,25 +165,24 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
 
     // TimeZone
     // Set
-    [HttpPut("set-time-zone")]
+    [HttpPut("time-zone")]
     [ProducesResponseType<ApiResponse<SetTimeZoneResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.SetTimeZone)]
+        Description = ApiEndpointsDescriptions.UpdateUserTimeZone)]
     public async Task<ActionResult<ApiResponse<SetTimeZoneResponse>>> SetTimeZone(
         [FromServices] ICommandHandler<SetTimeZoneCommand, SetTimeZoneResponse> handler,
         [FromBody] SetTimeZoneBody body,
         CancellationToken cancellationToken)
     {
-        var command = new SetTimeZoneCommand(
-            body.TimeZoneId);
+        var command = new SetTimeZoneCommand(body.TimeZoneId);
 
         var result = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetTimeZoneResponse>(
-            message: ApiMessages.UserTimeZoneSet,
+            message: ApiMessages.UserTimeZoneUpdated,
             time: dateTimeService,
             data: result));
     }
@@ -174,25 +208,25 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
 
     // Languages
     // Set
-    [HttpPut("set-language")]
-    [ProducesResponseType<ApiResponse<SetPreferredLanguageResponse>>(
+    [HttpPut("language")]
+    [ProducesResponseType<ApiResponse<SetUserLanguageResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.SetLanguage)]
-    public async Task<ActionResult<ApiResponse<SetPreferredLanguageResponse>>> SetPreferredLanguage(
-        [FromServices] ICommandHandler<SetPreferredLanguageCommand, SetPreferredLanguageResponse> handler,
-        [FromBody] SetPreferredLanguageBody body,
+        Description = ApiEndpointsDescriptions.UpdateUserLanguage)]
+    public async Task<ActionResult<ApiResponse<SetUserLanguageResponse>>> SetPreferredLanguage(
+        [FromServices] ICommandHandler<SetUserLanguageCommand, SetUserLanguageResponse> handler,
+        [FromBody] SetUserLanguageBody body,
         CancellationToken cancellationToken)
     {
-        var command = new SetPreferredLanguageCommand(
+        var command = new SetUserLanguageCommand(
             body.PreferredLanguageId);
 
         var result = await handler.HandleAsync(
             command,
             cancellationToken);
 
-        return Ok(new ApiResponse<SetPreferredLanguageResponse>(
-            message: ApiMessages.UserPreferredLanguageSet,
+        return Ok(new ApiResponse<SetUserLanguageResponse>(
+            message: ApiMessages.UserLanguageUpdated,
             time: dateTimeService,
             data: result));
     }
@@ -204,6 +238,9 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.GetAllCountries)]
+
+
+
     public async Task<ActionResult<ApiResponse<GetAllCountriesResponse>>> GetAllCountries(
         [FromServices] IQueryHandler<GetAllCountriesResponse> handler,
         CancellationToken cancellationToken)
@@ -218,11 +255,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
 
     // Country
     // Set
-    [HttpPut("set-country")]
+    [HttpPut("country")]
     [ProducesResponseType<ApiResponse<SetCountryResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.SetCountry)]
+        Description = ApiEndpointsDescriptions.UpdateUserCountry)]
+
+
     public async Task<ActionResult<ApiResponse<SetCountryResponse>>> SetCountry(
         [FromServices] ICommandHandler<SetCountryCommand, SetCountryResponse> handler,
         [FromBody] SetCountryBody body,
@@ -235,18 +274,18 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             cancellationToken);
 
         return Ok(new ApiResponse<SetCountryResponse>(
-            message: ApiMessages.UserCountrySet,
+            message: ApiMessages.UserCountryUpdated,
             time: dateTimeService,
             data: result));
     }
 
     // PhoneNumber
     // Set
-    [HttpPut("set-phone-number")]
+    [HttpPut("phone-number")]
     [ProducesResponseType<ApiResponse<SetPhoneNumberResponse>>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.SetPhoneNumber)]
+        Description = ApiEndpointsDescriptions.UpdateUserPhoneNumber)]
     public async Task<ActionResult<ApiResponse<SetPhoneNumberResponse>>> SetPhoneNumber(
         [FromServices] ICommandHandler<SetPhoneNumberCommand, SetPhoneNumberResponse> handler,
         [FromBody] SetPhoneNumberBody body,
@@ -259,7 +298,7 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             cancellationToken);
 
         return Ok(new ApiResponse<SetPhoneNumberResponse>(
-            message: ApiMessages.UserPhoneNumberSet,
+            message: ApiMessages.UserPhoneNumberUpdated,
             time: dateTimeService,
             data: result));
     }

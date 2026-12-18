@@ -1,8 +1,6 @@
 ﻿using System.Text;
 using HelpDesk.Features.Tickets.Create;
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -18,9 +16,7 @@ public sealed class CreateTicketTests
     {
         // Arrange
         var userContext = new Mock<IUserContext>();
-        var userReader = new Mock<IUserReader>();
         var ticketRepository = new Mock<ITicketRepository>();
-        var ticketReader = new Mock<ITicketReader>();
         var numberingService = new Mock<INumberingService>();
         var dateTimeService = new Mock<IDateTimeService>();
         var attachmentStorage = new Mock<IAttachmentStorage>();
@@ -30,9 +26,7 @@ public sealed class CreateTicketTests
         // SUT (System Under Test)
         var handler = new CreateTicketHandler(
             userContext.Object,
-            userReader.Object,
             ticketRepository.Object,
-            ticketReader.Object,
             numberingService.Object,
             dateTimeService.Object,
             attachmentStorage.Object,
@@ -52,25 +46,6 @@ public sealed class CreateTicketTests
         numberingService
             .Setup(x => x.GetNextTicketNumberAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(ticketNumber);
-
-        var expectedCreatedByName = "Test User";
-
-        // Create a real user with the same userId
-        var user = new ApplicationUser
-        {
-            Id = userId,
-            Employee = new Employee
-            {
-                FullEnName = "expectedCreatedByName"
-            }
-        };
-
-        // User + Department
-        userReader
-            .Setup(x => x.GetUserWithDepartmentAsync(
-                userId,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(user);
 
         // Mock date time service to return a specific current time
         var now = new DateTimeOffset();
@@ -133,35 +108,6 @@ public sealed class CreateTicketTests
             })
             .Returns(Task.CompletedTask);
 
-
-
-
-        // Prepare expected ticket data for assertion
-        var expectedTicketData = new TicketData
-        {
-            Id = ticket?.Id ?? Guid.NewGuid(),
-            Number = ticketNumber,
-            Title = command.TicketTitle,
-            Subject = command.TicketSubject,
-            Priority = string.Empty,
-            Status = string.Empty,
-            CreatedById = userId,
-            CreatedByName = expectedCreatedByName,
-            CreatedAt = now,
-        };
-
-        // Mock ticket reader to return the expected ticket data
-        ticketReader
-            .Setup(x => x.GetByIdAsync(
-                It.IsAny<Guid>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(expectedTicketData);
-
-        // Mock user reader to return the expected user
-        userReader
-            .Setup(x => x.GetUserAsync(userId.ToString()))
-            .ReturnsAsync(user);
-
         // Act
         var result = await handler.HandleAsync(
             command,
@@ -174,9 +120,7 @@ public sealed class CreateTicketTests
         Assert.Equal(command.TicketTitle, ticket.Title);
         Assert.Equal(command.TicketSubject, ticket.Subject);
         Assert.Equal(userId, ticket.CreatedById);
-        Assert.Equal(expectedTicketData, result.TicketData);
         Assert.Equal(now, ticket.CreatedAt);
-        Assert.Equal(expectedTicketData, result.TicketData);
 
         // Verify
         ticketRepository.Verify(
@@ -189,8 +133,12 @@ public sealed class CreateTicketTests
 
         dispatcher.Verify(
             x => x.DispatchAsync(
-                It.IsAny<IDomainEvent>(),
+                It.Is<TicketCreatedEvent>(
+                    @event =>
+                        @event.UserId == userId &&
+                        @event.TicketId == ticket.Id &&
+                        @event.OccurredAt == now),
                 It.IsAny<CancellationToken>()),
-            Times.Once);
+            Times.Once());
     }
 }

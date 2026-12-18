@@ -8,7 +8,6 @@ public sealed class SetSectorHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
-    private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<SetSectorHandler> _logger;
@@ -16,14 +15,12 @@ public sealed class SetSectorHandler
     public SetSectorHandler(
         IUserContext userContext,
         IUserRepository userRepository,
-        IUserReader userReader,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
         ILogger<SetSectorHandler> logger)
     {
         _userContext = userContext;
         _userRepository = userRepository;
-        _userReader = userReader;
         _dateTimeService = dateTimeService;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -42,12 +39,6 @@ public sealed class SetSectorHandler
         // Sector ID
         var sectorId = command.SectorId;
 
-        // user 
-        var user = await _userReader.GetUserWithSectorAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
-
         // Update sector
         var updatedUserSectorRows = await _userRepository.UpdateSectorAsync(
             userId,
@@ -58,29 +49,9 @@ public sealed class SetSectorHandler
         {
             _logger.LogWarning(
                 "Cannot update the sector because the user: {userId} does not have an associated employee record.",
-                user.Id);
+                userId);
 
             throw new EmployeeNotFoundException();
-        }
-
-        if (user.Employee is null)
-        {
-            _logger.LogWarning(
-                "Cannot retrieve the sector because user {UserId} has no associated employee.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "Cannot retrieve the sector because the user has no associated employee.");
-        }
-
-        if (user.Employee.Sector is null)
-        {
-            _logger.LogWarning(
-                "Employee associated with user {UserId} has no assigned sector.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "The employee does not have an assigned sector.");
         }
 
         // updated by user
@@ -107,7 +78,6 @@ public sealed class SetSectorHandler
         _logger.LogInformation("User: {userId} Sector changed successfully",
             userId);
 
-        return new SetSectorResponse(
-            user.Employee.Sector.Name);
+        return new SetSectorResponse();
     }
 }

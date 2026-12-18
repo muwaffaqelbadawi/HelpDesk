@@ -7,6 +7,6 @@ public sealed record UserAccountCreatedEvent(
     string UserName,
     string Email,
     string TempPassword,
-    string ResetPasswordLink,
-    string LinkExpiration,
+    string ChangePasswordLink,
+    string ChangePasswordLinkExpiresAt,
     DateTimeOffset OccurredAt) : IDomainEvent;

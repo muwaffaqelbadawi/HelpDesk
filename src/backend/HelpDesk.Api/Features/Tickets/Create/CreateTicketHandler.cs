@@ -1,5 +1,4 @@
 ﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
-using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 
 namespace HelpDesk.Features.Tickets.Create;
@@ -8,9 +7,7 @@ public sealed class CreateTicketHandler
     : ICommandHandler<CreateTicketCommand, CreateTicketResponse>
 {
     private readonly IUserContext _userContext;
-    private readonly IUserReader _userReader;
     private readonly ITicketRepository _ticketRepository;
-    private readonly ITicketReader _ticketReader;
     private readonly INumberingService _numberingService;
     private readonly IDateTimeService _dateTimeService;
     private readonly IAttachmentStorage _attachmentStorage;
@@ -19,9 +16,7 @@ public sealed class CreateTicketHandler
 
     public CreateTicketHandler(
         IUserContext userContext,
-        IUserReader userReader,
         ITicketRepository ticketRepository,
-        ITicketReader ticketReader,
         INumberingService numberingService,
         IDateTimeService dateTimeService,
         IAttachmentStorage attachmentStorage,
@@ -29,9 +24,7 @@ public sealed class CreateTicketHandler
         ILogger<CreateTicketHandler> logger)
     {
         _userContext = userContext;
-        _userReader = userReader;
         _ticketRepository = ticketRepository;
-        _ticketReader = ticketReader;
         _numberingService = numberingService;
         _dateTimeService = dateTimeService;
         _attachmentStorage = attachmentStorage;
@@ -53,12 +46,6 @@ public sealed class CreateTicketHandler
         var ticketNumber = await _numberingService.GetNextTicketNumberAsync(
             cancellationToken);
 
-        // user
-        var user = await _userReader.GetUserWithDepartmentAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
-
         // Ticket
         var ticket = new Ticket
         {
@@ -68,7 +55,6 @@ public sealed class CreateTicketHandler
             Subject = command.TicketSubject,
             CreatedById = userId,
             CreatedAt = now,
-            DepartmentId = user.Employee?.DepartmentId
         };
 
         // ticket ID
@@ -84,8 +70,8 @@ public sealed class CreateTicketHandler
             IsInternal = false,
         };
 
-        // Upload files and construct TicketAttachment entities here.
         var attachments = new List<TicketAttachment>();
+
         var uploadedStorageKeys = new List<string>();
 
         try
@@ -119,7 +105,6 @@ public sealed class CreateTicketHandler
             }
 
             // Ticket repository
-            // Persist ticket + comment + attachments atomically
             await _ticketRepository.AddAsync(
                 ticket,
                 comment,
@@ -149,12 +134,6 @@ public sealed class CreateTicketHandler
             throw;
         }
 
-        // Ticket reader
-        var ticketData = await _ticketReader.GetByIdAsync(
-            ticketId,
-            cancellationToken)
-                ?? throw new TicketNotFoundException();
-
         // Successful log
         _logger.LogInformation("Ticket created successfully: {ticket}" +
             "by user: {userId}.",
@@ -169,6 +148,6 @@ public sealed class CreateTicketHandler
                 now),
             cancellationToken);
 
-        return new CreateTicketResponse(ticketData);
+        return new CreateTicketResponse(ticketId);
     }
 }

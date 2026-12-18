@@ -33,8 +33,8 @@ public sealed class UserAccountCreatedEmailEventHandler(
             userName: @event.UserName,
             recipientEmail: @event.Email,
             tempPassword: @event.TempPassword,
-            resetPasswordLink: @event.ResetPasswordLink,
-            linkExpiration: @event.LinkExpiration,
+            resetPasswordLink: @event.ChangePasswordLink,
+            linkExpiration: @event.ChangePasswordLinkExpiresAt,
             cancellationToken: cancellationToken);
 
         logger.LogInformation("Welcome email for user {UserId} queued successfully.",

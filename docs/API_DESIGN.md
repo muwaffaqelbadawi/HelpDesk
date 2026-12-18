@@ -43,34 +43,7 @@ Representative example:
 {
   "message": "string",
   "time": "2026-12-13T13:07:32.415Z",
-  "data": {
-    "userAccountData": {
-      "userId": "GUID",
-      "userName": "string",
-      "email": "string",
-      "timeZoneId": "GUID",
-      "timeZone": "string",
-      "preferredLanguageId": "GUID",
-      "preferredLanguage": "string",
-      "roles": ["string"],
-      "mustResetPassword": true,
-      "rowVersion": "string",
-      "employee": {
-        "employeeId": "GUID",
-        "employeeNumber": "string",
-        "fullEnName": "string",
-        "fullArName": "string",
-        "jobTitle": "string",
-        "departmentId": "GUID",
-        "department": "string",
-        "sectorId": "GUID",
-        "sector": "string",
-        "countryId": "GUID",
-        "country": "string",
-        "rowVersion": "string"
-      }
-    }
-  }
+  "data": {}
 }
 ```
 

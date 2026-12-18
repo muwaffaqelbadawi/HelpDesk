@@ -43,52 +43,59 @@ public static class ApiEndpointsDescriptions
 
     // TimeZone
     public const string GetAllTimeZones = "Returns all active time zones.";
-    public const string SetTimeZone = "Set user time zones.";
+    public const string UpdateUserTimeZone = "Update user time zones.";
 
     // Language
     public const string GetAllLanguages = "Returns all active languages.";
-    public const string SetLanguage = "Set user languages.";
+    public const string UpdateUserLanguage = "Update user languages.";
 
     // Sector
+
     public const string GetAllSectors = "Returns all active sectors.";
-    public const string SetSector = "Set user sector.";
+    public const string UpdateUserSector = "Update user sector.";
+    public const string GetUserSector = "Get user sector.";
 
     // Department
     public const string GetAllDepartments = "Returns all active departments.";
-    public const string SetDepartment = "Set user department.";
+    public const string GetUserDepartment = "Get user department.";
+    public const string UpdateUserDepartment = "Update user department.";
+
 
     // Company
     public const string GetAllCompanies = "Returns all active companies.";
-    public const string SetCompany = "Set user company.";
+    public const string UpdateUserCompany = "Update user company.";
+    public const string GetUserCompany = "Get user company.";
 
     // Country
     public const string GetAllCountries = "Returns all active countries.";
-    public const string SetCountry = "Set user country.";
+    public const string UpdateUserCountry = "Update user country.";
 
     // PhoneNumber
-    public const string SetPhoneNumber = "Set user phone number.";
+    public const string UpdateUserPhoneNumber = "Update user phone number.";
 
     // Roles
     public const string AssignRole = "Assign a role to the user.";
-    public const string GetRoles = "Returns all user roles.";
-    public const string UpdateRole = "Update user role.";
-    public const string DeleteRole = "Delete user role.";
+    public const string GetUserRoles = "Returns user roles.";
+    public const string UpdateUserRole = "Update user role.";
+    public const string RemoveUserRole = "Remove user role.";
 
     // Modules
-    public const string GetModules = "Get all user modules.";
+    public const string GetUserModules = "Get all user modules.";
 
     // Permissions
-    public const string GetPermissions = "Get all user permissions.";
+    public const string GetUserPermissions = "Get all user permissions.";
 
     // Branches
-    public const string GetBranches = "Get all user branches.";
-    public const string SetBranch = "Set user branch.";
+    public const string GetAllBranches = "Get all user branches.";
+    public const string GetUserBranch = "Get user branch.";
+    public const string UpdateUserBranch = "Update user branch.";
 
     // Tickets
-    public const string SetTicketStatus = "Set ticket status.";
-    public const string SetTicketPriority = "Set ticket priority.";
     public const string GetAllTickets = "Get all tickets.";
-    public const string GetTickets = "Get tickets.";
+    public const string UpdateTicketStatus = "Update ticket status.";
+    public const string UpdateTicketPriority = "Update user ticket priority.";
+    public const string GetAllTicketPriorities = "Get all ticket priorities.";
+    public const string GetAllTicketStatuses = "Get all ticket statuses.";
     public const string CreateTicket = "Create a ticket.";
     public const string UpdateTicket = "Update ticket.";
     public const string DeleteTicket = "Delete ticket.";
@@ -109,10 +116,11 @@ public static class ApiEndpointsDescriptions
     public const string CreateUser = "Create a user account.";
     public const string DeleteUser = "Delete a user account.";
     public const string GetFullEnName = "Get user English name.";
-    public const string SetFullEnName = "Set user English name.";
+    public const string UpdateUserFullEnName = "Update user English name.";
     public const string GetFullArName = "Get user Arabic name.";
-    public const string SetFullArName = "Set use Arabic name.";
-    public const string SetUserStatus = "Set user status name.";
+    public const string UpdateUserFullArName = "Update user Arabic name.";
+    public const string UpdateUserStatus = "Update user status name.";
+    public const string GetUserTickets = "Get user tickets.";
 
     // Employees
     public const string GetAvailability = "Get employee availability.";

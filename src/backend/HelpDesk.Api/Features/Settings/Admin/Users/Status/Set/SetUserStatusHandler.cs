@@ -42,10 +42,9 @@ public sealed class SetUserStatusHandler
         // status ID
         var statusId = command.StatusId;
 
-        var user = await _userReader.GetUserWithStatusAsync(
+        var previousStatus = await _userReader.GetStatusNameAsync(
             userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
+            cancellationToken);
 
         // update status status
         var rows = await _userRepository.UpdateStatusAsync(
@@ -64,20 +63,15 @@ public sealed class SetUserStatusHandler
 
         var newStatus = await _userReader.GetStatusNameAsync(
             userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
-
-        var previousStatus = user.Status?.Name;
+            cancellationToken);
 
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new UserStatusSetEvent(
-                UpdaterId: updaterId,
-                UserId: userId,
-                PreviousStatus: previousStatus,
-                NewStatus: newStatus,
-                OccurredAt: _dateTimeService.UtcNow),
-            cancellationToken: cancellationToken);
+                updaterId,
+                userId,
+                _dateTimeService.UtcNow),
+            cancellationToken);
 
         // Successful log
         _logger.LogInformation(
@@ -87,6 +81,6 @@ public sealed class SetUserStatusHandler
             newStatus,
             updaterId);
 
-        return new SetUserStatusResponse(newStatus);
+        return new SetUserStatusResponse();
     }
 }

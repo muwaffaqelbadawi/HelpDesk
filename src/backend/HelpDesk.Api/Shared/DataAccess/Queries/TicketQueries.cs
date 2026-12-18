@@ -52,12 +52,22 @@ public static class TicketQueries
             Title = t.Title,
             Subject = t.Subject,
 
-            Status = t.Status != null
+            StatusId = t.StatusId,
+
+            StatusName = t.Status != null
                 ? t.Status.Name
                 : null,
 
-            Priority = t.Priority != null
+            PriorityId = t.PriorityId,
+
+            PriorityName = t.Priority != null
                 ? t.Priority.Name
+                : null,
+
+            DepartmentId = t.DepartmentId,
+
+            DepartmentName = t.Department != null
+                ? t.Department.Name
                 : null,
 
             CreatedById = t.CreatedById,

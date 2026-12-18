@@ -8,7 +8,6 @@ public sealed class SetCountryHandler
 {
     private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
-    private readonly IUserReader _userReader;
     private readonly IDateTimeService _dateTimeService;
     private readonly IDomainEventDispatcher _dispatcher;
     private readonly ILogger<SetCountryHandler> _logger;
@@ -16,14 +15,12 @@ public sealed class SetCountryHandler
     public SetCountryHandler(
         IUserContext userContext,
         IUserRepository userRepository,
-        IUserReader userReader,
         IDateTimeService dateTimeService,
         IDomainEventDispatcher dispatcher,
         ILogger<SetCountryHandler> logger)
     {
         _userContext = userContext;
         _userRepository = userRepository;
-        _userReader = userReader;
         _dateTimeService = dateTimeService;
         _dispatcher = dispatcher;
         _logger = logger;
@@ -50,32 +47,6 @@ public sealed class SetCountryHandler
             throw new UserNotFoundException();
         }
 
-        // user 
-        var user = await _userReader.GetUserWithCountryAsync(
-            userId,
-            cancellationToken)
-                ?? throw new UserNotFoundException();
-
-        if (user.Employee is null)
-        {
-            _logger.LogWarning(
-                "Cannot retrieve the country because user {UserId} has no associated employee.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "Cannot retrieve the country because the user has no associated employee.");
-        }
-
-        if (user.Employee.Country is null)
-        {
-            _logger.LogWarning(
-                "Employee associated with user {UserId} has no assigned country.",
-                user.Id);
-
-            throw new InvalidOperationException(
-                "The employee does not have an assigned country.");
-        }
-
         // now
         var now = _dateTimeService.UtcNow;
 
@@ -89,7 +60,6 @@ public sealed class SetCountryHandler
         _logger.LogInformation("User: {userId} Country changed successfully",
             userId);
 
-        return new SetCountryResponse(
-            user.Employee.Country.Name);
+        return new SetCountryResponse();
     }
 }

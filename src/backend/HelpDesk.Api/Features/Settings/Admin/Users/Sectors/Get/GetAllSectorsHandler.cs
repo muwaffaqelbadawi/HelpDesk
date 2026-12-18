@@ -14,9 +14,7 @@ public sealed class GetAllSectorsHandler(
     {
         var userId = userContext.UserId;
 
-        var sectors = await userReader
-            .GetAllActiveSectorsAsync(
-                cancellationToken);
+        var sectors = await userReader.GetAllSectorsAsync(cancellationToken);
 
         logger.LogInformation("All sectors retrieved successfully by user: {userId}",
             userId);
