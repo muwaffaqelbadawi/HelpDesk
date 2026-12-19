@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
-import { Button } from 'primeng/button';
+import { Button, ButtonLabel } from 'primeng/button';
 import { Select } from 'primeng/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStateService } from '../../../core/auth/services/auth-state.service';
@@ -15,6 +15,7 @@ import { UserService } from '@/core/business/services/user.service';
     Card,
     InputText,
     Button,
+    ButtonLabel,
     Select,
     ReactiveFormsModule,
     TranslatePipe,

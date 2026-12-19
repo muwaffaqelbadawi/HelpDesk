@@ -43,8 +43,9 @@
     }
 
     <div class="login-button">
-      <p-button type="submit" [label]="'AUTH.LOGIN.SUBMIT' | translate" styleClass="w-full"
-        [disabled]="loginForm.invalid" />
+      <p-button type="submit" styleClass="w-full" [disabled]="loginForm.invalid">
+        <span pButtonLabel>{{ 'AUTH.LOGIN.SUBMIT' | translate }}</span>
+      </p-button>
     </div>
   </p-card>
 </form>

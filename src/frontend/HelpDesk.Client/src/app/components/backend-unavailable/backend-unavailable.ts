@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { Button } from 'primeng/button';
+import { Button, ButtonIcon, ButtonLabel } from 'primeng/button';
 @Component({
   selector: 'app-backend-unavailable',
-  imports: [Button],
+  imports: [Button, ButtonIcon, ButtonLabel],
   templateUrl: './backend-unavailable.html',
   styleUrl: './backend-unavailable.css',
 })

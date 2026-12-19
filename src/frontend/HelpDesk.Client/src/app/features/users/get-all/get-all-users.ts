@@ -4,13 +4,14 @@ import { QueryParameters } from '@/core/business/pagination/query-parameters';
 import { UserService } from '@/core/business/services/user.service';
 import { Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Button } from 'primeng/button';
+import { Button, ButtonLabel } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-get-all-users',
   imports: [
     Button,
+    ButtonLabel,
     TableModule,
     TranslatePipe
   ],

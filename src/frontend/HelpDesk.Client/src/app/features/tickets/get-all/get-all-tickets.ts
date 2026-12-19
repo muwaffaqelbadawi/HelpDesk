@@ -4,13 +4,14 @@ import { QueryParameters } from '@/core/business/pagination/query-parameters';
 import { TicketService } from '@/core/business/services/ticket.service';
 import { Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Button } from 'primeng/button';
+import { Button, ButtonLabel } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-get-all-tickets',
   imports: [
     Button,
+    ButtonLabel,
     TableModule,
     TranslatePipe
   ],

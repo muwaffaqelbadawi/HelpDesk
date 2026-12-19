@@ -157,10 +157,11 @@
       <div class="create-user-account-button">
         <p-button
           type="submit"
-          [label]="'USERS.CREATE_USER_ACCOUNT.SUBMIT' | translate"
           styleClass="w-full"
           [disabled]="createUserAccountForm.invalid"
-        />
+        >
+          <span pButtonLabel>{{ 'USERS.CREATE_USER_ACCOUNT.SUBMIT' | translate }}</span>
+        </p-button>
       </div>
     </div>
   </p-card>

@@ -10,6 +10,9 @@
       The HelpDesk API could not be reached.
       Please make sure the backend is running, then try again.
     </p>
-    <p-button label="Retry" icon="pi pi-refresh" type="button" (click)="reloadPage()" />
+    <p-button type="button" (click)="reloadPage()">
+      <span pButtonIcon class="pi pi-refresh" aria-hidden="true"></span>
+      <span pButtonLabel>Retry</span>
+    </p-button>
   </div>
 </div>

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
-import { Button } from 'primeng/button';
+import { Button, ButtonLabel } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/services/auth.service';
@@ -16,6 +16,7 @@ import { HttpErrorResponse } from '@angular/common/http';
     InputText,
     ReactiveFormsModule,
     Button,
+    ButtonLabel,
     Message,
     TranslatePipe,
   ],

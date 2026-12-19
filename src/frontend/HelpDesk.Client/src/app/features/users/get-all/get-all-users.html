@@ -2,10 +2,11 @@
   <div class="get-all-users-button">
     <p-button
       type="button"
-      [label]="'userS.GET_ALL_userS' | translate"
       styleClass="w-full"
       (onClick)="onGetAll()"
-    />
+    >
+      <span pButtonLabel>{{ 'userS.GET_ALL_userS' | translate }}</span>
+    </p-button>
   </div>
 
   <p-table

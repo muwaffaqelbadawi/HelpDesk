@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Button } from 'primeng/button';
+import { Button, ButtonLabel } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Message } from 'primeng/message';
 import { InputText } from 'primeng/inputtext';
@@ -15,7 +15,7 @@ import { RedirectService } from '@/core/auth/services/redirect.service';
 
 
 @Component({
-  imports: [Card, InputText, ReactiveFormsModule, Button, TranslatePipe, Message],
+  imports: [Card, InputText, ReactiveFormsModule, Button, ButtonLabel, TranslatePipe, Message],
   templateUrl: './change-password.html',
   styleUrl: './change-password.css',
 })

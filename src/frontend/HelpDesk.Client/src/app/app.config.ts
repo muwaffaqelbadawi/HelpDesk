@@ -15,7 +15,6 @@ import { definePreset } from '@primeuix/themes';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 import { AuthStateService } from './core/auth/services/auth-state.service';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { UserService } from './core/business/services/user.service';
 import AuraBase from '@primeuix/themes/aura/base';
 import AuraButton from '@primeuix/themes/aura/button';
@@ -38,7 +37,6 @@ const HelpDeskAura = definePreset(AuraBase, {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideAnimationsAsync(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
