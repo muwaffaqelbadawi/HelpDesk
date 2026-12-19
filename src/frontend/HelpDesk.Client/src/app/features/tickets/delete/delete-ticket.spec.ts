@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DeleteTicketComponent } from './delete-ticket';
 import { EMPTY, of } from 'rxjs';
@@ -7,39 +8,34 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { ActivatedRoute } from '@angular/router';
 
 describe('DeleteTicketComponent', () => {
-  let deleteTicket: jasmine.Spy;
-  let route: jasmine.Spy;
-  let redirect: jasmine.Spy;
-  let component: DeleteTicketComponent;
-  let fixture: ComponentFixture<DeleteTicketComponent>;
+    let deleteTicket: Mock;
+    let route: Mock;
+    let redirect: Mock;
+    let component: DeleteTicketComponent;
+    let fixture: ComponentFixture<DeleteTicketComponent>;
 
-  beforeEach(async () => {
-    deleteTicket = jasmine
-      .createSpy()
-      .and
-      .returnValue(
-        of(EMPTY),
-      );
+    beforeEach(async () => {
+        deleteTicket = vi.fn().mockReturnValue(of(EMPTY));
 
-    route = jasmine.createSpy();
-    redirect = jasmine.createSpy();
+        route = vi.fn();
+        redirect = vi.fn();
 
-    await TestBed.configureTestingModule({
-      imports: [DeleteTicketComponent],
-      providers: [
-        { provide: TicketService, useValue: { deleteTicket } },
-        { provide: ActivatedRoute, useValue: { route } },
-        { provide: RedirectService, useValue: { redirect } },
-        provideTranslateService(),
-      ],
-    }).compileComponents();
+        await TestBed.configureTestingModule({
+            imports: [DeleteTicketComponent],
+            providers: [
+                { provide: TicketService, useValue: { deleteTicket } },
+                { provide: ActivatedRoute, useValue: { route } },
+                { provide: RedirectService, useValue: { redirect } },
+                provideTranslateService(),
+            ],
+        }).compileComponents();
 
-    fixture = TestBed.createComponent(DeleteTicketComponent);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
+        fixture = TestBed.createComponent(DeleteTicketComponent);
+        component = fixture.componentInstance;
+        await fixture.whenStable();
+    });
 
-  it('should delete a ticket', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should delete a ticket', () => {
+        expect(component).toBeTruthy();
+    });
 });

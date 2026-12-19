@@ -11,10 +11,6 @@ RUN npm ci --legacy-peer-deps
 # Test
 FROM dependencies AS test
 
-RUN apk add --no-cache chromium
-
-ENV CHROME_BIN=/usr/bin/chromium-browser
-
 COPY . .
 
 RUN npm run test -- --watch=false

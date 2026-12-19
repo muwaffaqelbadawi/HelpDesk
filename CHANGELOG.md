@@ -2,6 +2,13 @@
 
 All notable changes to HelpDesk are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- Migrated frontend unit tests from Karma and Jasmine to Vitest with JSDOM, removing the Chrome
+  requirement from frontend CI.
+
 ### Features
 
 - Introduced configurable settings for users and administrators, allowing preferences and application configurations to be managed according to their respective permissions.

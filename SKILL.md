@@ -23,11 +23,11 @@ Follow these existing ownership boundaries. The client uses Angular standalone r
 ## Technology and conventions
 
 - Backend: C# 14 / .NET 10 (`net10.0`), ASP.NET Core, EF Core with SQL Server, JWT authentication, FluentValidation, Serilog, and Swagger.
-- Frontend: Angular 20, TypeScript 5.9, npm, RxJS, PrimeNG, ngx-translate, and NgRx packages.
+- Frontend: Angular 22, TypeScript 6, npm, RxJS, Vitest with JSDOM, PrimeNG, ngx-translate, and NgRx packages.
 - The Angular CLI is configured to use npm. Preserve `package-lock.json` when changing frontend dependencies.
 - The tracked root `.vscode/settings.json` provides shared editor defaults and Explorer/search exclusions; respect it as workspace configuration. Language-specific formatting follows `.editorconfig` and the Angular client's Prettier configuration.
 - Read the relevant neighboring feature and tests before choosing a pattern. Keep changes focused, preserve existing APIs unless the task requires a contract change, and add/update tests for behavior changes.
-- No dedicated frontend lint script is defined in `package.json`; do not assume a lint command exists. Prettier configuration is present.
+- The frontend defines an npm lint script; use `npm run lint` when verifying TypeScript and template changes. Prettier configuration is present.
 
 ## Build and verification commands
 
@@ -66,7 +66,7 @@ npm start
 The GitHub Actions workflows are the validation source of truth:
 
 - `.github/workflows/dotnet.yml` restores and builds `src/backend/HelpDesk.slnx` in Release, starts SQL Server, then runs the solution tests.
-- `.github/workflows/angular.yml` runs `npm ci`, `npm run build`, and headless Chrome unit tests from `frontend/HelpDesk.Client/`.
+- `.github/workflows/angular.yml` runs `npm ci`, `npm run lint`, Vitest unit tests in non-watch mode, and `npm run build` from `frontend/HelpDesk.Client/`.
 - `.github/workflows/codeql.yml` performs CodeQL analysis.
 
 When changing build, test, dependency, or deployment behavior, update relevant workflow/configuration and documentation where needed. Do not claim a check passed unless it was run; distinguish local validation from CI-only checks when their prerequisites are unavailable.

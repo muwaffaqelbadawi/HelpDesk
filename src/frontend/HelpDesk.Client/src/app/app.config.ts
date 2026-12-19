@@ -35,6 +35,10 @@ const HelpDeskAura = definePreset(AuraBase, {
   },
 });
 
+const primeUiLicenseKey = (
+  globalThis as typeof globalThis & { __PRIMEUI_LICENSE__?: string }
+).__PRIMEUI_LICENSE__;
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
@@ -65,6 +69,7 @@ export const appConfig: ApplicationConfig = {
     }),
 
     providePrimeNG({
+      license: primeUiLicenseKey,
       ripple: true,
       theme: {
         preset: HelpDeskAura,

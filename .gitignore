@@ -443,6 +443,10 @@ src/frontend/HelpDesk.Client/coverage/
 src/frontend/HelpDesk.Client/e2e/test-output/
 src/frontend/HelpDesk.Client/.angular/
 
+# PrimeUI
+src/frontend/HelpDesk.Client/.env.local
+src/frontend/HelpDesk.Client/public/primeui-license.generated.js
+
 # Environment files
 
 # TypeScript cache
