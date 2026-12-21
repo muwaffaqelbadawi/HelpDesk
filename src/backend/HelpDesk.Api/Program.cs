@@ -2,7 +2,9 @@ using HelpDesk.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddApplicationServices();
+builder
+    .AddForwardedHeaders()
+    .AddApplicationServices();
 
 var app = builder.Build();
 

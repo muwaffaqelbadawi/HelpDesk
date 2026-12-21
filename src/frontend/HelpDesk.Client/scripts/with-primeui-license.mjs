@@ -5,7 +5,7 @@ import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const localConfigPath = path.join(projectRoot, '.env.local');
+const localConfigPath = path.join(projectRoot, './../../../../.env');
 const generatedConfigPath = path.join(projectRoot, 'public', 'primeui-license.generated.js');
 const angularCliPath = path.join(projectRoot, 'node_modules', '@angular', 'cli', 'bin', 'ng.js');
 const generatedMarker = '// Generated locally by scripts/with-primeui-license.mjs.\n';
@@ -25,7 +25,7 @@ const localConfig = existsSync(localConfigPath)
 const licenseKey = localConfig.PRIMEUI_LICENSE_KEY?.trim() ?? '';
 
 if (existsSync(localConfigPath) && !licenseKey) {
-  throw new Error('PRIMEUI_LICENSE_KEY is missing from the local .env.local file.');
+  throw new Error('PRIMEUI_LICENSE_KEY is missing from the local ./../../../../.env file.');
 }
 
 writeFileSync(

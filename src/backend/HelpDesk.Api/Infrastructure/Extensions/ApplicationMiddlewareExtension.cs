@@ -12,6 +12,7 @@ public static class ApplicationMiddlewareExtension
             .GetRequiredService<IOptions<CorsOptions>>()
             .Value;
 
+        app.UseForwardedHeaders();
         app.UseApplicationLogging();
         app.UseExceptionHandling();
         app.UseSwaggerDocumentation();

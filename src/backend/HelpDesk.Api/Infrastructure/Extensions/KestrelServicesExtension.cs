@@ -34,18 +34,12 @@ public static class KestrelServicesExtension
 
         if (!File.Exists(certificatePath))
         {
-            throw new FileNotFoundException(
-                 "Certificate was not found." +
-                 "Expected file: dev_certificate/cert.pem in the repo root.",
-                certificatePath);
+            throw new FileNotFoundException("Certificate was not found." + certificatePath);
         }
 
         if (!File.Exists(fullKeyPath))
         {
-            throw new FileNotFoundException(
-                 "Certificate key was not found." +
-                 "Expected file: dev_certificate/key.pem in the repo root.",
-                fullKeyPath);
+            throw new FileNotFoundException("Certificate key was not found." + fullKeyPath);
         }
 
         var tempCert = X509Certificate2.CreateFromPemFile(certificatePath, fullKeyPath);

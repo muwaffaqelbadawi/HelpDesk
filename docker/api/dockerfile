@@ -4,23 +4,27 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY global.json ./
-COPY backend/src/HelpDesk.slnx ./backend/src/
-COPY backend/src/HelpDesk.Api/HelpDesk.Api.csproj ./backend/src/HelpDesk.Api/
-COPY backend/src/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj ./backend/src/HelpDesk.Tests.Unit/
-COPY backend/src/HelpDesk.Tests.Integration/HelpDesk.Tests.Integration.csproj ./backend/src/HelpDesk.Tests.Integration/
+COPY src/backend/Directory.Build.props ./src/backend/
+COPY src/backend/Directory.Packages.props ./src/backend/
+COPY ["src/backend/Solution Items/Directory.Build.props", "src/backend/Solution Items/"]
+COPY ["src/backend/Solution Items/Directory.Packages.props", "src/backend/Solution Items/"]
+COPY src/backend/HelpDesk.slnx ./src/backend/
+COPY src/backend/HelpDesk.Api/HelpDesk.Api.csproj ./src/backend/HelpDesk.Api/
+COPY src/backend/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj ./src/backend/HelpDesk.Tests.Unit/
+COPY src/backend/HelpDesk.Tests.Integration/HelpDesk.Tests.Integration.csproj ./src/backend/HelpDesk.Tests.Integration/
 
-RUN dotnet restore backend/src/HelpDesk.slnx
+RUN dotnet restore src/backend/HelpDesk.slnx
 
-COPY backend/src/ ./backend/src/
+COPY src/backend/ ./src/backend/
 
-RUN dotnet build backend/src/HelpDesk.slnx \
+RUN dotnet build src/backend/HelpDesk.slnx \
     --configuration Release \
     --no-restore
 
 # Unit tests run during the deployment image build and gate publishing.
 FROM build AS unit-tests
 
-RUN dotnet test backend/src/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj \
+RUN dotnet test src/backend/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj \
     --configuration Release \
     --no-build \
     --no-restore
@@ -28,17 +32,17 @@ RUN dotnet test backend/src/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj \
 # Run unit tests on demand in a container.
 FROM build AS tests
 
-ENTRYPOINT ["dotnet", "test", "backend/src/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj", "--configuration", "Release", "--no-build", "--no-restore"]
+ENTRYPOINT ["dotnet", "test", "src/backend/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj", "--configuration", "Release", "--no-build", "--no-restore"]
 
 # Run integration tests against a reachable SQL Server.
 FROM build AS integration-tests
 
-ENTRYPOINT ["dotnet", "test", "backend/src/HelpDesk.Tests.Integration/HelpDesk.Tests.Integration.csproj", "--configuration", "Release", "--no-build", "--no-restore"]
+ENTRYPOINT ["dotnet", "test", "src/backend/HelpDesk.Tests.Integration/HelpDesk.Tests.Integration.csproj", "--configuration", "Release", "--no-build", "--no-restore"]
 
 # Publish only after the unit-test gate succeeds.
 FROM unit-tests AS publish
 
-RUN dotnet publish backend/src/HelpDesk.Api/HelpDesk.Api.csproj \
+RUN dotnet publish src/backend/HelpDesk.Api/HelpDesk.Api.csproj \
     --configuration Release \
     --output /app/publish \
     --no-build \

@@ -29,9 +29,10 @@ public sealed class ExceptionMiddlewareTests
         context.Request.Path = "/api/admin/tickets";
         context.Response.Body = new MemoryStream();
 
+        //var logger = new Mock<ILogger<ExceptionMiddleware>>();
+
         // Act
-        await middleware.InvokeAsync(
-            context);
+        await middleware.InvokeAsync(context);
 
         context.Response.Body.Position = 0;
         using var document = await JsonDocument.ParseAsync(

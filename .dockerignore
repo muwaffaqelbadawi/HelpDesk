@@ -23,7 +23,6 @@ testResults/
 **/.env
 **/.env.*
 **/*.env
-**/appsettings.Development.json
 **/*.pem
 **/*.key
 **/*.pfx
@@ -32,3 +31,9 @@ frontend/
 .claude/
 .github/
 .vscode/
+
+
+# Angular
+src/frontend/HelpDesk.Client/node_modules
+src/frontend/HelpDesk.Client/dist
+src/frontend/HelpDesk.Client/.angular

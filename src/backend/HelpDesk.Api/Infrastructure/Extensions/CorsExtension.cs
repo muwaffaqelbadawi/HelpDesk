@@ -30,8 +30,8 @@ public static class CorsExtension
         var corsOptions = builder.Configuration
             .GetSection("Cors")
             .Get<CorsOptions>()
-            ?? throw new InvalidOperationException(
-                "Cors configuration section is missing or invalid.");
+                ?? throw new InvalidOperationException(
+                    "Cors configuration section is missing or invalid.");
 
         builder.Services.AddCors(options =>
         {

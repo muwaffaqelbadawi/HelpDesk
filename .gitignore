@@ -433,7 +433,7 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# Angular .gitignore
+# Angular
 
 # Angular specific
 src/frontend/HelpDesk.Client/dist/
