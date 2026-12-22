@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Infrastructure.Services;
+namespace HelpDesk.Infrastructure.Services;
 
 public sealed class JwtRevocationStoreTests
 {

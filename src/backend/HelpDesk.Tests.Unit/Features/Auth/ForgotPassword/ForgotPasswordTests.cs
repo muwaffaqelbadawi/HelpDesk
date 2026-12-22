@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Auth.ForgotPassword;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.ForgotPassword;
+namespace HelpDesk.Features.Auth.ForgotPassword;
 
 public sealed class ForgotPasswordTests
 {

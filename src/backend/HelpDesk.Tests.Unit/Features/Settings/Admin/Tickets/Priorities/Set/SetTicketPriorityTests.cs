@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Settings.Admin.Tickets.Priorities.Set;
-using HelpDesk.Shared.Exceptions;
+﻿using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Settings.Admin.Tickets.Priorities.Set;
+namespace HelpDesk.Features.Settings.Admin.Tickets.Priorities.Set;
 
 public sealed class SetTicketPriorityTests
 {

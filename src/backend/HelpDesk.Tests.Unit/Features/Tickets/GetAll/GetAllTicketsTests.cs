@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Tickets.GetAll;
-using HelpDesk.Shared.DataAccess.Dtos;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Pagination;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.GetAll;
+namespace HelpDesk.Features.Tickets.GetAll;
 
 public sealed class GetAllTicketsTests
 {

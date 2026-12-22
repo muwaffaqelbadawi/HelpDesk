@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.UpdateMy;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.UpdateMy;
+namespace HelpDesk.Features.Users.UpdateMy;
 
 public sealed class MyUserAccountUpdatedEventTests
 {

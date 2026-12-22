@@ -1,12 +1,11 @@
-﻿using HelpDesk.Features.Auth.Roles.Delete;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Roles.Delete;
+namespace HelpDesk.Features.Auth.Roles.Delete;
 
 public sealed class DeleteRoleTests
 {

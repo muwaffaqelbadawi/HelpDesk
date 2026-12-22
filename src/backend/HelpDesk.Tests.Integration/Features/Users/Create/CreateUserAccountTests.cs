@@ -1,15 +1,14 @@
-﻿using HelpDesk.Features.Users.Create;
+﻿using HelpDesk.Collections;
+using HelpDesk.Fixtures;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.UserStatuses;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Integration.Collections;
-using HelpDesk.Tests.Integration.Fixtures;
-using HelpDesk.Tests.Integration.TestData;
+using HelpDesk.TestData;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace HelpDesk.Tests.Integration.Features.Users.Create;
+namespace HelpDesk.Features.Users.Create;
 
 [Collection(nameof(IntegrationTestCollection))]
 public sealed class CreateUserAccountTests(HelpDeskApplicationFactory factory)

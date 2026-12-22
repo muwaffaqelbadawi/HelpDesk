@@ -1,10 +1,9 @@
-﻿using HelpDesk.Features.Auth.Permissions.GetMy;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Permissions.GetMy;
+namespace HelpDesk.Features.Auth.Permissions.GetMy;
 
 public sealed class GetMyPermissionsTests
 {

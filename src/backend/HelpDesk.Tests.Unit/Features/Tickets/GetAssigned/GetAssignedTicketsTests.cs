@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.GetAssigned;
+namespace HelpDesk.Features.Tickets.GetAssigned;
 
 public sealed class GetAssignedTicketsTests
 {

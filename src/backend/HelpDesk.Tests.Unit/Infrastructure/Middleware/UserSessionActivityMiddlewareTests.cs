@@ -1,12 +1,11 @@
 using HelpDesk.Features.Auth.UserSession.Activity;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Middleware;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Infrastructure.Middleware;
+namespace HelpDesk.Infrastructure.Middleware;
 
 public sealed class UserSessionActivityMiddlewareTests
 {

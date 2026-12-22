@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.Delete;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.Delete;
+namespace HelpDesk.Features.Users.Delete;
 
 public sealed class DeleteUserAccountTests
 {

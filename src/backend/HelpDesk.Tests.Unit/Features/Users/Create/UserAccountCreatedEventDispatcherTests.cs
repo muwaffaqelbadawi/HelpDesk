@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.Create;
-using HelpDesk.Shared.Events.DomainEvents;
+﻿using HelpDesk.Shared.Events.DomainEvents;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Unit.TestData;
+using HelpDesk.TestData;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.Create;
+namespace HelpDesk.Features.Users.Create;
 
 public sealed class UserAccountCreatedEventDispatcherTests
 {

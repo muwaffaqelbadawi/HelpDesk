@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Infrastructure.Services;
+namespace HelpDesk.Infrastructure.Services;
 
 public sealed class EmailTemplateOptionsTests
 {

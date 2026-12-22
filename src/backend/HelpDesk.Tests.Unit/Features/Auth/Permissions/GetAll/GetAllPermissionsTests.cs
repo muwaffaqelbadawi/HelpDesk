@@ -1,10 +1,9 @@
-﻿using HelpDesk.Features.Auth.Permissions.GetAll;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Permissions.GetAll;
+namespace HelpDesk.Features.Auth.Permissions.GetAll;
 
 public sealed class GetAllPermissionsTests
 {

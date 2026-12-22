@@ -4,7 +4,7 @@ using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Pagination;
 
-namespace HelpDesk.Tests.Integration.TestData;
+namespace HelpDesk.TestData;
 
 internal sealed class TestUserReader(ApplicationUser user) : IUserReader
 {

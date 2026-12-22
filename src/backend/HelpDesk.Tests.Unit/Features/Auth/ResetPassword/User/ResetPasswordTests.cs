@@ -2,13 +2,13 @@
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Unit.TestData;
+using HelpDesk.TestData;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.ResetPassword.User;
+namespace HelpDesk.Features.Auth.ResetPassword.User;
 
 public sealed class ResetPasswordTests
 {

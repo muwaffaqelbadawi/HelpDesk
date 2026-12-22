@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.Update;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Events.DomainEvents;
 using HelpDesk.Shared.Interfaces;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.Update;
+namespace HelpDesk.Features.Users.Update;
 
 public sealed class UserAccountUpdatedEventDispatcherTests
 {

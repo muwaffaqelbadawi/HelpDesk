@@ -1,10 +1,9 @@
-﻿using HelpDesk.Features.Tickets.GetMy;
-using HelpDesk.Shared.DataAccess.Dtos;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.GetMy;
+namespace HelpDesk.Features.Tickets.GetMy;
 
 public sealed class GetMyTicketsTests
 {

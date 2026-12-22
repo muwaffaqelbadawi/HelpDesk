@@ -1,5 +1,4 @@
-﻿using HelpDesk.Features.Auth.RefreshToken;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Infrastructure.Services.UserSession;
 using HelpDesk.Shared.DataAccess.Dtos;
@@ -10,7 +9,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.RefreshToken;
+namespace HelpDesk.Features.Auth.RefreshToken;
 
 public sealed class RefreshTokenTests
 {

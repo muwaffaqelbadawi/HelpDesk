@@ -1,14 +1,13 @@
-using HelpDesk.Features.Users.Create;
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Seeders.UserStatuses;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Unit.TestData;
+using HelpDesk.TestData;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.Create;
+namespace HelpDesk.Features.Users.Create;
 
 public sealed class CreateUserAccountTests
 {

@@ -1,10 +1,9 @@
-﻿using HelpDesk.Features.Auth.Roles.GetAll;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Roles.GetAll;
+namespace HelpDesk.Features.Auth.Roles.GetAll;
 
 public sealed class GetAllRolesTests
 {

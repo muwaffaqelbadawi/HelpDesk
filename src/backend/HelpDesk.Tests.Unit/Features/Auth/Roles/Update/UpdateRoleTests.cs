@@ -1,12 +1,11 @@
-﻿using HelpDesk.Features.Auth.Roles.Update;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Roles.Update;
+namespace HelpDesk.Features.Auth.Roles.Update;
 
 public sealed class UpdateRoleTests
 {

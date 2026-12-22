@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Auth.UserSession.TerminateAll;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.UserSession.TerminateAll;
+namespace HelpDesk.Features.Auth.UserSession.TerminateAll;
 
 public sealed class TerminateAllUserSessionsTests
 {

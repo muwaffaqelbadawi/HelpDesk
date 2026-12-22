@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Logout;
+namespace HelpDesk.Features.Auth.Logout;
 
 public sealed class LogoutAllTests
 {

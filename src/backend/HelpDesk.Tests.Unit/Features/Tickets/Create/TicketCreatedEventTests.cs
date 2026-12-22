@@ -1,12 +1,11 @@
-﻿using HelpDesk.Features.Tickets.Create;
-using HelpDesk.Infrastructure.Database.Data.Business.Entities;
+﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.Create;
+namespace HelpDesk.Features.Tickets.Create;
 
 public sealed class TicketCreatedEventTests
 {

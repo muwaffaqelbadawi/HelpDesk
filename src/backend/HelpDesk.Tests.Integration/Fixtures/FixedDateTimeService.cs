@@ -1,6 +1,6 @@
 ﻿using HelpDesk.Shared.Interfaces;
 
-namespace HelpDesk.Tests.Integration.Fixtures;
+namespace HelpDesk.Fixtures;
 
 public sealed class FixedDateTimeService(DateTimeOffset now) : IDateTimeService
 {

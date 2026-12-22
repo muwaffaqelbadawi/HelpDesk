@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Tickets.Assign;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Events.DomainEvents;
 using HelpDesk.Shared.Interfaces;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.Assign;
+namespace HelpDesk.Features.Tickets.Assign;
 
 public sealed class TicketAssignedEventDispatcherTests
 {

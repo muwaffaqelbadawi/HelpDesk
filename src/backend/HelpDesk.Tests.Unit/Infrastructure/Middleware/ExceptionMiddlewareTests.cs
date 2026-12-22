@@ -1,11 +1,10 @@
 using System.Text.Json;
 using FluentValidation;
 using FluentValidation.Results;
-using HelpDesk.Infrastructure.Middleware;
 using Microsoft.AspNetCore.Http;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Infrastructure.Middleware;
+namespace HelpDesk.Infrastructure.Middleware;
 
 public sealed class ExceptionMiddlewareTests
 {

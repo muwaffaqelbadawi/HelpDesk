@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Tickets.Delete;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.Delete;
+namespace HelpDesk.Features.Tickets.Delete;
 
 public sealed class DeleteTicketTests
 {

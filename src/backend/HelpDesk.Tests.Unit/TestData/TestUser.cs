@@ -1,7 +1,7 @@
 ﻿using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 
-namespace HelpDesk.Tests.Unit.TestData;
+namespace HelpDesk.TestData;
 
 public static class TestUser
 {

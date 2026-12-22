@@ -1,4 +1,3 @@
-using HelpDesk.Features.Auth.Login;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Shared.DataAccess.Dtos;
@@ -7,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Login;
+namespace HelpDesk.Features.Auth.Login;
 
 public sealed class LoginTests
 {

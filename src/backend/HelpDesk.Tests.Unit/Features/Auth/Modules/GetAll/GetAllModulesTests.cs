@@ -1,10 +1,9 @@
-﻿using HelpDesk.Features.Auth.Modules.GetAll;
-using HelpDesk.Shared.Interfaces;
+﻿using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Modules.GetAll;
+namespace HelpDesk.Features.Auth.Modules.GetAll;
 
 public sealed class GetAllModulesTests
 {

@@ -1,12 +1,11 @@
-﻿using HelpDesk.Features.Auth.RevokeToken;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Exceptions;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.RevokeToken;
+namespace HelpDesk.Features.Auth.RevokeToken;
 
 public sealed class RevokeTokenTests
 {

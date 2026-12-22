@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Auth.Roles.Assign;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.Roles.Assign;
+namespace HelpDesk.Features.Auth.Roles.Assign;
 
 public sealed class AssignRoleTests
 {

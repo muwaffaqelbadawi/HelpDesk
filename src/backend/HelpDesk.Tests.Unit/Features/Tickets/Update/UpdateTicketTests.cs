@@ -1,12 +1,11 @@
-﻿using HelpDesk.Features.Tickets.Update;
-using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
+﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Infrastructure.Services.DataIngestion.Seeding.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.Update;
+namespace HelpDesk.Features.Tickets.Update;
 
 public sealed class UpdateTicketTests
 {

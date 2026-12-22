@@ -1,8 +1,8 @@
-﻿using HelpDesk.Infrastructure.Database.DbContext;
+﻿using HelpDesk.Configurations;
+using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Shared.AssemblyMarker;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Integration.Configurations;
-using HelpDesk.Tests.Integration.TestData;
+using HelpDesk.TestData;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -12,7 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace HelpDesk.Tests.Integration.Fixtures;
+namespace HelpDesk.Fixtures;
 
 public sealed class HelpDeskApplicationFactory
 	: WebApplicationFactory<ApplicationAssemblyMarker>

@@ -1,13 +1,12 @@
-using HelpDesk.Features.Users.Availability.Create;
 using HelpDesk.Infrastructure.Database.Data.Business.Entities;
 using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Unit.TestData;
+using HelpDesk.TestData;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.Availability.Create;
+namespace HelpDesk.Features.Users.Availability.Create;
 
 public sealed class CreateEmployeeAvailabilityTests
 {

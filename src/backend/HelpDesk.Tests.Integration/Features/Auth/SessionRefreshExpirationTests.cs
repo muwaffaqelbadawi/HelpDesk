@@ -1,13 +1,13 @@
+using HelpDesk.Collections;
+using HelpDesk.Fixtures;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Integration.Collections;
-using HelpDesk.Tests.Integration.Fixtures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
-namespace HelpDesk.Tests.Integration.Features.Auth;
+namespace HelpDesk.Features.Auth;
 
 [Collection(nameof(IntegrationTestCollection))]
 public sealed class SessionRefreshExpirationTests(HelpDeskApplicationFactory factory)

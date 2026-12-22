@@ -1,17 +1,17 @@
+using HelpDesk.Collections;
 using HelpDesk.Features.Auth.ChangePassword.Customer;
+using HelpDesk.Fixtures;
 using HelpDesk.Infrastructure.Database.DbContext;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
-using HelpDesk.Tests.Integration.Collections;
-using HelpDesk.Tests.Integration.Fixtures;
-using HelpDesk.Tests.Integration.TestData;
+using HelpDesk.TestData;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Xunit;
 
-namespace HelpDesk.Tests.Integration.Features.Auth;
+namespace HelpDesk.Features.Auth;
 
 [Collection(nameof(IntegrationTestCollection))]
 public sealed class ChangePasswordTrackingTests(HelpDeskApplicationFactory factory)

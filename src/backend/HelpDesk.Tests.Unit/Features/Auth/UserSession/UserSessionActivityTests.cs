@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Auth.UserSession;
+namespace HelpDesk.Features.Auth.UserSession;
 
 public sealed class UserSessionActivityTests
 {

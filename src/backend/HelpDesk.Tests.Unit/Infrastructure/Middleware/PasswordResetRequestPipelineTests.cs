@@ -3,7 +3,6 @@ using HelpDesk.Features.Auth.Login;
 using HelpDesk.Features.Auth.UserSession.Activity;
 using HelpDesk.Infrastructure.Behaviors;
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
-using HelpDesk.Infrastructure.Middleware;
 using HelpDesk.Infrastructure.PipeLines;
 using HelpDesk.Infrastructure.Services.Jwt;
 using HelpDesk.Infrastructure.Services.ResetPassword;
@@ -14,7 +13,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Infrastructure.Middleware;
+namespace HelpDesk.Infrastructure.Middleware;
 
 public sealed class PasswordResetRequestPipelineTests
 {

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 
-namespace HelpDesk.Tests.Integration.Configurations;
+namespace HelpDesk.Configurations;
 
 public static class IntegrationTestConfiguration
 {

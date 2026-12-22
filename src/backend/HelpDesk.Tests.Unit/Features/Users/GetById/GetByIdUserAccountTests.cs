@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.GetById;
-using HelpDesk.Shared.DataAccess.Dtos;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.GetById;
+namespace HelpDesk.Features.Users.GetById;
 
 public sealed class GetByIdUserAccountTests
 {

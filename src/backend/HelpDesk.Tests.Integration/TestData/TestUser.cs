@@ -1,6 +1,6 @@
 ﻿using HelpDesk.Features.Users.Create;
 
-namespace HelpDesk.Tests.Integration.TestData;
+namespace HelpDesk.TestData;
 
 public static class TestUser
 {

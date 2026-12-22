@@ -1,6 +1,6 @@
 ﻿using HelpDesk.Shared.Interfaces;
 
-namespace HelpDesk.Tests.Integration.TestData;
+namespace HelpDesk.TestData;
 
 public sealed class TestUserContext : IUserContext
 {

@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.GetAll;
-using HelpDesk.Shared.DataAccess.Dtos;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using HelpDesk.Shared.Pagination;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.GetAll;
+namespace HelpDesk.Features.Users.GetAll;
 
 public sealed class GetUsersTests
 {

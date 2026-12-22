@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Users.GetMy;
-using HelpDesk.Shared.DataAccess.Dtos;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Users.GetMy;
+namespace HelpDesk.Features.Users.GetMy;
 
 public sealed class GetMyUserAccountTests
 {

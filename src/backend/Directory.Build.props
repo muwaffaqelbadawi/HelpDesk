@@ -1,3 +1,17 @@
 <Project>
-  <Import Project="Solution Items/Directory.Build.props" />
+	<PropertyGroup>
+	<LangVersion>14.0</LangVersion>
+	<TargetFramework>net10.0</TargetFramework>
+	<RootNamespace>HelpDesk</RootNamespace>
+	<Nullable>enable</Nullable>
+	<OutputType>Exe</OutputType>
+	<IsPackable>false</IsPackable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<UseArtifactsOutput>true</UseArtifactsOutput>
+	<TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+	<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+	<!-- <AnalysisMode>all</AnalysisMode> -->
+	<!-- <PreserveCompilationContext>true</PreserveCompilationContext> -->
+	<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+	</PropertyGroup>
 </Project>

@@ -1,7 +1,7 @@
-﻿using HelpDesk.Tests.Integration.Fixtures;
+﻿using HelpDesk.Fixtures;
 using Xunit;
 
-namespace HelpDesk.Tests.Integration.Collections;
+namespace HelpDesk.Collections;
 
 [CollectionDefinition(nameof(IntegrationTestCollection))]
 public sealed class IntegrationTestCollection

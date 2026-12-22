@@ -1,11 +1,10 @@
-﻿using HelpDesk.Features.Tickets.GetById;
-using HelpDesk.Shared.DataAccess.Dtos;
+﻿using HelpDesk.Shared.DataAccess.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 
-namespace HelpDesk.Tests.Unit.Features.Tickets.GetById;
+namespace HelpDesk.Features.Tickets.GetById;
 
 public sealed class GetByIdTicketTests
 {
