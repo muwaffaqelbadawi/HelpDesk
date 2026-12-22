@@ -1,100 +1,113 @@
 ﻿using HelpDesk.Shared.Interfaces;
-using Microsoft.Extensions.Options;
 
 namespace HelpDesk.Infrastructure.Services.ExternalStorage;
 
-public sealed class AttachmentStorage(
-    IOptions<AttachmentStorageOptions> attachmentStorageOptions)
-        : IAttachmentStorage
+public sealed class AttachmentStorage : IAttachmentStorage
 {
-    public async Task<string> UploadAsync(
-        Guid attachmentId,
-        Stream file,
-        CancellationToken cancellationToken)
-    {
-        var storageKey = $"{attachmentId}";
-        var filePath = GetFilePath(storageKey);
-        var fileCreated = false;
+	private readonly string _rootPath;
 
-        try
-        {
-            await using var destination = new FileStream(
-                filePath,
-                FileMode.CreateNew,
-                FileAccess.Write,
-                FileShare.None,
-                bufferSize: 81920,
-                useAsync: true);
+	public AttachmentStorage(IStoragePathResolver storagePathResolver)
+	{
+		_rootPath = storagePathResolver.AttachmentsDirectory;
 
-            fileCreated = true;
+		Directory.CreateDirectory(_rootPath);
+	}
 
-            await file.CopyToAsync(
-                destination,
-                cancellationToken);
+	public async Task<string> UploadAsync(
+		Guid attachmentId,
+		Stream file,
+		CancellationToken cancellationToken)
+	{
+		ArgumentNullException.ThrowIfNull(file);
 
-            return storageKey;
-        }
-        catch
-        {
-            if (fileCreated)
-            {
-                try
-                {
-                    File.Delete(filePath);
-                }
-                catch
-                {
-                    // Log cleanup failure if a logger is available.
-                }
-            }
+		var storageKey = attachmentId.ToString();
+		var filePath = GetFilePath(storageKey);
+		var fileCreated = false;
 
-            throw;
-        }
-    }
+		try
+		{
+			await using var destination = new FileStream(
+				filePath,
+				FileMode.CreateNew,
+				FileAccess.Write,
+				FileShare.None,
+				bufferSize: 81920,
+				useAsync: true);
 
-    public Task DeleteAsync(
-        string storageKey,
-        CancellationToken cancellationToken)
-    {
-        var filePath = GetFilePath(storageKey);
+			fileCreated = true;
 
-        File.Delete(filePath);
+			await file.CopyToAsync(
+				destination,
+				cancellationToken);
 
-        return Task.CompletedTask;
-    }
+			return storageKey;
+		}
+		catch
+		{
+			if (fileCreated)
+			{
+				try
+				{
+					File.Delete(filePath);
+				}
+				catch
+				{
+					// Log cleanup failure if a logger is available.
+				}
+			}
 
-    public Task<Stream> OpenReadAsync(
-        string storageKey,
-        CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
+			throw;
+		}
+	}
 
-        var filePath = GetFilePath(storageKey);
+	public Task DeleteAsync(
+		string storageKey,
+		CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
 
-        if (!File.Exists(filePath))
-        {
-            throw new FileNotFoundException(
-                "The requested attachment was not found.",
-                storageKey);
-        }
+		var filePath = GetFilePath(storageKey);
 
-        Stream content = new FileStream(
-            filePath,
-            FileMode.Open,
-            FileAccess.Read,
-            FileShare.Read,
-            bufferSize: 81920,
-            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+		File.Delete(filePath);
 
-        return Task.FromResult(content);
-    }
+		return Task.CompletedTask;
+	}
 
-    private string GetFilePath(string storageKey)
-    {
-        var rootPath = attachmentStorageOptions.Value.RootPath;
+	public Task<Stream> OpenReadAsync(
+		string storageKey,
+		CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
 
-        Directory.CreateDirectory(rootPath);
+		var filePath = GetFilePath(storageKey);
 
-        return Path.Combine(rootPath, storageKey);
-    }
+		if (!File.Exists(filePath))
+		{
+			throw new FileNotFoundException(
+				"The requested attachment was not found.",
+				storageKey);
+		}
+
+		Stream content = new FileStream(
+			filePath,
+			FileMode.Open,
+			FileAccess.Read,
+			FileShare.Read,
+			bufferSize: 81920,
+			options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+
+		return Task.FromResult(content);
+	}
+
+	private string GetFilePath(string storageKey)
+	{
+		if (!Guid.TryParseExact(storageKey, "D", out _))
+		{
+			throw new ArgumentException(
+				"Invalid attachment storage key.",
+				nameof(storageKey));
+		}
+
+		return Path.Combine(_rootPath, storageKey);
+	}
 }

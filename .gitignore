@@ -467,4 +467,5 @@ dev_certificate/
 docker_data*/
 
 # Attachments
-App_Data*/
+app_data/
+app_data/attachments/

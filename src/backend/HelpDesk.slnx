@@ -1,6 +1,5 @@
 <Solution>
   <Folder Name="/Solution Items/">
-    <File Path="Solution Items/.editorconfig" />
     <File Path="Solution Items/Directory.Build.props" />
     <File Path="Solution Items/Directory.Packages.props" />
     <File Path="Directory.Build.props" />

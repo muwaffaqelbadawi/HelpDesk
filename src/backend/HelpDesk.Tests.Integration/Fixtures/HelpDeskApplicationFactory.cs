@@ -15,39 +15,48 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace HelpDesk.Tests.Integration.Fixtures;
 
 public sealed class HelpDeskApplicationFactory
-    : WebApplicationFactory<ApplicationAssemblyMarker>
+	: WebApplicationFactory<ApplicationAssemblyMarker>
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        // we are in the testing environment
-        builder.UseEnvironment("Testing");
+	protected override void ConfigureWebHost(IWebHostBuilder builder)
+	{
+		builder.UseEnvironment("Testing");
 
-        var testConnectionString = IntegrationTestConfiguration.GetConnectionString();
+		var testConnectionString = IntegrationTestConfiguration.GetConnectionString();
 
-        builder.ConfigureAppConfiguration((_, configuration) =>
-        {
-            configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:AppDBConnection"] = testConnectionString,
-                    ["DataImport:CountriesPath"] =
-                        "Infrastructure/Services/DataIngestion/Importing/Importers/Countries/data/countries.json",
-                    ["DataImport:TimeZonesPath"] =
-                        "Infrastructure/Services/DataIngestion/Importing/Importers/TimeZones/data/timezone-names.json"
-                });
-        });
+		builder.ConfigureAppConfiguration((_, configuration) =>
+		{
+			configuration.AddInMemoryCollection(
+				new Dictionary<string, string?>
+				{
+					["ConnectionStrings:AppDBConnection"] = testConnectionString,
 
-        builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
+					["Storage:RootPath"] = "../../../",
 
-            services.AddDbContext<AppDbContext>(
-                options => options.UseSqlServer(testConnectionString));
+					["Storage:DataImport:CountriesFile"] =
+						"import_data/countries.json",
 
-            services.AddScoped<TestUserContext>();
+					["Storage:DataImport:TimeZonesFile"] =
+						"import_data/timezone-names.json",
 
-            services.AddScoped<IUserContext>(sp =>
-                sp.GetRequiredService<TestUserContext>());
-        });
-    }
+					["Storage:Attachments:Directory"] =
+						"app_data/attachments",
+
+					["Storage:EmailTemplates:Directory"] =
+						"email_templates"
+				});
+		});
+
+		builder.ConfigureTestServices(services =>
+		{
+			services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
+
+			services.AddDbContext<AppDbContext>(
+				options => options.UseSqlServer(testConnectionString));
+
+			services.AddScoped<TestUserContext>();
+
+			services.AddScoped<IUserContext>(sp =>
+				sp.GetRequiredService<TestUserContext>());
+		});
+	}
 }

@@ -5,193 +5,174 @@ using HelpDesk.Infrastructure.Services.DataIngestion.Importing.Core;
 using HelpDesk.Infrastructure.Services.DataIngestion.Importing.Dtos;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace HelpDesk.Infrastructure.Services.DataIngestion.Importing.Importers.Countries.ImportCountries;
 
-public sealed class CountryImporter
-    : DataImporter<ImportCountriesSource, Country>,
-      ICountryImporter
+public sealed class CountryImporter(
+	AppDbContext dbContext,
+	IStoragePathResolver storagePathResolver)
+		: DataImporter<ImportCountriesSource, Country>, ICountryImporter
 {
-    private readonly AppDbContext _dbContext;
-    private readonly IHostEnvironment _environment;
-    private readonly CountryImportOptions _options;
+	private static readonly JsonSerializerOptions JsonOptions = new()
+	{
+		PropertyNameCaseInsensitive = true
+	};
 
-    public CountryImporter(
-        AppDbContext dbContext,
-        IHostEnvironment environment,
-        IOptions<CountryImportOptions> options)
-    {
-        _dbContext = dbContext;
-        _environment = environment;
-        _options = options.Value;
-    }
+	protected override async Task<string> ReadSourceAsync(
+		CancellationToken cancellationToken)
+	{
+		var snapshotPath = storagePathResolver.CountriesFile;
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+		if (!File.Exists(snapshotPath))
+		{
+			throw new FileNotFoundException(
+				"Country snapshot was not found.",
+				snapshotPath);
+		}
 
-    protected override async Task<string> ReadSourceAsync(
-        CancellationToken cancellationToken)
-    {
-        var snapshotPath = Path.GetFullPath(
-            Path.Combine(
-                _environment.ContentRootPath,
-                _options.CountriesPath));
+		return await File.ReadAllTextAsync(
+			snapshotPath,
+			cancellationToken);
+	}
 
-        if (!File.Exists(snapshotPath))
-        {
-            throw new FileNotFoundException(
-                "Country snapshot was not found.",
-                snapshotPath);
-        }
+	protected override IReadOnlyCollection<ImportCountriesSource> Deserialize(string source)
+	{
+		return JsonSerializer.Deserialize<List<ImportCountriesSource>>(source, JsonOptions)
+			?? throw new InvalidOperationException(
+				"Country snapshot contains no valid JSON data.");
+	}
 
-        return await File.ReadAllTextAsync(
-            snapshotPath,
-            cancellationToken);
-    }
+	protected override void Validate(
+		IReadOnlyCollection<ImportCountriesSource> records)
+	{
+		if (records.Count == 0)
+		{
+			throw new InvalidOperationException(
+				"Country snapshot contains no records.");
+		}
 
-    protected override IReadOnlyCollection<ImportCountriesSource> Deserialize(string source)
-    {
-        return JsonSerializer.Deserialize<List<ImportCountriesSource>>(
-                source,
-                JsonOptions)
-            ?? throw new InvalidOperationException(
-                "Country snapshot contains no valid JSON data.");
-    }
+		if (records.Any(x =>
+			string.IsNullOrWhiteSpace(x.M49Code.ToString()) ||
+			string.IsNullOrWhiteSpace(x.Alpha2) ||
+			string.IsNullOrWhiteSpace(x.Alpha3) ||
+			string.IsNullOrWhiteSpace(x.Name) ||
+			string.IsNullOrWhiteSpace(x.NameArabic)))
+		{
+			throw new InvalidOperationException(
+				"Country snapshot contains records with missing required fields.");
+		}
 
-    protected override void Validate(
-        IReadOnlyCollection<ImportCountriesSource> records)
-    {
-        if (records.Count == 0)
-        {
-            throw new InvalidOperationException(
-                "Country snapshot contains no records.");
-        }
+		if (records.GroupBy(x => x.M49Code).Any(x => x.Count() > 1))
+		{
+			throw new InvalidOperationException(
+				"Country snapshot contains duplicate M49 codes.");
+		}
 
-        if (records.Any(x =>
-            string.IsNullOrWhiteSpace(x.M49Code.ToString()) ||
-            string.IsNullOrWhiteSpace(x.Alpha2) ||
-            string.IsNullOrWhiteSpace(x.Alpha3) ||
-            string.IsNullOrWhiteSpace(x.Name) ||
-            string.IsNullOrWhiteSpace(x.NameArabic)))
-        {
-            throw new InvalidOperationException(
-                "Country snapshot contains records with missing required fields.");
-        }
+		if (records
+			.GroupBy(x => x.Alpha2, StringComparer.OrdinalIgnoreCase)
+			.Any(x => x.Count() > 1))
+		{
+			throw new InvalidOperationException(
+				"Country snapshot contains duplicate ISO alpha-2 codes.");
+		}
 
-        if (records.GroupBy(x => x.M49Code).Any(x => x.Count() > 1))
-        {
-            throw new InvalidOperationException(
-                "Country snapshot contains duplicate M49 codes.");
-        }
+		if (records
+			.GroupBy(x => x.Alpha3, StringComparer.OrdinalIgnoreCase)
+			.Any(x => x.Count() > 1))
+		{
+			throw new InvalidOperationException(
+				"Country snapshot contains duplicate ISO alpha-3 codes.");
+		}
+	}
 
-        if (records
-            .GroupBy(x => x.Alpha2, StringComparer.OrdinalIgnoreCase)
-            .Any(x => x.Count() > 1))
-        {
-            throw new InvalidOperationException(
-                "Country snapshot contains duplicate ISO alpha-2 codes.");
-        }
+	protected override IReadOnlyCollection<Country> Map(
+		IReadOnlyCollection<ImportCountriesSource> records)
+	{
+		return records
+			.Select(x => new Country
+			{
+				M49Code = x.M49Code.ToString("D3"),
+				Alpha2Code = x.Alpha2.ToUpperInvariant(),
+				Alpha3Code = x.Alpha3.ToUpperInvariant(),
+				Name = x.Name,
+				NameArabic = x.NameArabic,
+				IsActive = true
+			})
+			.ToList();
+	}
 
-        if (records
-            .GroupBy(x => x.Alpha3, StringComparer.OrdinalIgnoreCase)
-            .Any(x => x.Count() > 1))
-        {
-            throw new InvalidOperationException(
-                "Country snapshot contains duplicate ISO alpha-3 codes.");
-        }
-    }
+	protected override async Task<PersistResult> PersistAsync(
+		IReadOnlyCollection<Country> entities,
+		CancellationToken cancellationToken)
+	{
+		var processedCount = entities.Count;
+		var importedCount = 0;
+		var updatedCount = 0;
+		var skippedCount = 0;
+		var duration = TimeSpan.Zero;
 
-    protected override IReadOnlyCollection<Country> Map(
-        IReadOnlyCollection<ImportCountriesSource> records)
-    {
-        return records
-            .Select(x => new Country
-            {
-                M49Code = x.M49Code.ToString("D3"),
-                Alpha2Code = x.Alpha2.ToUpperInvariant(),
-                Alpha3Code = x.Alpha3.ToUpperInvariant(),
-                Name = x.Name,
-                NameArabic = x.NameArabic,
-                IsActive = true
-            })
-            .ToList();
-    }
+		var existingCountries = await dbContext.Countries
+			.ToDictionaryAsync(
+				x => x.M49Code,
+				cancellationToken);
 
-    protected override async Task<PersistResult> PersistAsync(
-        IReadOnlyCollection<Country> entities,
-        CancellationToken cancellationToken)
-    {
-        var processedCount = entities.Count;
-        var importedCount = 0;
-        var updatedCount = 0;
-        var skippedCount = 0;
-        var duration = TimeSpan.Zero;
+		foreach (var entity in entities)
+		{
+			if (!existingCountries.TryGetValue(entity.M49Code, out var existing))
+			{
+				dbContext.Countries.Add(entity);
 
-        var existingCountries = await _dbContext.Countries
-            .ToDictionaryAsync(
-                x => x.M49Code,
-                cancellationToken);
+				importedCount++;
 
-        foreach (var entity in entities)
-        {
-            if (!existingCountries.TryGetValue(entity.M49Code, out var existing))
-            {
-                _dbContext.Countries.Add(entity);
+				continue;
+			}
 
-                importedCount++;
+			if (existing is null)
+			{
+				dbContext.Countries.Add(entity);
 
-                continue;
-            }
+				importedCount++;
 
-            if (existing is null)
-            {
-                _dbContext.Countries.Add(entity);
+				continue;
+			}
 
-                importedCount++;
+			if (HasChanges(existing, entity))
+			{
+				Update(existing, entity);
 
-                continue;
-            }
+				updatedCount++;
 
-            if (HasChanges(existing, entity))
-            {
-                Update(existing, entity);
+				continue;
+			}
 
-                updatedCount++;
+			skippedCount++;
+		}
 
-                continue;
-            }
+		await dbContext.SaveChangesAsync(cancellationToken);
 
-            skippedCount++;
-        }
+		return new PersistResult(
+			processedCount,
+			importedCount,
+			updatedCount,
+			skippedCount,
+			duration);
+	}
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+	private static void Update(Country existing, Country entity)
+	{
+		existing.Alpha2Code = entity.Alpha2Code;
+		existing.Alpha3Code = entity.Alpha3Code;
+		existing.Name = entity.Name;
+		existing.NameArabic = entity.NameArabic;
+		existing.IsActive = entity.IsActive;
+	}
 
-        return new PersistResult(
-            processedCount,
-            importedCount,
-            updatedCount,
-            skippedCount,
-            duration);
-    }
-
-    private static void Update(Country existing, Country entity)
-    {
-        existing.Alpha2Code = entity.Alpha2Code;
-        existing.Alpha3Code = entity.Alpha3Code;
-        existing.Name = entity.Name;
-        existing.NameArabic = entity.NameArabic;
-        existing.IsActive = entity.IsActive;
-    }
-
-    private static bool HasChanges(Country existing, Country entity)
-    {
-        return existing.Alpha2Code != entity.Alpha2Code
-            || existing.Alpha3Code != entity.Alpha3Code
-            || existing.Name != entity.Name
-            || existing.NameArabic != entity.NameArabic
-            || existing.IsActive != entity.IsActive;
-    }
+	private static bool HasChanges(Country existing, Country entity)
+	{
+		return existing.Alpha2Code != entity.Alpha2Code
+			|| existing.Alpha3Code != entity.Alpha3Code
+			|| existing.Name != entity.Name
+			|| existing.NameArabic != entity.NameArabic
+			|| existing.IsActive != entity.IsActive;
+	}
 }

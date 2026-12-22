@@ -1,56 +1,36 @@
-﻿using HelpDesk.Infrastructure.Services.DataIngestion.Importing.Core;
-using HelpDesk.Infrastructure.Services.DataIngestion.Importing.Importers.Countries.ImportCountries;
+﻿using HelpDesk.Infrastructure.Services.DataIngestion.Importing.Importers.Countries.ImportCountries;
 using HelpDesk.Infrastructure.Services.DataIngestion.Importing.Importers.TimeZones.ImportTimeZones;
 using HelpDesk.Shared.Interfaces;
-using Microsoft.Extensions.Options;
 
 namespace HelpDesk.Infrastructure.Extensions;
 
 public static class DataImporterExtension
 {
-    public static WebApplicationBuilder AddDataImportOptionsConfigs(
-       this WebApplicationBuilder builder)
-    {
-        builder.Services
-            .AddOptions<CountryImportOptions>()
-            .Bind(builder.Configuration.GetSection("DataImport"))
-            .ValidateOnStart();
+	public static WebApplicationBuilder AddDataImportOptionsConfigs(
+	   this WebApplicationBuilder builder)
+	{
+		return builder;
+	}
 
-        builder.Services
-            .AddOptions<TimeZonesImportOptions>()
-            .Bind(builder.Configuration.GetSection("DataImport"))
-            .ValidateOnStart();
+	public static WebApplicationBuilder AddDataImportOptions(
+		this WebApplicationBuilder builder)
+	{
+		builder.AddDataImportOptionsConfigs();
 
-        return builder;
-    }
+		return builder;
+	}
 
-    public static WebApplicationBuilder AddDataImportOptions(
-        this WebApplicationBuilder builder)
-    {
-        builder.AddDataImportOptionsConfigs();
+	public static WebApplicationBuilder AddDataImporters(
+		this WebApplicationBuilder builder)
+	{
+		builder.AddDataImportOptions();
 
-        builder.Services.AddSingleton<
-            IValidateOptions<CountryImportOptions>,
-            CountryOptionsValidator>();
+		// Register CountryImporter as a scoped service
+		builder.Services.AddScoped<ICountryImporter, CountryImporter>();
 
-        builder.Services.AddSingleton<
-            IValidateOptions<TimeZonesImportOptions>,
-            TimeZonesOptionsValidator>();
+		// Register TimeZonesImporter as a scoped service
+		builder.Services.AddScoped<ITimeZonesImporter, TimeZonesImporter>();
 
-        return builder;
-    }
-
-    public static WebApplicationBuilder AddDataImporters(
-        this WebApplicationBuilder builder)
-    {
-        builder.AddDataImportOptions();
-
-        // Register CountryImporter as a scoped service
-        builder.Services.AddScoped<ICountryImporter, CountryImporter>();
-
-        // Register TimeZonesImporter as a scoped service
-        builder.Services.AddScoped<ITimeZonesImporter, TimeZonesImporter>();
-
-        return builder;
-    }
+		return builder;
+	}
 }

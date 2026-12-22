@@ -1,4 +1,4 @@
-﻿namespace HelpDesk.Infrastructure.Services.DataIngestion.Importing.Importers.TimeZones.data;
+﻿namespace HelpDesk.Infrastructure.Services.DataIngestion.Importing.Importers.TimeZones.ImportTimeZones;
 
 public static class ReleaseList
 {

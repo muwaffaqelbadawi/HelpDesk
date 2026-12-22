@@ -28,6 +28,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      Storage__RootPath: /app
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
       ForwardedHeaders__TrustProxy: "true"
@@ -37,8 +38,6 @@ services:
       Kestrel__Certificates__Default__Pem: /app/dev_certificate/cert.pem
       Kestrel__Certificates__Default__Key: /app/dev_certificate/cert.key
       Jwt__Key: ${Jwt__Key:?Jwt__Key must be configured}
-      DataImport__CountriesPath: import-data/countries.json
-      DataImport__TimeZonesPath: import-data/timezone-names.json
     healthcheck:
       test:
         [
@@ -55,9 +54,10 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - D:/HelpDesk/docker_data/Attachments:/app/App_Data/Attachments
       - D:/HelpDesk/dev_certificate:/app/dev_certificate:ro
-      - D:/HelpDesk/import-data:/app/import-data:ro
+      - D:/HelpDesk/import_data:/app/import_data:ro
+      - D:/HelpDesk/app_data/attachments:/app/app_data/attachments:rw
+      - D:/HelpDesk/email_templates:/app/email_templates:ro
     restart: unless-stopped
 
   frontend:

@@ -2,5 +2,5 @@
 
 public sealed class AttachmentStorageOptions
 {
-    public string RootPath { get; set; } = null!;
+    public string Directory { get; set; } = null!;
 }
