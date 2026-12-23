@@ -35,8 +35,8 @@ services:
       ForwardedHeaders__KnownProxy: 172.18.0.7
       ConnectionStrings__Redis: ${ConnectionStrings__Redis:-redis:6379}
       ConnectionStrings__AppDBConnection: "Server=sqlserver,1433;Database=HelpDesk;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
-      Kestrel__Certificates__Default__Pem: /app/dev_certificate/cert.pem
-      Kestrel__Certificates__Default__Key: /app/dev_certificate/cert.key
+      Kestrel__Certificates__Default__Pem: /app/internal_pki/helpdesk-api.crt.pem
+      Kestrel__Certificates__Default__Key: /app/internal_pki/helpdesk-api.key.pem
       Jwt__Key: ${Jwt__Key:?Jwt__Key must be configured}
     healthcheck:
       test:
@@ -58,6 +58,8 @@ services:
       - D:/HelpDesk/import_data:/app/import_data:ro
       - D:/HelpDesk/app_data/attachments:/app/app_data/attachments:rw
       - D:/HelpDesk/email_templates:/app/email_templates:ro
+      - D:/HelpDesk/internal_pki/helpdesk-api.crt.pem:/app/internal_pki/helpdesk-api.crt.pem:ro
+      - D:/HelpDesk/internal_pki/helpdesk-api.key.pem:/app/internal_pki/helpdesk-api.key.pem:ro
     restart: unless-stopped
 
   frontend:
@@ -110,7 +112,8 @@ services:
     volumes:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./dev_certificate/cert.pem:/etc/nginx/certs/fullchain.pem:ro
-      - ./dev_certificate/cert.key:/etc/nginx/certs/privkey.pem:ro
+      - ./dev_certificate/key.pem:/etc/nginx/certs/privkey.pem:ro
+      - D:/HelpDesk/internal_pki/ca/internal-ca.crt.pem:/etc/nginx/certs/internal-ca.crt.pem:ro
     healthcheck:
       test:
         [

@@ -6,8 +6,6 @@ WORKDIR /src
 COPY global.json ./
 COPY src/backend/Directory.Build.props ./src/backend/
 COPY src/backend/Directory.Packages.props ./src/backend/
-COPY ["src/backend/Solution Items/Directory.Build.props", "src/backend/Solution Items/"]
-COPY ["src/backend/Solution Items/Directory.Packages.props", "src/backend/Solution Items/"]
 COPY src/backend/HelpDesk.slnx ./src/backend/
 COPY src/backend/HelpDesk.Api/HelpDesk.Api.csproj ./src/backend/HelpDesk.Api/
 COPY src/backend/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj ./src/backend/HelpDesk.Tests.Unit/
@@ -18,16 +16,16 @@ RUN dotnet restore src/backend/HelpDesk.slnx
 COPY src/backend/ ./src/backend/
 
 RUN dotnet build src/backend/HelpDesk.slnx \
-    --configuration Release \
-    --no-restore
+	--configuration Release \
+	--no-restore
 
 # Unit tests run during the deployment image build and gate publishing.
 FROM build AS unit-tests
 
 RUN dotnet test src/backend/HelpDesk.Tests.Unit/HelpDesk.Tests.Unit.csproj \
-    --configuration Release \
-    --no-build \
-    --no-restore
+	--configuration Release \
+	--no-build \
+	--no-restore
 
 # Run unit tests on demand in a container.
 FROM build AS tests
@@ -43,28 +41,29 @@ ENTRYPOINT ["dotnet", "test", "src/backend/HelpDesk.Tests.Integration/HelpDesk.T
 FROM unit-tests AS publish
 
 RUN dotnet publish src/backend/HelpDesk.Api/HelpDesk.Api.csproj \
-    --configuration Release \
-    --output /app/publish \
-    --no-build \
-    --no-restore
+	--configuration Release \
+	--output /app/publish \
+	--no-build \
+	--no-restore
 
 # Keep the runtime image free of the SDK and test artifacts.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 WORKDIR /app
 
-ENV ASPNETCORE_HTTP_PORTS=8080
+# ENV ASPNETCORE_ENVIRONMENT=Development
+# ENV ASPNETCORE_HTTP_PORTS=8080
 
 EXPOSE 8080
 
 COPY --from=publish /app/publish/ ./
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+	&& apt-get install -y --no-install-recommends curl \
+	&& rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /app/Logs \
-    && chown "$APP_UID:$APP_UID" /app/Logs
+	&& chown "$APP_UID:$APP_UID" /app/Logs
 
 USER $APP_UID
 

@@ -458,6 +458,8 @@ src/frontend/HelpDesk.Client/yarn-debug.log*
 src/frontend/HelpDesk.Client/yarn-error.log*
 
 # Local development certificates
+internal_pki
+internal_pki/ca
 dev_certificate/
 *.pfx
 *.pem

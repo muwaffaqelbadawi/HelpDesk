@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography.X509Certificates;
+﻿using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 
 namespace HelpDesk.Infrastructure.Extensions;
 
@@ -42,7 +43,9 @@ public static class KestrelServicesExtension
             throw new FileNotFoundException("Certificate key was not found." + fullKeyPath);
         }
 
-        var tempCert = X509Certificate2.CreateFromPemFile(certificatePath, fullKeyPath);
+        var tempCert = X509Certificate2.CreateFromPemFile(
+            certificatePath,
+            fullKeyPath);
 
         byte[] pfxBytes = tempCert.Export(X509ContentType.Pfx);
 
@@ -55,9 +58,15 @@ public static class KestrelServicesExtension
 
         builder.WebHost.ConfigureKestrel(options =>
         {
-            options.ConfigureHttpsDefaults(https =>
+            options.ListenAnyIP(8080);
+
+            options.ListenAnyIP(8443, listen =>
             {
-                https.ServerCertificate = cert;
+                listen.UseHttps(https =>
+                {
+                    https.ServerCertificate = cert;
+                    https.SslProtocols = SslProtocols.Tls13;
+                });
             });
         });
 

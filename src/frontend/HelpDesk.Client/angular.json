@@ -110,7 +110,7 @@
           "options": {
             "ssl": true,
             "sslCert": "../../../dev_certificate/cert.pem",
-            "sslKey": "../../../dev_certificate/cert.key"
+            "sslKey": "../../../dev_certificate/key.pem"
           },
           "configurations": {
             "production": {
