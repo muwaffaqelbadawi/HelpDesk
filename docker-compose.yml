@@ -30,8 +30,9 @@ services:
     environment:
       Storage__RootPath: /app
       ASPNETCORE_ENVIRONMENT: Development
+      Kestrel__UseAnyIP: true
       ASPNETCORE_HTTP_PORTS: "8080"
-      ForwardedHeaders__TrustProxy: "true"
+      ForwardedHeaders__TrustProxy: true
       ForwardedHeaders__KnownProxy: 172.18.0.7
       ConnectionStrings__Redis: ${ConnectionStrings__Redis:-redis:6379}
       ConnectionStrings__AppDBConnection: "Server=sqlserver,1433;Database=HelpDesk;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"

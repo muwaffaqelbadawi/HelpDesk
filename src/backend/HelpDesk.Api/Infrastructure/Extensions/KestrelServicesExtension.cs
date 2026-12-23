@@ -56,19 +56,25 @@ public static class KestrelServicesExtension
             password: null,
             X509KeyStorageFlags.DefaultKeySet);
 
-        builder.WebHost.ConfigureKestrel(options =>
-        {
-            options.ListenAnyIP(8080);
+        var useAnyIP = builder.Configuration.GetValue<bool>(
+            "Kestrel:UseAnyIP");
 
-            options.ListenAnyIP(8443, listen =>
+        if (useAnyIP)
+        {
+            builder.WebHost.ConfigureKestrel(options =>
             {
-                listen.UseHttps(https =>
+                options.ListenLocalhost(8080);
+
+                options.ListenAnyIP(8443, listen =>
                 {
-                    https.ServerCertificate = cert;
-                    https.SslProtocols = SslProtocols.Tls13;
+                    listen.UseHttps(https =>
+                    {
+                        https.ServerCertificate = cert;
+                        https.SslProtocols = SslProtocols.Tls13;
+                    });
                 });
             });
-        });
+        }
 
         return builder;
     }

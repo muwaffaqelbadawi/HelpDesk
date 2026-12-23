@@ -4,8 +4,6 @@ root = true
 [*]
 end_of_line = lf
 insert_final_newline = true
-indent_style = tab
-indent_size = 2
 
 [*.cs]
 indent_style = space
@@ -181,9 +179,6 @@ csharp_space_between_square_brackets = false
 # Wrapping preferences
 csharp_preserve_single_line_blocks = true
 csharp_preserve_single_line_statements = true
-
-#### Naming styles ####
-[*.{cs,vb}]
 
 # Naming rules
 
