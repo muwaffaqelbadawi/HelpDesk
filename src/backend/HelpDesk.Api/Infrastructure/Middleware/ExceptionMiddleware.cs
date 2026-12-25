@@ -8,7 +8,9 @@ namespace HelpDesk.Infrastructure.Middleware;
 
 public sealed class ExceptionMiddleware(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(
+        HttpContext context,
+        ILogger<ExceptionMiddleware> logger)
     {
         try
         {
@@ -16,6 +18,11 @@ public sealed class ExceptionMiddleware(RequestDelegate next)
         }
         catch (Exception ex)
         {
+            logger.LogError(
+                ex,
+                "An unhandled exception occurred while processing the request.");
+
+
             context.Response.StatusCode = ex switch
             {
                 ValidationException => StatusCodes.Status400BadRequest,

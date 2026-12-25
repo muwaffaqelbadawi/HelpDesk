@@ -16,9 +16,13 @@ namespace HelpDesk.Presentation.Controllers.SupperAdmin;
 public sealed class TicketController(IDateTimeService dateTimeService) : ControllerBase
 {
     // Role: "SuperAdmin"
+    // Module: "Tickets"
 
-    // GetAll
-    [HttpGet("summary")]
+
+
+    // Retrieve all tickets (Ticket summary - dashboard):
+    // GET api/admin/tickets
+    [HttpGet]
     [Authorize(Policy = "Permission:Tickets.Get")]
     [ProducesResponseType<ApiResponse<TicketSummaryResponse>>(
         statusCode: StatusCodes.Status200OK,
@@ -30,7 +34,9 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     {
         var query = new TicketSummaryQuery();
 
-        var result = await handler.HandleAsync(query, cancellationToken);
+        var result = await handler.HandleAsync(
+            query,
+            cancellationToken);
 
         return Ok(new ApiResponse<TicketSummaryResponse>(
             message: ApiMessages.TicketSummary,

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
-import { Button, ButtonLabel } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../../core/auth/services/auth.service';
@@ -15,8 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
     Card,
     InputText,
     ReactiveFormsModule,
-    Button,
-    ButtonLabel,
+    ButtonDirective,
     Message,
     TranslatePipe,
   ],
@@ -41,30 +40,31 @@ export class LoginComponent {
       return;
     }
 
-    const { username, password, staySignedIn } = this.loginForm.getRawValue();
+    const request = {
+      username: this.username.value,
+      password: this.password.value,
+      staySignedIn: this.loginForm.controls.staySignedIn.value
+    };
 
-    this.authService
-      .login({
-        username,
-        password,
-        staySignedIn
-      })
-      .subscribe({
-        next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
+    this.authService.login(request).subscribe({
+      next: () => {
+        this.authState.refreshSession(this.authService).subscribe({
+          next: () => {
+            if (this.authState.isAuthenticated()) {
+              this.redirectService.redirect();
+            }
+          },
 
-          if (!response.data?.userAccountData) {
-            throw new Error('Login response did not contain user account data.');
+          error: (error: unknown) => {
+            this.handleHydrationError(error);
           }
+        });
+      },
 
-          this.authState.setSession(response.data.userAccountData);
-          this.redirectService.redirect();
-        },
-
-        error: (error: unknown) => this.handleLoginError(error)
-      });
+      error: (error: unknown) => {
+        this.handleLoginError(error);
+      }
+    });
   }
 
   get username() {
@@ -100,6 +100,15 @@ export class LoginComponent {
   }
 
   loginError = signal<string | null>(null);
+
+  private handleHydrationError(error: unknown): void {
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      this.loginError.set('Unable to retrieve your account information. Please try again.');
+      return;
+    }
+
+    this.loginError.set('Login succeeded, but your session could not be initialized.');
+  }
 
   private handleLoginError(error: unknown): void {
     if (error instanceof HttpErrorResponse && error.status === 401) {

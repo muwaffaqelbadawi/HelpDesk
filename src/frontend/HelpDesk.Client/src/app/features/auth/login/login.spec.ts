@@ -9,37 +9,27 @@ import { provideTranslateService } from '@ngx-translate/core';
 
 describe('LoginComponent', () => {
     let login: Mock;
-    let setSession: Mock;
+    let refreshSession: Mock;
+    let isAuthenticated: Mock;
     let redirect: Mock;
     let component: LoginComponent;
 
     const response = {
         time: '2024-06-01T12:00:00Z',
         message: 'User logged in successfully.',
-        data: {
-            userAccountData: {
-                userId: 'user-id',
-                userName: 'person',
-                email: 'person@example.com',
-                rowVersion: null,
-                mustResetPassword: false,
-                roles: [],
-                employee: null,
-            }
-        }
     };
 
     beforeEach(async () => {
         login = vi.fn().mockReturnValue(of(response));
-
-        setSession = vi.fn();
+        refreshSession = vi.fn().mockReturnValue(of(undefined));
+        isAuthenticated = vi.fn().mockReturnValue(true);
         redirect = vi.fn();
 
         await TestBed.configureTestingModule({
             imports: [LoginComponent],
             providers: [
                 { provide: AuthService, useValue: { login } },
-                { provide: AuthStateService, useValue: { setSession } },
+                { provide: AuthStateService, useValue: { refreshSession, isAuthenticated } },
                 { provide: RedirectService, useValue: { redirect } },
                 provideTranslateService(),
             ],
@@ -48,17 +38,7 @@ describe('LoginComponent', () => {
         component = TestBed.createComponent(LoginComponent).componentInstance;
     });
 
-    it('submits credentials, stores the session, and redirects after login', () => {
-        const userAccountData = {
-            userId: 'user-id',
-            userName: 'person',
-            email: 'person@example.com',
-            rowVersion: null,
-            mustResetPassword: false,
-            roles: [],
-            employee: null,
-        };
-
+    it('submits credentials, refreshes the session, and redirects after login', () => {
         component.loginForm.setValue({
             username: 'person@example.com',
             password: 'correct-password',
@@ -68,14 +48,18 @@ describe('LoginComponent', () => {
         component.onSubmit();
 
         expect(login).toHaveBeenCalledTimes(1);
-
         expect(login).toHaveBeenCalledWith({
             username: 'person@example.com',
             password: 'correct-password',
             staySignedIn: false,
         });
-        expect(setSession).toHaveBeenCalledTimes(1);
-        expect(setSession).toHaveBeenCalledWith(userAccountData);
+
+        expect(refreshSession).toHaveBeenCalledTimes(1);
+        expect(refreshSession).toHaveBeenCalledWith(
+            TestBed.inject(AuthService)
+        );
+
+        expect(isAuthenticated).toHaveBeenCalled();
         expect(redirect).toHaveBeenCalledTimes(1);
         expect(redirect).toHaveBeenCalledWith();
     });

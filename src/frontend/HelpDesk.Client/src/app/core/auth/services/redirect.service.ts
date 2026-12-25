@@ -10,41 +10,29 @@ export class RedirectService {
   private readonly router = inject(Router);
 
   redirect(): void {
-    const session = this.authState.session();
+    const authenticatedUser = this.authState.session()?.authUserData;
 
-    const user = session?.userAccountData;
-
-    // check user availability
-    // and authentication state
-    if (!user) return;
-
-    // Logout the user scenario
-    if (user == null) {
+    if (!authenticatedUser) {
       this.router.navigate(['/auth/login']);
       return;
     }
 
-    // First login
-    if (user.mustResetPassword) {
+    if (authenticatedUser == null) {
+      this.router.navigate(['/auth/login']);
+      return;
+    }
+
+    if (authenticatedUser.mustResetPassword) {
       this.router.navigate(['/auth/change-password']);
       return;
     }
 
-    if (user.roles.includes('SuperAdmin')) {
+    if (authenticatedUser.roles.includes('SuperAdmin') || authenticatedUser.roles.includes('Admin')) {
       this.router.navigate(['/dashboard']);
       return;
     }
 
-    if (user.roles.includes('Admin')) {
-      this.router.navigate(['/dashboard']);
-      return;
-    }
-
-    if (user.roles.includes('Agent')) {
-      this.router.navigate(['/home']);
-    }
-
-    if (user.roles.includes('Support')) {
+    if (authenticatedUser.roles.includes('Agent') || authenticatedUser.roles.includes('Support')) {
       this.router.navigate(['/home']);
     }
   }

@@ -22,7 +22,10 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     // Role: "SuperAdmin"
     // Module: "Auth"
 
-    // Change Password
+
+
+    // Change user password
+    // GET api/admin/auth/users/{userId}/change-password
     [HttpPost("users/{userId:guid}/change-password")]
     [Authorize(Policy = ApiPolicies.ChangePassword)]
 
@@ -70,7 +73,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
            time: dateTimeService));
     }
 
-    // ResetPassword
+    // Reset user password
+    // GET api/admin/auth/users/{userId}/reset-password
     [HttpPost("users/{userId:guid}/reset-password")]
     [Authorize(Policy = ApiPolicies.ResetPassword)]
 
@@ -111,8 +115,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             time: dateTimeService));
     }
 
-    // Roles
-    // AssignRole
+    // Assign role to user
+    // POST api/admin/auth/users/{userId}/roles
     [Authorize(Policy = ApiPolicies.AssignRole)]
     [HttpPost("users/{userId:guid}/roles")]
 
@@ -153,8 +157,9 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             time: dateTimeService));
     }
 
-    // Roles
-    // Get user roles
+
+    // Retrieve user roles
+    // GET api/admin/auth/users/{userId}/roles
     [HttpGet("users/{userId:guid}/roles")]
     [Authorize(Policy = ApiPolicies.GetUserRoles)]
 
@@ -193,8 +198,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             data: result));
     }
 
-    // Roles
     // Update user role
+    // PUT api/admin/auth/users/{userId}/roles
     [Authorize(Policy = ApiPolicies.UpdateUserRole)]
     [HttpPut("users/{userId:guid}/roles")]
 
@@ -236,8 +241,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             data: result));
     }
 
-    // Roles
     // Remove user role
+    // DELETE api/admin/auth/users/{userId}/roles
     [Authorize(Policy = ApiPolicies.RemoveUserRole)]
     [HttpDelete("users/{userId:guid}/roles")]
 
@@ -275,8 +280,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         return NoContent();
     }
 
-    // Modules
-    // Get user modules
+    // Retrieve user modules:
+    // GET api/admin/auth/users/{userId}/modules
     [HttpGet("users/{userId:guid}/modules")]
     [Authorize(Policy = ApiPolicies.GetUserModules)]
 
@@ -313,8 +318,8 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             data: result));
     }
 
-    // Permissions
-    // Get user permissions
+    // Retrieve user permissions
+    // GET api/admin/auth/users/{userId}/permissions
     [HttpGet("users/{userId:guid}/permissions")]
     [Authorize(Policy = ApiPolicies.GetUserPermissions)]
 

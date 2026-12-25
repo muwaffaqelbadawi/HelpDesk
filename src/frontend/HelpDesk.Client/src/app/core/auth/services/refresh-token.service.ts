@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, finalize, map, shareReplay } from 'rxjs';
+import { Observable, finalize, shareReplay } from 'rxjs';
 import { AuthService } from './auth.service';
-import { RefreshTokenResponse } from '../../../features/auth/refresh-token/refresh-token-response';
 import { ApiResponse } from '../../business/model/api-response';
 
 @Injectable({
@@ -10,22 +9,15 @@ import { ApiResponse } from '../../business/model/api-response';
 export class TokenRefreshService {
   private readonly authService = inject(AuthService);
 
-  private refreshRequest$: Observable<RefreshTokenResponse> | null = null;
+  private refreshRequest$: Observable<ApiResponse> | null = null;
 
-  refresh(): Observable<RefreshTokenResponse> {
+  refresh(): Observable<ApiResponse> {
     if (!this.refreshRequest$) {
       this.refreshRequest$ = this.authService.refreshToken().pipe(
-        map((response: ApiResponse<RefreshTokenResponse>) => {
-          if (!response.data) {
-            throw new Error('Token refresh returned no response data.');
-          }
-
-          return response.data;
-        }),
-        shareReplay(1),
         finalize(() => {
           this.refreshRequest$ = null;
         }),
+        shareReplay(1),
       );
     }
 

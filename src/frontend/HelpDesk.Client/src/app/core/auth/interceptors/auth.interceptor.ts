@@ -26,7 +26,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      return tokenRefreshService.refresh().pipe(switchMap(() => next(request)));
+      return tokenRefreshService.refresh().pipe(
+        switchMap(() => next(request))
+      );
     }),
   );
 };

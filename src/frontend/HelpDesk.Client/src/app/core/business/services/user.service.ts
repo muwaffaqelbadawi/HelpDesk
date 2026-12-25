@@ -1,6 +1,6 @@
 import { CreateUserAccountRequest } from "@/features/users/create/create-user-account-request";
 import { CreateUserAccountResponse } from "@/features/users/create/create-user-account-response";
-import { ApiResponse } from "@/core/business/model/api-response";
+import { ApiResponseWithData } from "@/core/business/model/api-response";
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { Observable } from "rxjs";
@@ -19,8 +19,8 @@ export class UserService {
 
   getAllUsers(
     queryParameters: QueryParameters,
-  ): Observable<ApiResponse<GetAllUsersResponse>> {
-    return this.http.get<ApiResponse<GetAllUsersResponse>>(
+  ): Observable<ApiResponseWithData<GetAllUsersResponse>> {
+    return this.http.get<ApiResponseWithData<GetAllUsersResponse>>(
       `${environment.apiUrl}/users`,
       {
         params: {
@@ -30,23 +30,22 @@ export class UserService {
     )
   }
 
-  getCurrentUser(): Observable<ApiResponse<GetMyAccountResponse>> {
-    return this.http.get<ApiResponse<GetMyAccountResponse>>(
+  getCurrentUser(): Observable<ApiResponseWithData<GetMyAccountResponse>> {
+    return this.http.get<ApiResponseWithData<GetMyAccountResponse>>(
       `${environment.apiUrl}/users/me`,
     );
   }
 
   getByIdUser(query: GetByIdUserQuery)
-    : Observable<ApiResponse<GetByIdUserResponse>> {
-    return this.http.post<ApiResponse<GetByIdUserResponse>>(
-      `${environment.apiUrl}admin/users/${query.userId}`,
-      query,
+    : Observable<ApiResponseWithData<GetByIdUserResponse>> {
+    return this.http.get<ApiResponseWithData<GetByIdUserResponse>>(
+      `${environment.apiUrl}/admin/users/${query.userId}`,
     );
   }
 
   createUserAccount(request: CreateUserAccountRequest)
-    : Observable<ApiResponse<CreateUserAccountResponse>> {
-    return this.http.post<ApiResponse<CreateUserAccountResponse>>(
+    : Observable<ApiResponseWithData<CreateUserAccountResponse>> {
+    return this.http.post<ApiResponseWithData<CreateUserAccountResponse>>(
       `${environment.apiUrl}/admin/users`,
       request,
     );

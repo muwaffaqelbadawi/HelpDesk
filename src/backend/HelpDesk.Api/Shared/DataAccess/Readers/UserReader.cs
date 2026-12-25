@@ -15,6 +15,17 @@ public sealed class UserReader(
     AppDbContext dbContext)
         : IUserReader
 {
+    // Authenticted user
+    public Task<AuthUserData> GetAuthenticatedUserAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return dbContext.Users
+            .Where(user => user.Id == userId)
+            .SelectAuthenticatedUser()
+            .SingleAsync(cancellationToken);
+    }
+
     // MustResetPassword flag
     public Task<bool> GetMustResetPasswordAsync(
         Guid userId,
@@ -126,6 +137,20 @@ public sealed class UserReader(
                 user => user.Id == userId && user.Employee != null,
                 cancellationToken);
     }
+
+    public async Task<IReadOnlyCollection<string>> GetUserRoleAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        return await dbContext.UserRoles
+            .Where(ur => ur.UserId == userId)
+            .Select(ur => ur.Role.Name ?? string.Empty)
+            .ToListAsync(cancellationToken);
+    }
+
+
+
+
 
     // ----- Seeders -----
 

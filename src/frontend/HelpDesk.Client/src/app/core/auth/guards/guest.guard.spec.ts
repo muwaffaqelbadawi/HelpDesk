@@ -5,28 +5,26 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { UserAccountData } from '../../business/model/user-account-data';
 import { authInterceptor } from '../interceptors/auth.interceptor';
 import { AuthStateService } from '../services/auth-state.service';
 import { RedirectService } from '../services/redirect.service';
 import { guestGuard } from './guest.guard';
 import { routes } from '../../../app.routes';
+import { AuthUserData } from '../services/auth-user-data';
 
 describe('guestGuard', () => {
-    const user: UserAccountData = {
-        userId: 'user-id',
-        userName: 'user',
-        email: 'user@example.com',
-        rowVersion: null,
+    const authUserData: AuthUserData = {
         mustResetPassword: false,
-        roles: ['User'],
-        employee: null,
+        roles: ['SuperAdmin'],
     };
+
     let authState: AuthStateService;
     let httpTestingController: HttpTestingController;
     let redirect: Mock;
 
     const executeGuard = () => TestBed.runInInjectionContext(() => guestGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
+
+
 
     beforeEach(() => {
         redirect = vi.fn();
@@ -57,17 +55,17 @@ describe('guestGuard', () => {
 
         expect(executeGuard()).toBe(true);
         expect(redirect).not.toHaveBeenCalled();
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 
     it('reuses hydrated authenticated state and delegates the destination', () => {
-        authState.setSession(user);
+        authState.setSession(authUserData);
 
         expect(executeGuard()).toBe(false);
         expect(redirect).toHaveBeenCalledTimes(1);
         expect(redirect).toHaveBeenCalledWith();
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 
@@ -76,13 +74,12 @@ describe('guestGuard', () => {
         expect(isObservable(result)).toBe(true);
         if (!isObservable(result)) {
             expect.fail('Expected the guest guard to wait for session hydration.');
-            return;
         }
         const guardResult = firstValueFrom(result);
 
-        const currentUserRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
-        expect(currentUserRequest.request.method).toBe('GET');
-        currentUserRequest.flush({}, { status: 401, statusText: 'Unauthorized' });
+        const authenticatedUserRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/me`);
+        expect(authenticatedUserRequest.request.method).toBe('GET');
+        authenticatedUserRequest.flush({}, { status: 401, statusText: 'Unauthorized' });
 
         const refreshRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/refresh-token`);
         expect(refreshRequest.request.method).toBe('POST');
@@ -92,7 +89,7 @@ describe('guestGuard', () => {
         expect(authState.isHydrated()).toBe(true);
         expect(authState.isAuthenticated()).toBe(false);
         expect(redirect).not.toHaveBeenCalled();
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 
@@ -101,37 +98,49 @@ describe('guestGuard', () => {
         expect(isObservable(result)).toBe(true);
         if (!isObservable(result)) {
             expect.fail('Expected the guest guard to wait for session hydration.');
-            return;
         }
 
         const guardResult = firstValueFrom(result);
         const requests: string[] = [];
-        const currentUserRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
-        expect(currentUserRequest.request.method).toBe('GET');
-        requests.push(`${currentUserRequest.request.method} ${currentUserRequest.request.url}`);
-        currentUserRequest.flush({}, { status: 401, statusText: 'Unauthorized' });
+        const authenticatedUserRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/me`);
+        expect(authenticatedUserRequest.request.method).toBe('GET');
+        requests.push(`${authenticatedUserRequest.request.method} ${authenticatedUserRequest.request.url}`);
+        authenticatedUserRequest.flush({}, { status: 401, statusText: 'Unauthorized' });
 
         const refreshRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/refresh-token`);
         expect(refreshRequest.request.method).toBe('POST');
         requests.push(`${refreshRequest.request.method} ${refreshRequest.request.url}`);
-        refreshRequest.flush({ data: { userAccountData: user } });
+        refreshRequest.flush({
+            message: 'Token refreshed successfully',
+            time: '2026-12-25T18:00:00Z',
+        });
 
-        const retryRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
+        const retryRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/me`);
         expect(retryRequest.request.method).toBe('GET');
         requests.push(`${retryRequest.request.method} ${retryRequest.request.url}`);
-        retryRequest.flush({ data: { userAccountData: user } });
+        retryRequest.flush(
+            {
+                message: 'User logged in successfully.',
+                time: '2026-12-25T18:00:00Z',
+                data: {
+                    authUserData: authUserData,
+                },
+            },
+        );
 
         expect(await guardResult).toBe(false);
         expect(requests).toEqual([
-            `GET ${environment.apiUrl}/users/me`,
+            `GET ${environment.apiUrl}/auth/me`,
             `POST ${environment.apiUrl}/auth/refresh-token`,
-            `GET ${environment.apiUrl}/users/me`,
+            `GET ${environment.apiUrl}/auth/me`,
         ]);
         expect(authState.isAuthenticated()).toBe(true);
-        expect(authState.session()).toEqual({ userAccountData: user });
+        expect(authState.session()).toEqual({
+            authUserData,
+        });
         expect(redirect).toHaveBeenCalledTimes(1);
         expect(redirect).toHaveBeenCalledWith();
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 
@@ -140,12 +149,11 @@ describe('guestGuard', () => {
         expect(isObservable(result)).toBe(true);
         if (!isObservable(result)) {
             expect.fail('Expected the guest guard to wait for session hydration.');
-            return;
         }
         const guardResult = firstValueFrom(result);
 
         httpTestingController
-            .expectOne(`${environment.apiUrl}/users/me`)
+            .expectOne(`${environment.apiUrl}/auth/me`)
             .flush({}, { status: 401, statusText: 'Unauthorized' });
         httpTestingController
             .expectOne(`${environment.apiUrl}/auth/refresh-token`)
@@ -156,7 +164,7 @@ describe('guestGuard', () => {
         expect(authState.isAuthenticated()).toBe(false);
         expect(authState.session()).toBeNull();
         expect(redirect).not.toHaveBeenCalled();
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 });

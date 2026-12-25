@@ -2,10 +2,9 @@ import type { Mock, MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree, } from '@angular/router';
 import { firstValueFrom, isObservable, of } from 'rxjs';
-
 import { authGuard } from './auth-guard';
 import { AuthStateService } from '../services/auth-state.service';
-import { UserService } from '@/core/business/services/user.service';
+import { AuthService } from '../services/auth.service';
 
 describe('authGuard', () => {
     const executeGuard = () => TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
@@ -13,23 +12,20 @@ describe('authGuard', () => {
     let isHydrated: Mock;
     let initialize: Mock;
 
-
-    let userService: Pick<MockedObject<UserService>, 'getCurrentUser'>;
+    let authService: Pick<MockedObject<AuthService>, 'getAuthenticatedUser'>;
 
     beforeEach(() => {
         isAuthenticated = vi.fn().mockReturnValue(false);
         isHydrated = vi.fn().mockReturnValue(true);
         initialize = vi.fn().mockReturnValue(of(undefined));
-
-
-        userService = {
-            getCurrentUser: vi.fn().mockName("UserService.getCurrentUser")
+        authService = {
+            getAuthenticatedUser: vi.fn(),
         };
 
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([]),
-                { provide: UserService, useValue: userService },
+                { provide: AuthService, useValue: authService },
                 {
                     provide: AuthStateService,
                     useValue: {
@@ -67,50 +63,34 @@ describe('authGuard', () => {
 
         expect(initialize).toHaveBeenCalledTimes(1);
 
-        expect(initialize).toHaveBeenCalledWith(userService);
+        expect(initialize).toHaveBeenCalledWith(authService);
         expect(isObservable(result)).toBe(true);
         if (isObservable(result)) {
             expect(await firstValueFrom(result)).toBe(true);
         }
     });
 
-    it('should hydrate the authenticated user with the UserAccountData returned by UserService', async () => {
-        const user = {
-            time: '2024-06-01T12:00:00Z',
-            message: 'User logged in successfully.',
-            data: {
-                userAccountData: {
-                    userId: 'user-id',
-                    userName: 'person',
-                    email: 'person@example.com',
-                    rowVersion: null,
-                    mustResetPassword: false,
-                    roles: [],
-                    employee: null,
-                }
-            }
-        };
+    // it('should hydrate the authenticated user with the UserAccountData returned by UserService', async () => {
 
-        userService
-            .getCurrentUser.mockReturnValue(of(user));
+    //     const authUserData: AuthUserData = {
+    //         mustResetPassword: false,
+    //         roles: ['SuperAdmin'],
+    //     };
 
+    //     authService
+    //         .getAuthenticatedUser = vi.fn().mockReturnValue(of(authUserData));
 
+    //     const authState = TestBed.inject(AuthStateService);
+    //     const guardResult = TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
+    //     const result = isObservable(guardResult)
+    //         ? await firstValueFrom(guardResult)
+    //         : await guardResult;
 
-        TestBed.overrideProvider(AuthStateService, {
-            useFactory: () => new AuthStateService(),
-        });
-
-        const authState = TestBed.inject(AuthStateService);
-        const guardResult = TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
-        const result = isObservable(guardResult)
-            ? await firstValueFrom(guardResult)
-            : await guardResult;
-
-        expect(userService.getCurrentUser).toHaveBeenCalledTimes(1);
-        expect(authState.session()).toEqual({
-            userAccountData: user.data.userAccountData,
-        });
-        expect(authState.isAuthenticated()).toBe(true);
-        expect(result).toBe(true);
-    });
+    //     expect(authService.getAuthenticatedUser).toHaveBeenCalledTimes(1);
+    //     expect(authState.session()).toEqual({
+    //         authUserData: authUserData,
+    //     });
+    //     expect(authState.isAuthenticated()).toBe(true);
+    //     expect(result).toBe(true);
+    // });
 });

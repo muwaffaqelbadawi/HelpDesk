@@ -240,4 +240,18 @@ internal sealed class TestUserReader(ApplicationUser user) : IUserReader
     {
         throw new NotImplementedException();
     }
+
+    public Task<AuthUserData> GetAuthenticatedUserAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IReadOnlyCollection<string>> GetUserRoleAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
 }

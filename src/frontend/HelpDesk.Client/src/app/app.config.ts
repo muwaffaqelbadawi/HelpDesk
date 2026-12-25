@@ -15,7 +15,6 @@ import { definePreset } from '@primeuix/themes';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth/interceptors/auth.interceptor';
 import { AuthStateService } from './core/auth/services/auth-state.service';
-import { UserService } from './core/business/services/user.service';
 import AuraBase from '@primeuix/themes/aura/base';
 import AuraButton from '@primeuix/themes/aura/button';
 import AuraCard from '@primeuix/themes/aura/card';
@@ -23,6 +22,8 @@ import AuraInputText from '@primeuix/themes/aura/inputtext';
 import AuraMessage from '@primeuix/themes/aura/message';
 import AuraRipple from '@primeuix/themes/aura/ripple';
 import AuraSelect from '@primeuix/themes/aura/select';
+import { AuthService } from './core/auth/services/auth.service';
+import { ThemeService } from './core/auth/services/theme.service';
 
 const HelpDeskAura = definePreset(AuraBase, {
   components: {
@@ -47,6 +48,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
 
     provideAppInitializer(() => {
+      inject(ThemeService).initialize();
+
       const initialPath = inject(Location)
         .path()
         .split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
@@ -56,7 +59,7 @@ export const appConfig: ApplicationConfig = {
         return;
       }
 
-      return authState.initialize(inject(UserService));
+      return authState.initialize(inject(AuthService));
     }),
 
     provideTranslateService({

@@ -1,5 +1,10 @@
-export interface ApiResponse<T> {
+export interface ApiResponse {
   message: string;
   time: string;
-  data: T | null;
+}
+
+export interface ApiResponseWithData<T> {
+  message: string;
+  time: string;
+  data: T;
 }

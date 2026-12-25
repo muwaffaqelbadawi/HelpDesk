@@ -1,6 +1,6 @@
 import { CreateTicketRequest } from "@/features/tickets/create/create-ticket-request";
 import { CreateTicketResponse } from "@/features/tickets/create/create-ticket-response";
-import { ApiResponse } from "@/core/business/model/api-response";
+import { ApiResponseWithData } from "@/core/business/model/api-response";
 import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "../../../../environments/environment";
@@ -19,9 +19,9 @@ export class TicketService {
   private readonly http = inject(HttpClient);
 
   AssignTicket(request: AssignTicketRequest)
-    : Observable<ApiResponse<CreateTicketResponse>> {
+    : Observable<ApiResponseWithData<CreateTicketResponse>> {
     return this.http
-      .post<ApiResponse<CreateTicketResponse>>(
+      .post<ApiResponseWithData<CreateTicketResponse>>(
         `${environment.apiUrl}/admin/tickets/assign`,
         request,
       );
@@ -30,8 +30,8 @@ export class TicketService {
   getAllTickets(
     queryParameters: QueryParameters,
   )
-    : Observable<ApiResponse<GetAllTicketsResponse>> {
-    return this.http.get<ApiResponse<GetAllTicketsResponse>>(
+    : Observable<ApiResponseWithData<GetAllTicketsResponse>> {
+    return this.http.get<ApiResponseWithData<GetAllTicketsResponse>>(
       `${environment.apiUrl}/admin/tickets`,
       {
         params: {
@@ -42,17 +42,17 @@ export class TicketService {
   }
 
   getByIdTicket(query: GetByIdTicketQuery)
-    : Observable<ApiResponse<GetByIdTicketResponse>> {
-    return this.http.post<ApiResponse<GetByIdTicketResponse>>(
+    : Observable<ApiResponseWithData<GetByIdTicketResponse>> {
+    return this.http.post<ApiResponseWithData<GetByIdTicketResponse>>(
       `${environment.apiUrl}admin/tickets/${query.ticketId}`,
       query,
     );
   }
 
   createTicket(request: CreateTicketRequest)
-    : Observable<ApiResponse<CreateTicketResponse>> {
+    : Observable<ApiResponseWithData<CreateTicketResponse>> {
     return this.http
-      .post<ApiResponse<CreateTicketResponse>>(
+      .post<ApiResponseWithData<CreateTicketResponse>>(
         `${environment.apiUrl}/admin/tickets`,
         request,
       );

@@ -117,4 +117,18 @@ public static class UserQueries
                 : null
         });
     }
+
+    public static IQueryable<AuthUserData> SelectAuthenticatedUser(
+       this IQueryable<ApplicationUser> query)
+    {
+        return query.Select(
+            u => new AuthUserData
+            {
+                MustResetPassword = u.MustResetPassword,
+                Roles = u.UserRoles
+                    .Where(ur => ur.RemovedAt == null)
+                    .Select(ur => ur.Role.Name ?? string.Empty)
+                    .ToList(),
+            });
+    }
 }

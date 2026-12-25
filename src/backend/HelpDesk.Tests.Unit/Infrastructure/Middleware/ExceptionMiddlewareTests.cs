@@ -2,6 +2,8 @@ using System.Text.Json;
 using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using Moq;
 using Xunit;
 
 namespace HelpDesk.Infrastructure.Middleware;
@@ -28,10 +30,12 @@ public sealed class ExceptionMiddlewareTests
         context.Request.Path = "/api/admin/tickets";
         context.Response.Body = new MemoryStream();
 
-        //var logger = new Mock<ILogger<ExceptionMiddleware>>();
+        var logger = new Mock<ILogger<ExceptionMiddleware>>();
 
         // Act
-        await middleware.InvokeAsync(context);
+        await middleware.InvokeAsync(
+            context,
+            logger.Object);
 
         context.Response.Body.Position = 0;
         using var document = await JsonDocument.ParseAsync(

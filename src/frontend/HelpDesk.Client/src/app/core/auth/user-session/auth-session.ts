@@ -1,5 +1,5 @@
-import { UserAccountData } from '../../business/model/user-account-data';
+import { AuthUserData } from '../services/auth-user-data';
 
 export interface AuthSession {
-  userAccountData: UserAccountData;
+  authUserData: AuthUserData;
 }

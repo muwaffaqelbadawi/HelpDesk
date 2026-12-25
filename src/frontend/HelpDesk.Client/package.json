@@ -2,6 +2,7 @@
   "name": "help-desk-client",
   "version": "0.0.0",
   "scripts": {
+    "license:generate": "node scripts/generate-primeui-license.mjs",
     "ng": "node scripts/with-primeui-license.mjs",
     "start": "npm run ng -- serve",
     "build": "npm run ng -- build",

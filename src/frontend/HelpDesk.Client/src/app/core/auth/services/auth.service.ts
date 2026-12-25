@@ -1,18 +1,17 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ApiResponse } from '../../business/model/api-response';
+import { ApiResponse, ApiResponseWithData } from '../../business/model/api-response';
 import { LoginRequest } from '../../../features/auth/login/login-request';
-import { LoginResponse } from '../../../features/auth/login/login-response';
 import { environment } from '../../../../environments/environment';
 import { changePasswordRequest } from '../../../features/auth/change-password/change-password-request';
 import { changePasswordResponse } from '../../../features/auth/change-password/change-password-response';
-import { RefreshTokenResponse } from '../../../features/auth/refresh-token/refresh-token-response';
 import { resetPasswordResponse } from '../../../features/auth/reset-password/reset-password-response';
 import { resetPasswordRequest } from '../../../features/auth/reset-password/reset-password-request';
 import { LogoutResponse } from '@/features/auth/logout/logout-response';
 import { LogoutAllResponse } from '@/features/auth/logout-all/logout-all-response';
 import { TerminateUserSessionsResponse } from '@/features/auth/terminate-user-sessions/terminate-user-sessions-response';
+import { AuthSessionData } from './auth-user-data';
 
 @Injectable({
   providedIn: 'root',
@@ -20,10 +19,16 @@ import { TerminateUserSessionsResponse } from '@/features/auth/terminate-user-se
 export class AuthService {
   private readonly http = inject(HttpClient);
 
+  getAuthenticatedUser(): Observable<ApiResponseWithData<AuthSessionData>> {
+    return this.http.get<ApiResponseWithData<AuthSessionData>>(
+      `${environment.apiUrl}/auth/me`,
+    );
+  }
+
   login(request: LoginRequest)
-    : Observable<ApiResponse<LoginResponse>> {
+    : Observable<ApiResponse> {
     return this.http
-      .post<ApiResponse<LoginResponse>>(
+      .post<ApiResponse>(
         `${environment.apiUrl}/auth/login`,
         {
           username: request.username,
@@ -33,51 +38,51 @@ export class AuthService {
       );
   }
 
-  refreshToken(): Observable<ApiResponse<RefreshTokenResponse>> {
-    return this.http.post<ApiResponse<RefreshTokenResponse>>(
+  refreshToken(): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(
       `${environment.apiUrl}/auth/refresh-token`,
       null,
     );
   }
 
   resetPassword(request: resetPasswordRequest)
-    : Observable<ApiResponse<resetPasswordResponse>> {
+    : Observable<ApiResponseWithData<resetPasswordResponse>> {
     return this.http
-      .post<ApiResponse<resetPasswordResponse>>(
+      .post<ApiResponseWithData<resetPasswordResponse>>(
         `${environment.apiUrl}/auth/reset-password`,
         request,
       );
   }
 
   changePassword(request: changePasswordRequest)
-    : Observable<ApiResponse<changePasswordResponse>> {
+    : Observable<ApiResponseWithData<changePasswordResponse>> {
     return this.http
-      .post<ApiResponse<changePasswordResponse>>(
+      .post<ApiResponseWithData<changePasswordResponse>>(
         `${environment.apiUrl}/auth/change-password`,
         request,
       );
   }
 
-  logout(): Observable<ApiResponse<LogoutResponse>> {
+  logout(): Observable<ApiResponseWithData<LogoutResponse>> {
     return this.http
-      .post<ApiResponse<LogoutResponse>>(
+      .post<ApiResponseWithData<LogoutResponse>>(
         `${environment.apiUrl}/auth/logout`,
         null,
       );
   }
 
-  logoutAll(): Observable<ApiResponse<LogoutAllResponse>> {
+  logoutAll(): Observable<ApiResponseWithData<LogoutAllResponse>> {
     return this.http
-      .post<ApiResponse<LogoutAllResponse>>(
+      .post<ApiResponseWithData<LogoutAllResponse>>(
         `${environment.apiUrl}/auth/logout-all`,
         null,
       );
   }
 
   terminateUserSessions()
-    : Observable<ApiResponse<TerminateUserSessionsResponse>> {
+    : Observable<ApiResponseWithData<TerminateUserSessionsResponse>> {
     return this.http
-      .post<ApiResponse<TerminateUserSessionsResponse>>(
+      .post<ApiResponseWithData<TerminateUserSessionsResponse>>(
         `${environment.apiUrl}/auth/logout-all`,
         null,
       );

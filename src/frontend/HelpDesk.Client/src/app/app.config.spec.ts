@@ -8,20 +8,10 @@ import { authGuard } from './core/auth/guards/auth-guard';
 import { guestGuard } from './core/auth/guards/guest.guard';
 import { AuthStateService } from './core/auth/services/auth-state.service';
 import { RedirectService } from './core/auth/services/redirect.service';
-import { UserAccountData } from './core/business/model/user-account-data';
 import { appConfig } from './app.config';
+import { AuthUserData } from './core/auth/services/auth-user-data';
 
 describe('app initialization', () => {
-    const user: UserAccountData = {
-        userId: 'user-id',
-        userName: 'user',
-        email: 'user@example.com',
-        rowVersion: null,
-        mustResetPassword: false,
-        roles: ['Admin'],
-        employee: null,
-    };
-
     function startInitializationAt(path: string) {
         TestBed.configureTestingModule({
             providers: [
@@ -48,7 +38,7 @@ describe('app initialization', () => {
         await donePromise;
 
         expect(authState.isHydrated()).toBe(false);
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 
@@ -63,48 +53,125 @@ describe('app initialization', () => {
             await donePromise;
 
             expect(authState.isHydrated()).toBe(false);
-            httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+
+            httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
             httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
         });
     });
 
-    it('hydrates current-user state on non-login routes', async () => {
-        const { authState, httpTestingController, donePromise } = startInitializationAt('/dashboard');
 
-        const currentUserRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
+    it('hydrates authenticated user state on non-login routes', async () => {
+        const { authState, httpTestingController, donePromise } =
+            startInitializationAt('/dashboard');
+
+        const authUserData: AuthUserData = {
+            mustResetPassword: false,
+            roles: ['SuperAdmin'],
+        };
+
+        // 1. Expect the initial current-user request.
+        const currentUserRequest = httpTestingController.expectOne(
+            `${environment.apiUrl}/auth/me`
+        );
+
         expect(currentUserRequest.request.method).toBe('GET');
-        currentUserRequest.flush({ data: { userAccountData: user } });
 
+        // 2. Before the response, the session is not hydrated.
+        expect(authState.session()).toBeNull();
+
+        // 3. Return a successful current-user response.
+        currentUserRequest.flush({
+            message: 'User retrieved successfully.',
+            time: '2026-12-25T18:00:00Z',
+            data: {
+                authUserData,
+            },
+        });
+
+        // 4. Wait for application initialization to finish.
         await donePromise;
 
+        // 5. Verify the resulting authentication state.
         expect(authState.isHydrated()).toBe(true);
-        expect(authState.session()).toEqual({ userAccountData: user });
+        expect(authState.session()).toEqual({
+            authUserData,
+        });
         expect(authState.isAuthenticated()).toBe(true);
-        httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
+
+        // 6. No token refresh should have been necessary.
+        httpTestingController.expectNone(
+            `${environment.apiUrl}/auth/refresh-token`
+        );
     });
 
     it('reuses bootstrap hydration when an authenticated user later navigates to login', async () => {
-        const { authState, httpTestingController, donePromise } = startInitializationAt('/dashboard');
-        const currentUserRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
-        currentUserRequest.flush({ data: { userAccountData: user } });
+        const { authState, httpTestingController, donePromise } =
+            startInitializationAt('/dashboard');
+
+        const authUserData: AuthUserData = {
+            mustResetPassword: false,
+            roles: ['SuperAdmin'],
+        };
+
+        // 1. Expect the bootstrap current-user request.
+        const authenticatedUserRequest = httpTestingController.expectOne(
+            `${environment.apiUrl}/auth/me`
+        );
+
+        expect(authenticatedUserRequest.request.method).toBe('GET');
+
+        // 2. Return an authenticated user.
+        authenticatedUserRequest.flush({
+            message: 'User retrieved successfully.',
+            time: '2026-12-25T18:00:00Z',
+            data: {
+                authUserData,
+            },
+        });
+
+        // 3. Wait until bootstrap hydration finishes.
         await donePromise;
 
-        const redirect = vi.spyOn(TestBed.inject(RedirectService), 'redirect').mockReturnValue(undefined);
-        const guardResult = TestBed.runInInjectionContext(() => guestGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
-
-        expect(guardResult).toBe(false);
+        expect(authState.isHydrated()).toBe(true);
+        expect(authState.session()).toEqual({
+            authUserData,
+        });
         expect(authState.isAuthenticated()).toBe(true);
+
+        // 4. Spy on the redirect service.
+        const redirect = vi.spyOn(
+            TestBed.inject(RedirectService),
+            'redirect'
+        ).mockReturnValue(undefined);
+
+        // 5. Simulate navigation to a guest-only route.
+        const guardResult = TestBed.runInInjectionContext(() =>
+            guestGuard(
+                {} as ActivatedRouteSnapshot,
+                {} as RouterStateSnapshot
+            )
+        );
+
+        // 6. Authenticated users cannot access guest-only routes.
+        expect(guardResult).toBe(false);
         expect(redirect).toHaveBeenCalledTimes(1);
         expect(redirect).toHaveBeenCalledWith();
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
-        httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
+
+        // 7. Existing hydration must be reused.
+        httpTestingController.expectNone(
+            `${environment.apiUrl}/auth/me`
+        );
+        httpTestingController.expectNone(
+            `${environment.apiUrl}/auth/refresh-token`
+        );
     });
+
 
     it('clears authentication state when current-user initialization fails', async () => {
         const { authState, httpTestingController, donePromise } = startInitializationAt('/dashboard');
 
         httpTestingController
-            .expectOne(`${environment.apiUrl}/users/me`)
+            .expectOne(`${environment.apiUrl}/auth/me`)
             .flush({}, { status: 500, statusText: 'Server Error' });
 
         await donePromise;
@@ -119,7 +186,7 @@ describe('app initialization', () => {
         const { authState, httpTestingController, donePromise } = startInitializationAt('/dashboard');
 
         httpTestingController
-            .expectOne(`${environment.apiUrl}/users/me`)
+            .expectOne(`${environment.apiUrl}/auth/me`)
             .error(new ProgressEvent('error'));
 
         await donePromise;
@@ -133,32 +200,48 @@ describe('app initialization', () => {
     it('refreshes once and retries current-user retrieval after an expired access token response', async () => {
         const { authState, httpTestingController, donePromise } = startInitializationAt('/dashboard');
         const requestSequence: string[] = [];
+        const initialRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/me`);
 
-        const initialRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
+        const authUserData: AuthUserData = {
+            mustResetPassword: false,
+            roles: ['SuperAdmin'],
+        };
+
         expect(initialRequest.request.method).toBe('GET');
+
         requestSequence.push(`${initialRequest.request.method} ${initialRequest.request.url}`);
         initialRequest.flush({}, { status: 401, statusText: 'Unauthorized' });
 
         const refreshRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/refresh-token`);
         expect(refreshRequest.request.method).toBe('POST');
         requestSequence.push(`${refreshRequest.request.method} ${refreshRequest.request.url}`);
-        refreshRequest.flush({ data: { userAccountData: user } });
+        refreshRequest.flush({}, { status: 200, statusText: 'OK' });
 
-        const retryRequest = httpTestingController.expectOne(`${environment.apiUrl}/users/me`);
+        const retryRequest = httpTestingController.expectOne(`${environment.apiUrl}/auth/me`);
         expect(retryRequest.request.method).toBe('GET');
         requestSequence.push(`${retryRequest.request.method} ${retryRequest.request.url}`);
-        retryRequest.flush({ data: { userAccountData: user } });
+        retryRequest.flush({
+            message: 'User retrieved successfully.',
+            time: '2026-12-25T18:00:00Z',
+            data: {
+                authUserData,
+            },
+        });
 
         await donePromise;
 
         expect(requestSequence).toEqual([
-            `GET ${environment.apiUrl}/users/me`,
+            `GET ${environment.apiUrl}/auth/me`,
             `POST ${environment.apiUrl}/auth/refresh-token`,
-            `GET ${environment.apiUrl}/users/me`,
+            `GET ${environment.apiUrl}/auth/me`,
         ]);
-        expect(authState.session()).toEqual({ userAccountData: user });
+        expect(authState.session()).toEqual(
+            {
+                authUserData: authUserData,
+            }
+        );
         expect(authState.isAuthenticated()).toBe(true);
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 
@@ -166,7 +249,7 @@ describe('app initialization', () => {
         const { authState, httpTestingController, donePromise } = startInitializationAt('/dashboard');
 
         httpTestingController
-            .expectOne(`${environment.apiUrl}/users/me`)
+            .expectOne(`${environment.apiUrl}/auth/me`)
             .flush({}, { status: 401, statusText: 'Unauthorized' });
         httpTestingController
             .expectOne(`${environment.apiUrl}/auth/refresh-token`)
@@ -182,7 +265,7 @@ describe('app initialization', () => {
         if (guardResult instanceof UrlTree) {
             expect(TestBed.inject(Router).serializeUrl(guardResult)).toBe('/auth/login');
         }
-        httpTestingController.expectNone(`${environment.apiUrl}/users/me`);
+        httpTestingController.expectNone(`${environment.apiUrl}/auth/me`);
         httpTestingController.expectNone(`${environment.apiUrl}/auth/refresh-token`);
     });
 });

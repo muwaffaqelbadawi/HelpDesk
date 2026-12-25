@@ -10,9 +10,6 @@ public static class DbContextServicesExtension
     public static WebApplicationBuilder AddDBConfigs(
         this WebApplicationBuilder builder)
     {
-        // It will be read from the environment variables
-        // make sure to configure it in your profile
-
         var connectionString = builder.Configuration
             .GetConnectionString("AppDBConnection");
 
@@ -22,9 +19,29 @@ public static class DbContextServicesExtension
                 "Connection string 'AppDBConnection' is not configured.");
         }
 
-        // Connection string
-        builder.Services.AddDbContext<AppDbContext>(
-            options => options.UseSqlServer(connectionString));
+        builder.Services.AddDbContext<AppDbContext>(options =>
+        {
+            options.UseSqlServer(
+                connectionString,
+                sqlServerOptions =>
+                {
+                    sqlServerOptions.EnableRetryOnFailure(
+                        maxRetryCount: 5,
+                        maxRetryDelay: TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd: null);
+                }
+            );
+
+            if (builder.Environment.IsDevelopment())
+            {
+                //options.LogTo(
+                //    Console.WriteLine,
+                //    LogLevel.Information);
+
+                //options.EnableSensitiveDataLogging();
+                //options.EnableDetailedErrors();
+            }
+        });
 
         return builder;
     }
@@ -32,7 +49,7 @@ public static class DbContextServicesExtension
     public static WebApplicationBuilder AddDBServices(
         this WebApplicationBuilder builder)
     {
-        // SQL Server sequence
+        // Register NumberingService as a scoped service
         builder.Services.AddScoped<INumberingService, NumberingService>();
 
         return builder;

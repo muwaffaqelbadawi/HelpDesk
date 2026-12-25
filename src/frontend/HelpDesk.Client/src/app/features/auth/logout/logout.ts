@@ -19,10 +19,8 @@ export class LogoutComponent {
     this.authService
       .logout()
       .subscribe({
-        next: (response) => {
-          console.log(response.message);
-          console.log(response.time);
-          console.log(response.data);
+        next: () => {
+
 
           this.authState.clearSession();
           this.redirectService.redirect();

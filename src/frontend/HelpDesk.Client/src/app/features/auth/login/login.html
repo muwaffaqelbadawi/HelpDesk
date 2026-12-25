@@ -1,11 +1,24 @@
-<form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-  <p-card [header]="'AUTH.LOGIN.TITLE' | translate" [style]="{ width: '360px' }">
+<form
+  [formGroup]="loginForm"
+  (ngSubmit)="onSubmit()"
+>
+  <p-card
+    [header]="'AUTH.LOGIN.TITLE' | translate"
+    [style]="{ width: '360px' }"
+  >
     <div class="field">
       <label for="username">
         {{ 'AUTH.LOGIN.EMAIL' | translate }} / {{ 'AUTH.LOGIN.USERNAME' | translate }}
       </label>
-      <input id="username" type="text" pInputText formControlName="username" class="w-full" name="username"
-        autocomplete="username" />
+      <input
+        id="username"
+        type="text"
+        pInputText
+        formControlName="username"
+        class="w-full"
+        name="username"
+        autocomplete="username"
+      />
       @if (showUsernameError) {
       @if (requiredUsernameError) {
       <small class="block login-error"> Email or username is required. </small>
@@ -19,7 +32,14 @@
       <label for="password">
         {{ 'AUTH.LOGIN.PASSWORD' | translate }}
       </label>
-      <input id="password" type="password" pInputText formControlName="password" class="w-full" name="password" />
+      <input
+        id="password"
+        type="password"
+        pInputText
+        formControlName="password"
+        class="w-full"
+        name="password"
+      />
       @if (showPasswordError) {
       @if (requiredPasswordError) {
       <small class="block login-error"> Password is required. </small>
@@ -30,22 +50,35 @@
     </div>
 
     <div class="field flex align-items-center gap-2">
-      <input id="staySignedIn" type="checkbox" formControlName="staySignedIn" />
+      <input
+        id="staySignedIn"
+        type="checkbox"
+        formControlName="staySignedIn"
+      />
       <label for="staySignedIn">
         {{ 'AUTH.LOGIN.StaySignedIn' | translate }}
       </label>
     </div>
 
     @if (loginError()) {
-    <p-message severity="error" icon="pi pi-exclamation-circle" [closable]="true">
+    <p-message
+      severity="error"
+      icon="pi pi-exclamation-circle"
+      [closable]="true"
+    >
       {{ loginError() }}
     </p-message>
     }
 
     <div class="login-button">
-      <p-button type="submit" styleClass="w-full" [disabled]="loginForm.invalid">
-        <span pButtonLabel>{{ 'AUTH.LOGIN.SUBMIT' | translate }}</span>
-      </p-button>
+      <button
+        pButton
+        type="submit"
+        class="w-full"
+        [disabled]="loginForm.invalid"
+      >
+        {{ 'AUTH.LOGIN.SUBMIT' | translate }}
+      </button>
     </div>
   </p-card>
 </form>

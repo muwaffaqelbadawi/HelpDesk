@@ -25,6 +25,10 @@ public interface IUserReader
         Guid userId,
         CancellationToken cancellationToken);
 
+    Task<AuthUserData> GetAuthenticatedUserAsync(
+        Guid userId,
+        CancellationToken cancellationToken);
+
     Task<Employee?> GetEmployeeByUserIdAsync(
         Guid userId,
         CancellationToken cancellationToken);
@@ -38,6 +42,10 @@ public interface IUserReader
         CancellationToken cancellationToken);
 
     Task<bool> IsEmployee(
+        Guid userId,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyCollection<string>> GetUserRoleAsync(
         Guid userId,
         CancellationToken cancellationToken);
 

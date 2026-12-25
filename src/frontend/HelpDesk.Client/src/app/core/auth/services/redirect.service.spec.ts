@@ -27,13 +27,8 @@ describe('RedirectService', () => {
         ['Admin', 'SuperAdmin'].forEach((role) => {
             navigate.mockClear();
             authState.setSession({
-                userId: 'user-id',
-                userName: 'user',
-                email: 'user@example.com',
-                rowVersion: null,
                 mustResetPassword: false,
                 roles: [role],
-                employee: null,
             });
 
             redirectService.redirect();
@@ -46,13 +41,8 @@ describe('RedirectService', () => {
 
     it('routes regular users to home', () => {
         authState.setSession({
-            userId: 'user-id',
-            userName: 'user',
-            email: 'user@example.com',
-            rowVersion: null,
             mustResetPassword: false,
-            roles: ['Agent', 'Agent'],
-            employee: null,
+            roles: ['Agent', 'Support'],
         });
 
         redirectService.redirect();
@@ -64,13 +54,8 @@ describe('RedirectService', () => {
 
     it('prioritizes the password-reset route for users who must reset their password', () => {
         authState.setSession({
-            userId: 'user-id',
-            userName: 'user',
-            email: 'user@example.com',
-            rowVersion: null,
             mustResetPassword: true,
             roles: ['Admin', 'SuperAdmin', 'Agent', 'Support'],
-            employee: null,
         });
 
         redirectService.redirect();
@@ -80,9 +65,10 @@ describe('RedirectService', () => {
         expect(navigate).toHaveBeenCalledWith(['/auth/change-password']);
     });
 
-    it('does not navigate without an authenticated user', () => {
+    it('redirects unauthenticated users to login', () => {
         redirectService.redirect();
 
-        expect(navigate).not.toHaveBeenCalled();
+        expect(navigate).toHaveBeenCalledTimes(1);
+        expect(navigate).toHaveBeenCalledWith(['/auth/login']);
     });
 });

@@ -71,9 +71,6 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
 
     // 2- Retrieve user branch:
     // GET api/admin/users/{userId}/branches
-
-    // Branches
-    // Get user branch
     [HttpGet("users/{userId:guid}/branches")]
     [Authorize(Policy = ApiPolicies.GetSettings)]
 

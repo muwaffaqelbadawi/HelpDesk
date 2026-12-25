@@ -1,4 +1,5 @@
-﻿using HelpDesk.Features.Auth.ChangePassword.Customer;
+﻿using HelpDesk.Features.Auth.AuthenticatedUser.Get;
+using HelpDesk.Features.Auth.ChangePassword.Customer;
 using HelpDesk.Features.Auth.ForgotPassword;
 using HelpDesk.Features.Auth.Login;
 using HelpDesk.Features.Auth.Logout.All;
@@ -23,8 +24,45 @@ namespace HelpDesk.Presentation.Controllers.Customer;
 public sealed class AuthController(IDateTimeService dateTimeService) : ControllerBase
 {
     // Role: "Customer"
+    // Module: "Auth"
+
+
+
+    // GET api/auth/me
+    [HttpGet("me")]
+
+    // success 200
+    [ProducesResponseType<ApiResponse<GetAuthenticatedUserResponse>>(
+        statusCode: StatusCodes.Status200OK,
+        contentType: ApiContentTypes.ApplicationJson,
+        Description = ApiEndpointsDescriptions.LogIn)]
+
+    // challenged 401
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status401Unauthorized,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    // forbidden 403
+    [ProducesResponseType(
+        type: typeof(ProblemDetails),
+        statusCode: StatusCodes.Status403Forbidden,
+        contentType: ApiContentTypes.ApplicationProblemJson)]
+
+    public async Task<ActionResult<ApiResponse<GetAuthenticatedUserResponse>>> GetAuthenticatedUser(
+        [FromServices] IQueryHandler<GetAuthenticatedUserResponse> handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(cancellationToken);
+
+        return Ok(new ApiResponse<GetAuthenticatedUserResponse>(
+            message: ApiMessages.Login,
+            time: dateTimeService,
+            data: result));
+    }
 
     // Login
+    // POST api/auth/login
     [HttpPost("login")]
     [AllowAnonymous]
 

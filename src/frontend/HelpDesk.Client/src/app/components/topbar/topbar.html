@@ -1,4 +1,19 @@
-<div>
-  <app-language-selector></app-language-selector>
+<div class="fixed top-4 right-4 flex items-center gap-3">
+  <!-- <app-language-selector />
+  <app-user-menu /> -->
 
+  <button
+    type="button"
+    class="layout-topbar-action"
+    (click)="themeService.toggleTheme()"
+    [attr.aria-label]="
+      themeService.isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'
+    "
+  >
+    <i
+      class="pi"
+      [class.pi-moon]="!themeService.isDarkMode()"
+      [class.pi-sun]="themeService.isDarkMode()"
+    ></i>
+  </button>
 </div>

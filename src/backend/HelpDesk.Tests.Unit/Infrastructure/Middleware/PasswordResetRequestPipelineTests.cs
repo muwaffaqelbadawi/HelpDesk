@@ -187,9 +187,11 @@ public sealed class PasswordResetRequestPipelineTests
 
         httpContext.Response.Body = new MemoryStream();
 
-        //var logger = new Mock<ILogger<ExceptionMiddleware>>();
+        var logger = new Mock<ILogger<ExceptionMiddleware>>();
 
-        await exceptionMiddleware.InvokeAsync(httpContext);
+        await exceptionMiddleware.InvokeAsync(
+            httpContext,
+            logger.Object);
 
         using var reader = new StreamReader(httpContext.Response.Body);
 
