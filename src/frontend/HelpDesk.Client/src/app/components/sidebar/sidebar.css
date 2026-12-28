@@ -1,4 +1,58 @@
-.sidebar-grid {
-  display: grid;
-  grid-template-columns: 200px minmax(0, fr);
+.layout-sidebar {
+  position: fixed;
+  inset-block: var(--topbar-height) 0;
+  inset-inline-start: 0;
+
+  width: var(--sidebar-width);
+
+  z-index: 1100;
+
+  background: var(--surface-overlay);
+  border-inline-end: 1px solid var(--surface-border);
+
+  transform: translateX(-100%);
+  transition: transform 250ms ease;
+
+  overflow-y: auto;
+}
+
+.layout-sidebar-open {
+  transform: translateX(0);
+}
+
+.layout-sidebar-mask {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 0;
+  border: 0;
+
+  background: rgb(0 0 0 / 35%);
+
+  cursor: default;
+  z-index: 1090;
+
+  animation: fade-in 200ms ease-in-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .layout-sidebar,
+  .layout-sidebar-mask {
+    transition: none;
+    animation: none;
+  }
 }

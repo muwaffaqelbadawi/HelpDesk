@@ -1,26 +1,47 @@
 import type { Mock, MockedObject } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree, } from '@angular/router';
+import {
+    ActivatedRouteSnapshot,
+    provideRouter,
+    Router,
+    RouterStateSnapshot,
+    UrlTree,
+} from '@angular/router';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { authGuard } from './auth-guard';
 import { AuthStateService } from '../services/auth-state.service';
 import { AuthService } from '../services/auth.service';
 
 describe('authGuard', () => {
-    const executeGuard = () => TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
-    let isAuthenticated: Mock;
     let isHydrated: Mock;
     let initialize: Mock;
+    let session: Mock;
 
     let authService: Pick<MockedObject<AuthService>, 'getAuthenticatedUser'>;
 
+    const executeGuard = () =>
+        TestBed.runInInjectionContext(
+            () => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
+        );
+
     beforeEach(() => {
-        isAuthenticated = vi.fn().mockReturnValue(false);
         isHydrated = vi.fn().mockReturnValue(true);
         initialize = vi.fn().mockReturnValue(of(undefined));
+        session = vi.fn().mockReturnValue(undefined);
         authService = {
             getAuthenticatedUser: vi.fn(),
         };
+
+        initialize.mockImplementation(() => {
+            session.mockReturnValue({
+                authUserData: {
+                    mustResetPassword: false,
+                    roles: ['Admin'],
+                },
+            });
+
+            return of(undefined);
+        });
 
         TestBed.configureTestingModule({
             providers: [
@@ -29,20 +50,25 @@ describe('authGuard', () => {
                 {
                     provide: AuthStateService,
                     useValue: {
-                        isAuthenticated,
                         isHydrated,
                         initialize,
-                        userAccountData: vi.fn().mockReturnValue(undefined),
+                        session,
                     },
                 },
             ],
         });
     });
 
-    it('allows authenticated users', () => {
-        isAuthenticated.mockReturnValue(true);
+    it('allows authenticated users after hydration', async () => {
+        isHydrated.mockReturnValue(false);
 
-        expect(executeGuard()).toBe(true);
+        const result = executeGuard();
+
+        expect(isObservable(result)).toBe(true);
+
+        if (isObservable(result)) {
+            expect(await firstValueFrom(result)).toBe(true);
+        }
     });
 
     it('redirects unauthenticated users to login', () => {
@@ -57,7 +83,7 @@ describe('authGuard', () => {
 
     it('hydrates unknown state before deciding whether to allow access', async () => {
         isHydrated.mockReturnValue(false);
-        isAuthenticated.mockReturnValue(true);
+        session.mockReturnValue(undefined);
 
         const result = executeGuard();
 
@@ -69,28 +95,4 @@ describe('authGuard', () => {
             expect(await firstValueFrom(result)).toBe(true);
         }
     });
-
-    // it('should hydrate the authenticated user with the UserAccountData returned by UserService', async () => {
-
-    //     const authUserData: AuthUserData = {
-    //         mustResetPassword: false,
-    //         roles: ['SuperAdmin'],
-    //     };
-
-    //     authService
-    //         .getAuthenticatedUser = vi.fn().mockReturnValue(of(authUserData));
-
-    //     const authState = TestBed.inject(AuthStateService);
-    //     const guardResult = TestBed.runInInjectionContext(() => authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
-    //     const result = isObservable(guardResult)
-    //         ? await firstValueFrom(guardResult)
-    //         : await guardResult;
-
-    //     expect(authService.getAuthenticatedUser).toHaveBeenCalledTimes(1);
-    //     expect(authState.session()).toEqual({
-    //         authUserData: authUserData,
-    //     });
-    //     expect(authState.isAuthenticated()).toBe(true);
-    //     expect(result).toBe(true);
-    // });
 });

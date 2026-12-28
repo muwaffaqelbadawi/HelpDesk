@@ -1,8 +1,40 @@
-<div>
+<div class="language-selector">
   <button
     type="button"
-    (click)="toggleLanguage()"
+    class="layout-topbar-action language-trigger"
+    aria-label="Select language"
+    aria-haspopup="true"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggleDropdown()"
   >
-    {{ languageService.currentLanguage === 'ar' ? 'English' : 'العربية' }}
+    <i class="pi pi-globe"></i>
   </button>
+
+  @if (isOpen()) {
+  <div class="language-dropdown">
+    <button
+      type="button"
+      class="language-item"
+      [class.active]="languageService.currentLanguage === 'en'"
+      (click)="selectLanguage('en')"
+    >
+      <span>English</span>
+      @if (languageService.currentLanguage === 'en') {
+      <i class="pi pi-check"></i>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="language-item"
+      [class.active]="languageService.currentLanguage === 'ar'"
+      (click)="selectLanguage('ar')"
+    >
+      <span>العربية</span>
+      @if (languageService.currentLanguage === 'ar') {
+      <i class="pi pi-check"></i>
+      }
+    </button>
+  </div>
+  }
 </div>

@@ -12,6 +12,7 @@ describe('LoginComponent', () => {
     let refreshSession: Mock;
     let isAuthenticated: Mock;
     let redirect: Mock;
+
     let component: LoginComponent;
 
     const response = {
@@ -48,6 +49,7 @@ describe('LoginComponent', () => {
         component.onSubmit();
 
         expect(login).toHaveBeenCalledTimes(1);
+
         expect(login).toHaveBeenCalledWith({
             username: 'person@example.com',
             password: 'correct-password',
@@ -55,12 +57,15 @@ describe('LoginComponent', () => {
         });
 
         expect(refreshSession).toHaveBeenCalledTimes(1);
+
         expect(refreshSession).toHaveBeenCalledWith(
             TestBed.inject(AuthService)
         );
 
         expect(isAuthenticated).toHaveBeenCalled();
+
         expect(redirect).toHaveBeenCalledTimes(1);
+
         expect(redirect).toHaveBeenCalledWith();
     });
 

@@ -61,7 +61,6 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             data: result));
     }
 
-    // Login
     // POST api/auth/login
     [HttpPost("login")]
     [AllowAnonymous]
@@ -105,11 +104,11 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             time: dateTimeService));
     }
 
-    // Logout
+    // POST api/auth/logout
     [HttpPost("logout")]
 
     // success 200
-    [ProducesResponseType<ApiResponse<LogoutResponse>>(
+    [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
         Description = ApiEndpointsDescriptions.LogOut)]
@@ -126,20 +125,21 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         statusCode: StatusCodes.Status403Forbidden,
         contentType: ApiContentTypes.ApplicationProblemJson)]
 
-    public async Task<ActionResult<ApiResponse<LogoutResponse>>> Logout(
+    public async Task<ActionResult<ApiResponse>> Logout(
         [FromServices] ICommandHandler<LogoutCommand, LogoutResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
-            new LogoutCommand(),
+        var command = new LogoutCommand();
+
+        await handler.HandleAsync(
+            command,
             cancellationToken);
 
         Response.ClearTokenCookies();
 
-        return Ok(new ApiResponse<LogoutResponse>(
+        return Ok(new ApiResponse(
             message: ApiMessages.Logout,
-            time: dateTimeService,
-            data: result));
+            time: dateTimeService));
     }
 
     // Logout-all

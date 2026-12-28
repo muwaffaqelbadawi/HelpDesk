@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { AuthStateService } from '../auth/services/auth-state.service';
+import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
 import { LanguageService } from './language.service';
 
 @Component({
@@ -8,15 +7,37 @@ import { LanguageService } from './language.service';
   templateUrl: './language-selector.html',
   styleUrl: './language-selector.css',
 })
-export class AppLanguageSelectorComponent {
+export class LanguageSelectorComponent {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
   readonly languageService = inject(LanguageService);
-  readonly authState = inject(AuthStateService);
+  readonly isOpen = signal(false); // <- here
 
-  get currentLanguage(): string | null {
-    return this.languageService.currentLanguage;
+  toggleDropdown(): void {
+    this.isOpen.update((value) => !value);
   }
 
-  toggleLanguage(): void {
-    this.languageService.setLanguage(this.currentLanguage === 'ar' ? 'en' : 'ar');
+  selectLanguage(language: 'en' | 'ar'): void {
+    if (this.languageService.currentLanguage !== language) {
+      this.languageService.setLanguage(language);
+    }
+
+    this.isOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+
+    if (
+      target instanceof Node &&
+      !this.elementRef.nativeElement.contains(target)
+    ) {
+      this.isOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.isOpen.set(false);
   }
 }

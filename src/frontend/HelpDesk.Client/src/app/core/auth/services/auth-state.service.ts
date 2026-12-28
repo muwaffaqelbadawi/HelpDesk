@@ -29,9 +29,6 @@ export class AuthStateService {
         } else {
           this.clearSession();
         }
-
-        console.log('Auth user data:', authUserData);
-        console.log('Validation result:', this.isValidAuthUserData(authUserData));
       }),
 
       map(() => undefined),

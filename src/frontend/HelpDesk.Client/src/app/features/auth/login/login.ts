@@ -35,6 +35,11 @@ export class LoginComponent {
   });
 
   onSubmit(): void {
+    if (!this.authState.isAuthenticated()) {
+      this.redirectService.redirect();
+      return;
+    }
+
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;

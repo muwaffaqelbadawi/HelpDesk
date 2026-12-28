@@ -1,19 +1,41 @@
-<div class="fixed top-4 right-4 flex items-center gap-3">
-  <!-- <app-language-selector />
-  <app-user-menu /> -->
+<header class="layout-topbar">
+  <div class="layout-topbar-start">
+    <app-header />
 
-  <button
-    type="button"
-    class="layout-topbar-action"
-    (click)="themeService.toggleTheme()"
-    [attr.aria-label]="
-      themeService.isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'
-    "
-  >
-    <i
-      class="pi"
-      [class.pi-moon]="!themeService.isDarkMode()"
-      [class.pi-sun]="themeService.isDarkMode()"
-    ></i>
-  </button>
-</div>
+    <button
+      type="button"
+      class="layout-menu-button layout-topbar-action"
+      (click)="layoutService.onMenuToggle()"
+      aria-label="Toggle navigation"
+    >
+      <i class="pi pi-bars"></i>
+    </button>
+  </div>
+
+  <div class="layout-topbar-end">
+    <app-language-selector />
+
+    <app-menu />
+
+    <button
+      type="button"
+      class="layout-topbar-action"
+      (click)="themeService.toggleTheme()"
+      [attr.aria-label]="
+        themeService.isDarkMode()
+          ? 'Switch to light mode'
+          : 'Switch to dark mode'
+      "
+    >
+      <i
+        class="pi"
+        [class.pi-moon]="!themeService.isDarkMode()"
+        [class.pi-sun]="themeService.isDarkMode()"
+      ></i>
+    </button>
+  </div>
+
+
+
+
+</header>

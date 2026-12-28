@@ -1,19 +1,20 @@
 import { Component, inject } from '@angular/core';
-// import { AppLanguageSelectorComponent } from '@/core/localization/language-selector';
-// import { AuthStateService } from '@/core/auth/services/auth-state.service';
 import { ThemeService } from '@/core/auth/services/theme.service';
-// import { AppUserMenuComponent } from '../user-menu/app-user-menu';
-// import { NgClass } from '@angular/common';
+import { LanguageSelectorComponent } from '@/core/localization/language-selector';
+import { MenuComponent } from '../menu/menu';
+import { LayoutService } from '@/core/Services/layout.service';
+import { HeaderComponent } from '../header/header';
+
 
 @Component({
   selector: 'app-topbar',
-  imports: [],
+  imports: [HeaderComponent, LanguageSelectorComponent, MenuComponent],
   templateUrl: './topbar.html',
   styleUrl: './topbar.css',
 })
-export class AppTopbarComponent {
-  // readonly authState = inject(AuthStateService);
+export class TopbarComponent {
   readonly themeService = inject(ThemeService);
+  readonly layoutService = inject(LayoutService);
 
   isDarkMode = document.documentElement.classList.contains('dark-mode');
 

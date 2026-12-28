@@ -1,14 +1,13 @@
-import { Component, inject } from '@angular/core';
-import { AuthStateService } from './core/auth/services/auth-state.service';
-import { AppHeaderComponent } from './components/header/header';
-import { AppTopbarComponent } from './components/topbar/topar';
-import { AppSidebarComponent } from './components/sidebar/sidebar';
+import { Component, } from '@angular/core';
+import { TopbarComponent } from './components/topbar/topbar';
+import { SidebarComponent } from './components/sidebar/sidebar';
+import { RouterOutlet } from '@angular/router';
 @Component({
   selector: 'app-root',
-  imports: [AppHeaderComponent, AppTopbarComponent, AppSidebarComponent],
+  imports: [TopbarComponent, SidebarComponent, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class AppComponent {
-  readonly authState = inject(AuthStateService);
+
 }

@@ -1,14 +1,22 @@
 <div class="sidebar-grid">
-  <aside>
-    <!-- Sidebar navigation -->
+  @if (layoutService.layoutState().overlayMenuActive) {
+  <button
+    type="button"
+    class="layout-sidebar-mask"
+    aria-label="Close navigation menu"
+    (click)="layoutService.closeMenu()"
+  ></button>
+  }
+
+  <aside
+    class="layout-sidebar"
+    [class.layout-sidebar-collapsed]="
+      layoutService.layoutState().staticMenuDesktopInactive
+    "
+    [class.layout-sidebar-open]="
+      layoutService.layoutState().overlayMenuActive
+    "
+  >
+
   </aside>
-
-
-  <main>
-    @if (authState.backendUnavailable()) {
-    <app-backend-unavailable />
-    } @else {
-    <router-outlet />
-    }
-  </main>
 </div>

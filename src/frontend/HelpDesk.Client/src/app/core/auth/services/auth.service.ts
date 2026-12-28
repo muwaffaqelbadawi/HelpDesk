@@ -8,7 +8,6 @@ import { changePasswordRequest } from '../../../features/auth/change-password/ch
 import { changePasswordResponse } from '../../../features/auth/change-password/change-password-response';
 import { resetPasswordResponse } from '../../../features/auth/reset-password/reset-password-response';
 import { resetPasswordRequest } from '../../../features/auth/reset-password/reset-password-request';
-import { LogoutResponse } from '@/features/auth/logout/logout-response';
 import { LogoutAllResponse } from '@/features/auth/logout-all/logout-all-response';
 import { TerminateUserSessionsResponse } from '@/features/auth/terminate-user-sessions/terminate-user-sessions-response';
 import { AuthSessionData } from './auth-user-data';
@@ -63,9 +62,9 @@ export class AuthService {
       );
   }
 
-  logout(): Observable<ApiResponseWithData<LogoutResponse>> {
+  logout(): Observable<ApiResponse> {
     return this.http
-      .post<ApiResponseWithData<LogoutResponse>>(
+      .post<ApiResponse>(
         `${environment.apiUrl}/auth/logout`,
         null,
       );

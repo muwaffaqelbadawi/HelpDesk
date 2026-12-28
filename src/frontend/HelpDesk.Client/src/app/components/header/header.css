@@ -2,11 +2,12 @@
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 0.5rem;
 }
 
 .logo img {
-  width: 48px;
-  height: 48px;
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
   object-fit: contain;
 }

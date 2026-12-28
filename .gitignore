@@ -471,3 +471,6 @@ docker_data*/
 # Attachments
 app_data/
 app_data/attachments/
+
+# Startup script
+Start-HelpDesk.ps1

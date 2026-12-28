@@ -28,6 +28,33 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+        ######################################
+      - name: Diagnose PrimeUI license inputs
+        run: |
+          echo "Working directory: $PWD"
+          echo "GitHub workspace: $GITHUB_WORKSPACE"
+
+          if [ -f "$GITHUB_WORKSPACE/.env" ]; then
+            echo "Repository .env: FOUND"
+          else
+            echo "Repository .env: NOT FOUND"
+          fi
+
+          if [ -n "$PRIMEUI_LICENSE_KEY" ]; then
+            echo "PrimeUI license environment variable: AVAILABLE"
+          else
+            echo "PrimeUI license environment variable: MISSING"
+          fi
+        env:
+          PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+
+      ####################################################
+
+      - name: Generate PrimeUI license
+        run: npm run license:generate
+        env:
+          PRIMEUI_LICENSE_KEY: ${{ secrets.PRIMEUI_LICENSE_KEY }}
+
       - name: Lint
         run: npm run lint
 

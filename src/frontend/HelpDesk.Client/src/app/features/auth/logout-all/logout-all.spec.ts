@@ -6,7 +6,7 @@ import { AuthStateService } from '@/core/auth/services/auth-state.service';
 import { AuthService } from '@/core/auth/services/auth.service';
 import { of } from 'rxjs';
 
-describe('LogoutAll', () => {
+describe('LogoutAllComponent', () => {
     let logoutAll: Mock;
     let clearSession: Mock;
     let redirect: Mock;

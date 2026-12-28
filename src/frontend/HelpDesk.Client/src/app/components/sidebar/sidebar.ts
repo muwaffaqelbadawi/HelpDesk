@@ -1,14 +1,13 @@
-import { AuthStateService } from '@/core/auth/services/auth-state.service';
-import { Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { BackendUnavailableComponent } from '../backend-unavailable/backend-unavailable';
+import { LayoutService } from '@/core/Services/layout.service';
+import { Component, inject, } from '@angular/core';
+
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterOutlet, BackendUnavailableComponent],
+  imports: [],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
-export class AppSidebarComponent {
-  readonly authState = inject(AuthStateService);
+export class SidebarComponent {
+  readonly layoutService = inject(LayoutService);
 }

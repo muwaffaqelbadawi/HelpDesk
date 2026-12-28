@@ -12,10 +12,16 @@ describe('RedirectService', () => {
 
     beforeEach(() => {
         navigate = vi.fn().mockResolvedValue(true);
+
         TestBed.configureTestingModule({
             providers: [
+                AuthStateService,
+                RedirectService,
                 provideHttpClient(),
-                { provide: Router, useValue: { navigate } },
+                {
+                    provide: Router,
+                    useValue: { navigate },
+                },
             ],
         });
 

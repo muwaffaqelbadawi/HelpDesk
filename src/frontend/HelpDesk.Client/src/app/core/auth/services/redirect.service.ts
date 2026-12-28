@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthStateService } from './auth-state.service';
+import { UnsupportedRoleError } from '@/shared/errors/unsupported-role-error';
 
 @Injectable({
   providedIn: 'root',
@@ -17,11 +18,6 @@ export class RedirectService {
       return;
     }
 
-    if (authenticatedUser == null) {
-      this.router.navigate(['/auth/login']);
-      return;
-    }
-
     if (authenticatedUser.mustResetPassword) {
       this.router.navigate(['/auth/change-password']);
       return;
@@ -34,6 +30,9 @@ export class RedirectService {
 
     if (authenticatedUser.roles.includes('Agent') || authenticatedUser.roles.includes('Support')) {
       this.router.navigate(['/home']);
+      return;
     }
+
+    throw new UnsupportedRoleError(authenticatedUser.roles);
   }
 }

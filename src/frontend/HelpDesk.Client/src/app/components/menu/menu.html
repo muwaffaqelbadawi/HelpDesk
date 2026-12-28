@@ -1,0 +1,73 @@
+<div class="user-menu">
+  <button
+    type="button"
+    class="menu-trigger"
+    aria-label="Open user menu"
+    aria-haspopup="true"
+    [attr.aria-expanded]="isMenuOpen()"
+    (click)="toggleMenu()"
+  >
+    <span class="user-avatar">
+      <i class="pi pi-user"></i>
+    </span>
+
+    <span class="user-info">
+      <span class="user-name">My Account</span>
+      <span class="user-role">{{ userRole() }}</span>
+    </span>
+
+    <i
+      class="pi pi-chevron-down menu-chevron"
+      [class.rotated]="isMenuOpen()"
+    ></i>
+  </button>
+
+  @if (isMenuOpen()) {
+  <div class="menu-dropdown">
+    <div class="menu-header">
+      <span class="menu-name">Account</span>
+
+      <span class="menu-email">
+        {{ userRole() }}
+      </span>
+    </div>
+
+    @if (mustResetPassword()) {
+    <div class="password-warning">
+      <i class="pi pi-exclamation-triangle"></i>
+      <span>Password reset required</span>
+    </div>
+    }
+
+    <div class="menu-divider"></div>
+
+    <button
+      type="button"
+      class="menu-item"
+    >
+      <i class="pi pi-user"></i>
+      <span>My Profile</span>
+    </button>
+
+    <button
+      type="button"
+      class="menu-item"
+    >
+      <i class="pi pi-lock"></i>
+      <span>Change Password</span>
+    </button>
+
+    <div class="menu-divider"></div>
+
+    <button
+      type="button"
+      class="menu-item logout"
+      routerLink="/auth/logout"
+      (click)="closeMenu()"
+    >
+      <i class="pi pi-sign-out"></i>
+      <span>Sign Out</span>
+    </button>
+  </div>
+  }
+</div>

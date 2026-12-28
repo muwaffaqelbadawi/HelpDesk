@@ -9,23 +9,29 @@ const projectRoot = path.resolve(
 );
 
 const localConfigPath = path.resolve(projectRoot, '../../../.env');
+
 const generatedConfigPath = path.join(
   projectRoot,
   'public',
   'primeui-license.generated.js',
 );
 
-const generatedMarker = '// Generated locally by scripts/generate-primeui-license.mjs.\n';
+const generatedMarker =
+  '// Generated locally by scripts/generate-primeui-license.mjs.\n';
 
-if (!existsSync(localConfigPath)) {
-  throw new Error(`Environment file not found: ${localConfigPath}`);
-}
+const localConfig = existsSync(localConfigPath)
+  ? parseEnv(readFileSync(localConfigPath, 'utf8'))
+  : {};
 
-const localConfig = parseEnv(readFileSync(localConfigPath, 'utf8'));
-const licenseKey = localConfig.PRIMEUI_LICENSE_KEY?.trim() ?? '';
+const licenseKey =
+  process.env.PRIMEUI_LICENSE_KEY?.trim() ||
+  localConfig.PRIMEUI_LICENSE_KEY?.trim() ||
+  '';
 
 if (!licenseKey) {
-  throw new Error('PRIMEUI_LICENSE_KEY is missing from the repository .env file.');
+  throw new Error(
+    'PRIMEUI_LICENSE_KEY is missing from the environment and repository .env file.',
+  );
 }
 
 if (
