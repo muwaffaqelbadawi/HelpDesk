@@ -3,15 +3,15 @@ import { Component, computed, ElementRef, HostListener, inject, signal } from '@
 import { RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-menu',
+  selector: 'app-user-menu',
   imports: [RouterLink],
-  templateUrl: './menu.html',
-  styleUrl: './menu.css',
+  templateUrl: './user-menu.html',
+  styleUrl: './user-menu.css',
 })
 export class MenuComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly authState = inject(AuthStateService);
-  readonly isMenuOpen = signal(false); // <- here
+  readonly isMenuOpen = signal(false);
 
   readonly roles = computed(
     () => this.authState.session()?.authUserData.roles ?? [],

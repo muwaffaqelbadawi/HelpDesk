@@ -22,8 +22,10 @@ import AuraInputText from '@primeuix/themes/aura/inputtext';
 import AuraMessage from '@primeuix/themes/aura/message';
 import AuraRipple from '@primeuix/themes/aura/ripple';
 import AuraSelect from '@primeuix/themes/aura/select';
+import AuraTextarea from '@primeuix/themes/aura/textarea';
 import { AuthService } from './core/auth/services/auth.service';
-import { ThemeService } from './core/auth/services/theme.service';
+import { AppThemeService } from './core/auth/services/theme.service';
+import { LanguageService } from './core/localization/language.service';
 
 const HelpDeskAura = definePreset(AuraBase, {
   components: {
@@ -33,11 +35,14 @@ const HelpDeskAura = definePreset(AuraBase, {
     message: AuraMessage,
     ripple: AuraRipple,
     select: AuraSelect,
+    textarea: AuraTextarea,
   },
 });
 
 const primeUiLicenseKey = (
-  globalThis as typeof globalThis & { __PRIMEUI_LICENSE__?: string }
+  globalThis as typeof globalThis & {
+    __PRIMEUI_LICENSE__?: string
+  }
 ).__PRIMEUI_LICENSE__;
 
 export const appConfig: ApplicationConfig = {
@@ -46,10 +51,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideBrowserGlobalErrorListeners(),
+    provideAppInitializer(() => inject(AppThemeService).initialize()),
+    provideAppInitializer(() => inject(LanguageService).initialize()),
 
     provideAppInitializer(() => {
-      inject(ThemeService).initialize();
-
       const initialPath = inject(Location)
         .path()
         .split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';

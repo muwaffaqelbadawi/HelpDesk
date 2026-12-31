@@ -31,10 +31,6 @@ export class AssignTicketComponent {
           .getRawValue())
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
           if (!response.data?.ticketData) {
             this.handleAssignTicketError(
               new Error('Assign ticket response did not contain ticket data.')

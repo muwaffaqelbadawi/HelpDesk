@@ -1,5 +1,3 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
 @import "primeicons/primeicons.css";
 
@@ -54,13 +52,11 @@ app-root {
   outline: none;
 }
 
-/* Dark mode styles (if using dark mode) */
 .dark-mode {
   background-color: #1e1e1e;
   color: #e0e0e0;
 }
 
-/* Custom utility classes */
 .card-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -83,6 +79,31 @@ app-root {
 
   --menu-transition-duration: 160ms;
   --menu-transition-easing: ease-out;
+}
+
+.layout-main {
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-surface-400) transparent;
+}
+
+.layout-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.layout-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.layout-main::-webkit-scrollbar-thumb {
+  background-color: var(--p-surface-400);
+  border-radius: 10px;
+}
+
+.layout-main::-webkit-scrollbar-thumb:hover {
+  background-color: var(--p-surface-500);
 }
 
 @media (prefers-reduced-motion: reduce) {

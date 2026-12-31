@@ -46,13 +46,13 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
             EndsAt: body.EndsAt,
             Message: body.Message);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<CreateEmployeeAvailabilityResponse>(
             message: ApiMessages.AvailabilityCreated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

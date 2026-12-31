@@ -1,10 +1,9 @@
-import { Component, } from '@angular/core';
-import { TopbarComponent } from './components/topbar/topbar';
-import { SidebarComponent } from './components/sidebar/sidebar';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { HeaderComponent } from './components/header/header';
 @Component({
   selector: 'app-root',
-  imports: [TopbarComponent, SidebarComponent, RouterOutlet],
+  imports: [RouterOutlet, HeaderComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

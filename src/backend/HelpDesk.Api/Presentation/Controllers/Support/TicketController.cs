@@ -23,11 +23,11 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
         [FromServices] IQueryHandler<GetAssignedTicketsResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAssignedTicketsResponse>(
             message: ApiMessages.TicketAssigned,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

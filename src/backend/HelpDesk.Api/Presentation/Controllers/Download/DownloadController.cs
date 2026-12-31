@@ -26,13 +26,13 @@ public sealed class DownloadController : ControllerBase
             TicketId: ticketId,
             AttachmentId: attachmentId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return File(
-            result.Content,
-            result.ContentType,
-            result.FileName);
+            response.Content,
+            response.ContentType,
+            response.FileName);
     }
 }

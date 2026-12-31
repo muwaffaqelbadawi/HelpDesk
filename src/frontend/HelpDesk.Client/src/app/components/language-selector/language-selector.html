@@ -7,7 +7,7 @@
     [attr.aria-expanded]="isOpen()"
     (click)="toggleDropdown()"
   >
-    <i class="pi pi-globe"></i>
+    <i class="pi pi-language" aria-hidden="true"></i>
   </button>
 
   @if (isOpen()) {
@@ -16,11 +16,12 @@
       type="button"
       class="language-item"
       [class.active]="languageService.currentLanguage === 'en'"
+      [attr.aria-pressed]="languageService.currentLanguage === 'en'"
       (click)="selectLanguage('en')"
     >
-      <span>English</span>
+      <span lang="en">English</span>
       @if (languageService.currentLanguage === 'en') {
-      <i class="pi pi-check"></i>
+      <i class="pi pi-check" aria-hidden="true"></i>
       }
     </button>
 
@@ -28,11 +29,12 @@
       type="button"
       class="language-item"
       [class.active]="languageService.currentLanguage === 'ar'"
+      [attr.aria-pressed]="languageService.currentLanguage === 'ar'"
       (click)="selectLanguage('ar')"
     >
-      <span>العربية</span>
+      <span lang="ar">العربية</span>
       @if (languageService.currentLanguage === 'ar') {
-      <i class="pi pi-check"></i>
+      <i class="pi pi-check" aria-hidden="true"></i>
       }
     </button>
   </div>

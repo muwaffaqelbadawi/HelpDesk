@@ -1,7 +1,93 @@
-<!-- Screen -->
+<form [formGroup]="createTicketForm" (ngSubmit)="onCreate()" class="create-ticket-form">
+  <p-card
+    [pt]="{ body: { style: { padding: '1rem' } }, content: { style: { padding: '0' } } }"
+    [header]="'TICKETS.CREATE' | translate"
+    [style]="{ width: '100%', maxWidth: '900px' }"
+  >
+    <div class="ticket-grid">
+      <div class="field full-width">
+        <label for="ticketTitle">{{ 'TICKETS.TICKET_TITLE' | translate }}</label>
+        <input
+          id="ticketTitle" type="text" pInputText formControlName="ticketTitle" maxlength="200"
+          [attr.aria-invalid]="createTicketForm.controls.ticketTitle.touched && createTicketForm.controls.ticketTitle.invalid ? true : null"
+          [attr.aria-describedby]="createTicketForm.controls.ticketTitle.touched && createTicketForm.controls.ticketTitle.invalid ? 'title-error' : null"
+        />
+        @if (createTicketForm.controls.ticketTitle.touched && createTicketForm.controls.ticketTitle.invalid) {
+          <small id="title-error" class="field-error" role="alert">
+            {{ (createTicketForm.controls.ticketTitle.hasError('required') ? 'TICKETS.REQUIRED' : 'TICKETS.MAX_LENGTH') | translate:{ limit: 200 } }}
+          </small>
+        }
+      </div>
 
-<div class="flex min-h-screen items-center justify-center">
-  <div class="w-full max-w-md">
-    <!-- Login screen -->
-  </div>
-</div>
+      <div class="field full-width">
+        <label for="ticketSubject">{{ 'TICKETS.SUBJECT' | translate }}</label>
+        <input
+          id="ticketSubject" type="text" pInputText formControlName="ticketSubject" maxlength="1000"
+          [attr.aria-invalid]="createTicketForm.controls.ticketSubject.touched && createTicketForm.controls.ticketSubject.invalid ? true : null"
+          [attr.aria-describedby]="createTicketForm.controls.ticketSubject.touched && createTicketForm.controls.ticketSubject.invalid ? 'subject-error' : null"
+        />
+        @if (createTicketForm.controls.ticketSubject.touched && createTicketForm.controls.ticketSubject.invalid) {
+          <small id="subject-error" class="field-error" role="alert">
+            {{ (createTicketForm.controls.ticketSubject.hasError('required') ? 'TICKETS.REQUIRED' : 'TICKETS.MAX_LENGTH') | translate:{ limit: 1000 } }}
+          </small>
+        }
+      </div>
+
+      <div class="field full-width">
+        <label for="commentContent">{{ 'TICKETS.COMMENT_CONTENT' | translate }}</label>
+        <textarea
+          id="commentContent" pTextarea formControlName="commentContent" rows="7" maxlength="4000"
+          [attr.aria-invalid]="createTicketForm.controls.commentContent.touched && createTicketForm.controls.commentContent.invalid ? true : null"
+          [attr.aria-describedby]="createTicketForm.controls.commentContent.touched && createTicketForm.controls.commentContent.invalid ? 'comment-error' : null"
+        ></textarea>
+        @if (createTicketForm.controls.commentContent.touched && createTicketForm.controls.commentContent.invalid) {
+          <small id="comment-error" class="field-error" role="alert">
+            {{ (createTicketForm.controls.commentContent.hasError('required') ? 'TICKETS.REQUIRED' : 'TICKETS.MAX_LENGTH') | translate:{ limit: 4000 } }}
+          </small>
+        }
+      </div>
+
+      <div class="field full-width">
+        <span id="attachments-label" class="field-label">{{ 'TICKETS.ATTACHMENTS' | translate }}</span>
+        <div class="attachment-picker">
+          <input #attachmentInput id="attachments" type="file" multiple hidden (change)="onFilesSelected($event)" />
+          <button
+            #chooseAttachments
+            pButton type="button" severity="secondary" [outlined]="true"
+            aria-labelledby="attachments-label choose-attachments-label"
+            (click)="attachmentInput.click()"
+          >
+            <i class="pi pi-paperclip" aria-hidden="true"></i>
+            <span id="choose-attachments-label">{{ 'TICKETS.CHOOSE_FILES' | translate }}</span>
+          </button>
+          @if (createTicketForm.controls.attachments.value.length) {
+            <ul class="attachment-list" aria-labelledby="attachments-label">
+              @for (file of createTicketForm.controls.attachments.value; track $index) {
+                <li>
+                  <bdi>{{ file.name }}</bdi>
+                  <button
+                    pButton type="button" severity="secondary" [text]="true"
+                    [attr.aria-label]="('TICKETS.REMOVE_ATTACHMENT' | translate) + ': ' + file.name"
+                    (click)="removeAttachment($index); chooseAttachments.focus()"
+                  >{{ 'TICKETS.REMOVE_ATTACHMENT' | translate }}</button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (submissionState() === 'success') {
+      <p class="submission-success" role="status">{{ 'TICKETS.TICKET_CREATED' | translate }}</p>
+    } @else if (submissionState() === 'error') {
+      <p class="field-error" role="alert">{{ 'TICKETS.CREATE_FAILED' | translate }}</p>
+    }
+
+    <div class="form-action">
+      <button pButton type="submit" [disabled]="submitting()" [loading]="submitting()">
+        {{ 'TICKETS.CREATE' | translate }}
+      </button>
+    </div>
+  </p-card>
+</form>

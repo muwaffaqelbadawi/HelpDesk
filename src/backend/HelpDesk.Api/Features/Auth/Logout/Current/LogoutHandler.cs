@@ -77,10 +77,6 @@ public sealed class LogoutHandler
            userId,
            revokedRefreshTokens);
 
-        // Retrieve current user for domain event
-        var user = await _userReader.GetUserAsync(userId.ToString())
-            ?? throw new UserNotFoundException();
-
         // Domain event
         await _dispatcher.DispatchAsync(
             @event: new LogoutEvent(

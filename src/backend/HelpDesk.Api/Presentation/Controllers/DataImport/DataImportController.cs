@@ -22,13 +22,13 @@ public sealed class DataImportController : ControllerBase
     {
         var command = new ImportCountriesCommand();
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<ImportResult>(
             message: ApiMessages.DataImported,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

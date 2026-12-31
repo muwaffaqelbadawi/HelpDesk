@@ -1,22 +1,93 @@
-<div class="sidebar-grid">
-  @if (layoutService.layoutState().overlayMenuActive) {
-  <button
-    type="button"
-    class="layout-sidebar-mask"
-    aria-label="Close navigation menu"
-    (click)="layoutService.closeMenu()"
-  ></button>
-  }
+<aside
+  id="app-sidebar"
+  class="layout-sidebar"
+  [class.layout-sidebar-open]="layoutService.layoutState().overlayMenuActive"
+  [class.drawer]="compact()"
+  [class.rail]="!compact() && !layoutService.layoutState().overlayMenuActive"
+  [attr.aria-hidden]="compact() && !layoutService.layoutState().overlayMenuActive"
+  [inert]="compact() && !layoutService.layoutState().overlayMenuActive"
+>
+  <nav class="sidebar-navigation" [attr.aria-label]="'SHELL.NAVIGATION' | translate">
+    @if (isSupport()) {
+      <section class="sidebar-section">
+        <h2 class="sidebar-section-title">{{ 'SHELL.MAIN' | translate }}</h2>
+        <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.HOME' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-home" aria-hidden="true"></i>
+          <span>{{ 'SHELL.HOME' | translate }}</span>
+        </a>
+        <a routerLink="/tickets" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.MY_TICKETS' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-ticket" aria-hidden="true"></i>
+          <span>{{ 'SHELL.MY_TICKETS' | translate }}</span>
+        </a>
+      </section>
+    }
 
-  <aside
-    class="layout-sidebar"
-    [class.layout-sidebar-collapsed]="
-      layoutService.layoutState().staticMenuDesktopInactive
-    "
-    [class.layout-sidebar-open]="
-      layoutService.layoutState().overlayMenuActive
-    "
-  >
+    @if (isAdmin()) {
+      <section class="sidebar-section">
+        <h2 class="sidebar-section-title">{{ 'SHELL.MAIN' | translate }}</h2>
+        <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.DASHBOARD' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-chart-bar" aria-hidden="true"></i>
+          <span>{{ 'SHELL.DASHBOARD' | translate }}</span>
+        </a>
+      </section>
+      <section class="sidebar-section">
+        <h2 class="sidebar-section-title">{{ 'SHELL.TICKETS' | translate }}</h2>
+        <a routerLink="/admin/tickets" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.ALL_TICKETS' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-list" aria-hidden="true"></i>
+          <span>{{ 'SHELL.ALL_TICKETS' | translate }}</span>
+        </a>
+        <a routerLink="/admin/tickets/create" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.CREATE_TICKET' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-plus-circle" aria-hidden="true"></i>
+          <span>{{ 'SHELL.CREATE_TICKET' | translate }}</span>
+        </a>
+      </section>
+      <section class="sidebar-section">
+        <h2 class="sidebar-section-title">{{ 'SHELL.USER_MANAGEMENT' | translate }}</h2>
+        <a routerLink="/admin/users" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.ALL_USERS' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-users" aria-hidden="true"></i>
+          <span>{{ 'SHELL.ALL_USERS' | translate }}</span>
+        </a>
+        <a routerLink="/admin/users/create" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? ('SHELL.CREATE_USER' | translate) : null" (click)="onNavigate()">
+          <i class="pi pi-user-plus" aria-hidden="true"></i>
+          <span>{{ 'SHELL.CREATE_USER' | translate }}</span>
+        </a>
+      </section>
+    }
+  </nav>
 
-  </aside>
-</div>
+  <div class="account" #accountArea (focusout)="onAccountFocusOut($event)">
+    <button
+      #accountToggle
+      type="button"
+      class="account-toggle"
+      [attr.aria-label]="('SHELL.ACCOUNT' | translate) + (userRole() ? ', ' + userRole() : '')"
+      [attr.title]="!compact() && !layoutService.layoutState().overlayMenuActive ? (('SHELL.ACCOUNT' | translate) + (userRole() ? ' · ' + userRole() : '')) : null"
+      [attr.aria-expanded]="accountMenuOpen()"
+      aria-controls="sidebar-account-menu"
+      (click)="toggleAccountMenu()"
+      (keydown.escape)="onAccountEscape($event)"
+    >
+      <span class="account-icon"><i class="pi pi-user" aria-hidden="true"></i></span>
+      <span class="account-text">
+        <span class="account-name">{{ 'SHELL.ACCOUNT' | translate }}</span>
+        <span class="account-role">{{ userRole() }}</span>
+      </span>
+      <i class="pi account-chevron" [class.pi-chevron-up]="!accountMenuOpen()" [class.pi-chevron-down]="accountMenuOpen()" aria-hidden="true"></i>
+    </button>
+    <nav id="sidebar-account-menu" class="account-menu" [hidden]="!accountMenuOpen()" [attr.aria-label]="'SHELL.ACCOUNT' | translate">
+      <div class="account-entry">
+        <i class="pi pi-id-card" aria-hidden="true"></i>
+        <span class="account-entry-text"><span>{{ 'SHELL.PROFILE' | translate }}</span><small>{{ 'SHELL.COMING_SOON' | translate }}</small></span>
+      </div>
+      <div class="account-entry">
+        <i class="pi pi-cog" aria-hidden="true"></i>
+        <span class="account-entry-text"><span>{{ 'SHELL.SETTINGS' | translate }}</span><small>{{ 'SHELL.COMING_SOON' | translate }}</small></span>
+      </div>
+      <div class="account-divider" role="separator"></div>
+      <a class="sign-out" routerLink="/auth/logout" (click)="onNavigate()" (keydown.escape)="onAccountEscape($event)">
+        <i class="pi pi-sign-out" aria-hidden="true"></i>
+        <span>{{ 'SHELL.SIGN_OUT' | translate }}</span>
+      </a>
+    </nav>
+  </div>
+</aside>

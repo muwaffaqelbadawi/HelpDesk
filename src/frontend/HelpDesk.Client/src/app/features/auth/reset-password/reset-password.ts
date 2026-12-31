@@ -3,6 +3,10 @@ import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { PasswordModule } from 'primeng/password';
+import { InputPasswordModule } from 'primeng/inputpassword';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { AuthService } from '../../../core/auth/services/auth.service';
 import { AuthStateService } from '../../../core/auth/services/auth-state.service';
@@ -11,7 +15,19 @@ import { passwordValidators } from '../../../shared/validators/password.validato
 import { RedirectService } from '@/core/auth/services/redirect.service';
 
 @Component({
-  imports: [CardModule, InputTextModule, ReactiveFormsModule, ButtonModule, TranslatePipe],
+  selector: 'app-reset-password',
+  imports:
+    [
+      CardModule,
+      PasswordModule,
+      ReactiveFormsModule,
+      ButtonModule,
+      TranslatePipe,
+      InputPasswordModule,
+      IconFieldModule,
+      InputIconModule,
+      InputTextModule
+    ],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css',
 })
@@ -33,7 +49,6 @@ export class ResetPasswordComponent {
     }
 
     const { newPassword } = this.resetPasswordForm.getRawValue();
-
     const userId = this.route.snapshot.queryParamMap.get('userId');
     const resetToken = this.route.snapshot.queryParamMap.get('token');
 
@@ -49,10 +64,6 @@ export class ResetPasswordComponent {
       })
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
           if (!response.data?.userAccountData) {
             throw new Error('Reset password response did not contain user account data.');
           }
@@ -63,6 +74,24 @@ export class ResetPasswordComponent {
 
         error: (error) => this.handleResetPasswordError(error),
       });
+  }
+
+  passwordMasked = true;
+
+  get newPassword() {
+    return this.resetPasswordForm.controls.newPassword;
+  }
+
+  get showPasswordError(): boolean {
+    return this.newPassword.invalid && (this.newPassword.dirty || this.newPassword.touched);
+  }
+
+  get requiredPasswordError(): boolean {
+    return this.newPassword.hasError('required');
+  }
+
+  get passwordMinLengthError(): boolean {
+    return this.newPassword.hasError('minlength');
   }
 
   private handleResetPasswordError(error: unknown): void {

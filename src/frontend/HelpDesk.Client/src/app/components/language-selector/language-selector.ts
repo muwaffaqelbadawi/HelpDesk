@@ -1,5 +1,7 @@
 import { Component, ElementRef, HostListener, inject, signal } from '@angular/core';
-import { LanguageService } from './language.service';
+import { LanguageService } from '../../core/localization/language.service';
+
+type Language = 'en' | 'ar';
 
 @Component({
   selector: 'app-language-selector',
@@ -10,17 +12,14 @@ import { LanguageService } from './language.service';
 export class LanguageSelectorComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   readonly languageService = inject(LanguageService);
-  readonly isOpen = signal(false); // <- here
+  readonly isOpen = signal(false);
 
   toggleDropdown(): void {
     this.isOpen.update((value) => !value);
   }
 
-  selectLanguage(language: 'en' | 'ar'): void {
-    if (this.languageService.currentLanguage !== language) {
-      this.languageService.setLanguage(language);
-    }
-
+  protected selectLanguage(language: Language): void {
+    this.languageService.setLanguage(language);
     this.isOpen.set(false);
   }
 

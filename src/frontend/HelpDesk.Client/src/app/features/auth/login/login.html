@@ -1,84 +1,121 @@
-<form
-  [formGroup]="loginForm"
-  (ngSubmit)="onSubmit()"
->
-  <p-card
-    [header]="'AUTH.LOGIN.TITLE' | translate"
-    [style]="{ width: '360px' }"
+<div class="login-content">
+  <form
+    [formGroup]="loginForm"
+    (ngSubmit)="onSubmit()"
   >
-    <div class="field">
-      <label for="username">
-        {{ 'AUTH.LOGIN.EMAIL' | translate }} / {{ 'AUTH.LOGIN.USERNAME' | translate }}
-      </label>
-      <input
-        id="username"
-        type="text"
-        pInputText
-        formControlName="username"
-        class="w-full"
-        name="username"
-        autocomplete="username"
-      />
-      @if (showUsernameError) {
-      @if (requiredUsernameError) {
-      <small class="block login-error"> Email or username is required. </small>
-      } @else if (username) {
-      <small class="block login-error"> Email or username should be valid. </small>
-      }
-      }
-    </div>
-
-    <div class="field">
-      <label for="password">
-        {{ 'AUTH.LOGIN.PASSWORD' | translate }}
-      </label>
-      <input
-        id="password"
-        type="password"
-        pInputText
-        formControlName="password"
-        class="w-full"
-        name="password"
-      />
-      @if (showPasswordError) {
-      @if (requiredPasswordError) {
-      <small class="block login-error"> Password is required. </small>
-      } @else if (passwordMinLengthError) {
-      <small class="block login-error"> Password must be at least 6 characters. </small>
-      }
-      }
-    </div>
-
-    <div class="field flex align-items-center gap-2">
-      <input
-        id="staySignedIn"
-        type="checkbox"
-        formControlName="staySignedIn"
-      />
-      <label for="staySignedIn">
-        {{ 'AUTH.LOGIN.StaySignedIn' | translate }}
-      </label>
-    </div>
-
-    @if (loginError()) {
-    <p-message
-      severity="error"
-      icon="pi pi-exclamation-circle"
-      [closable]="true"
+    <p-card
+      class="login-card"
+      [pt]="{ title: { style: { width: '100%', textAlign: 'center' } } }"
+      [header]="'AUTH.LOGIN.TITLE' | translate"
     >
-      {{ loginError() }}
-    </p-message>
-    }
+      <div class="field">
+        <label for="username">
+          {{ 'AUTH.LOGIN.EMAIL' | translate }}
+        </label>
 
-    <div class="login-button">
-      <button
-        pButton
-        type="submit"
-        class="w-full"
-        [disabled]="loginForm.invalid"
+        <input
+          id="username"
+          type="text"
+          pInputText
+          formControlName="username"
+          class="w-full"
+          name="username"
+          autocomplete="username"
+          [placeholder]="'AUTH.LOGIN.ENTER_EMAIL' | translate"
+        />
+        @if (showUsernameError) {
+        @if (requiredUsernameError) {
+        <small class="block login-error">
+          {{ 'AUTH.LOGIN.EMAIL_REQUIRED' | translate }}
+        </small>
+        } @else if (username) {
+        <small class="block login-error">
+          {{ 'AUTH.LOGIN.EMAIL_INVALID' | translate }}
+        </small>
+        }
+        }
+      </div>
+
+      <div class="field">
+        <label
+          for="password"
+          class="block mb-2"
+        >
+          {{ 'AUTH.LOGIN.PASSWORD' | translate }}
+        </label>
+
+        <p-iconfield>
+          <input
+            pInputText
+            pInputPassword
+            id="password"
+            formControlName="password"
+            [(mask)]="passwordMasked"
+            autocomplete="current-password"
+            class="w-full"
+            [placeholder]="'AUTH.LOGIN.ENTER_PASSWORD' | translate"
+          />
+
+          <p-inputicon
+            class="cursor-pointer"
+            (click)="passwordMasked = !passwordMasked"
+          >
+            @if (passwordMasked) {
+            <i class="pi pi-eye"></i>
+            } @else {
+            <i class="pi pi-eye-slash"></i>
+            }
+          </p-inputicon>
+        </p-iconfield>
+
+        @if (showPasswordError) {
+        @if (requiredPasswordError) {
+        <small class="block login-error">
+          {{ 'AUTH.LOGIN.PASSWORD_REQUIRED' | translate }}
+        </small>
+        } @else if (passwordMinLengthError) {
+        <small class="block login-error"> Password must be at least 6 characters. </small>
+        }
+        }
+      </div>
+
+      <div class="login-options">
+        <div class="remember-me">
+          <input
+            id="staySignedIn"
+            type="checkbox"
+            formControlName="staySignedIn"
+          />
+          <label for="staySignedIn">
+            {{ 'AUTH.LOGIN.RememberMe' | translate }}
+          </label>
+        </div>
+
+        <a routerLink="/auth/forgot-password">
+          {{ 'AUTH.LOGIN.FORGOT_PASSWORD' | translate }}
+        </a>
+      </div>
+
+      @if (loginError()) {
+      <p-message
+        severity="error"
+        icon="pi pi-exclamation-circle"
+        [closable]="true"
       >
-        {{ 'AUTH.LOGIN.SUBMIT' | translate }}
-      </button>
-    </div>
-  </p-card>
-</form>
+        {{ loginError() }}
+      </p-message>
+      }
+
+      <div class="login-button">
+        <button
+          pButton
+          type="submit"
+          class="w-full"
+          [disabled]="loginForm.invalid"
+        >
+          {{ 'AUTH.LOGIN.SUBMIT' | translate }}
+        </button>
+      </div>
+    </p-card>
+  </form>
+</div>

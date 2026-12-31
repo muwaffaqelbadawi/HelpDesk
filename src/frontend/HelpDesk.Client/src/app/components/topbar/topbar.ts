@@ -1,29 +1,18 @@
-import { Component, inject } from '@angular/core';
-import { ThemeService } from '@/core/auth/services/theme.service';
-import { LanguageSelectorComponent } from '@/core/localization/language-selector';
-import { MenuComponent } from '../menu/menu';
+import { Component, ElementRef, inject, ViewChild } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LayoutService } from '@/core/Services/layout.service';
-import { HeaderComponent } from '../header/header';
-
 
 @Component({
   selector: 'app-topbar',
-  imports: [HeaderComponent, LanguageSelectorComponent, MenuComponent],
+  imports: [TranslatePipe],
   templateUrl: './topbar.html',
   styleUrl: './topbar.css',
 })
 export class TopbarComponent {
-  readonly themeService = inject(ThemeService);
   readonly layoutService = inject(LayoutService);
+  @ViewChild('toggle', { read: ElementRef }) private toggle?: ElementRef<HTMLButtonElement>;
 
-  isDarkMode = document.documentElement.classList.contains('dark-mode');
-
-  toggleDarkMode(): void {
-    this.isDarkMode = !this.isDarkMode;
-
-    document.documentElement.classList.toggle(
-      'dark-mode',
-      this.isDarkMode
-    );
+  focusToggle(): void {
+    this.toggle?.nativeElement.focus();
   }
 }

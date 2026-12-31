@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Button, ButtonLabel } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Message } from 'primeng/message';
 import { InputText } from 'primeng/inputtext';
@@ -15,7 +15,7 @@ import { RedirectService } from '@/core/auth/services/redirect.service';
 
 
 @Component({
-  imports: [Card, InputText, ReactiveFormsModule, Button, ButtonLabel, TranslatePipe, Message],
+  imports: [Card, InputText, ReactiveFormsModule, ButtonDirective, TranslatePipe, Message],
   templateUrl: './change-password.html',
   styleUrl: './change-password.css',
 })
@@ -57,10 +57,6 @@ export class ChangePasswordComponent {
       })
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
           if (!response.data?.userAccountData) {
             throw new Error('Change password response did not contain user account data.');
           }

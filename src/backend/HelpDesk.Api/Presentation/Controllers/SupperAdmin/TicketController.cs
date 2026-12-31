@@ -34,14 +34,14 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     {
         var query = new TicketSummaryQuery();
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<TicketSummaryResponse>(
             message: ApiMessages.TicketSummary,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // GetAll
@@ -56,14 +56,14 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
         [FromServices] IQueryHandler<QueryParameters, GetTicketsResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<GetTicketsResponse>(
             message: ApiMessages.TicketsRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // GetById
@@ -80,14 +80,14 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
     {
         var query = new GetByIdTicketQuery(ticketId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<GetByIdTicketResponse>(
             message: ApiMessages.TicketRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // AssignTicket
@@ -108,13 +108,13 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
             TicketId: body.TicketId,
             TicketRowVersion: body.TicketRowVersion);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<AssignTicketResponse>(
             message: ApiMessages.TicketAssigned,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

@@ -1,23 +1,35 @@
-<div class="get-all-users-container">
-  <div class="get-all-users-button">
-    <p-button
-      type="button"
-      styleClass="w-full"
-      (onClick)="onGetAll()"
+<section class="get-all-users-container">
+  <h1>{{ 'USERS.title' | translate }}</h1>
+  <div class="users-table">
+    <p-table
+      [value]="users"
+      [paginator]="true"
+      [lazy]="true"
+      [lazyLoadOnInit]="false"
+      [rows]="rows"
+      [totalRecords]="totalRecords"
+      [first]="first"
+      [loading]="loading"
+      [tableStyle]="{ width: '100%', 'min-width': '36rem' }"
+      (onLazyLoad)="onPageChange($event)"
     >
-      <span pButtonLabel>{{ 'userS.GET_ALL_userS' | translate }}</span>
-    </p-button>
+      <ng-template #header>
+        <tr>
+          <th scope="col">{{ 'USERS.CREATE_USER_ACCOUNT.USERNAME' | translate }}</th>
+          <th scope="col">{{ 'USERS.email' | translate }}</th>
+          <th scope="col">{{ 'USERS.role' | translate }}</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-user>
+        <tr>
+          <td class="user-name"><bdi>{{ user.userName }}</bdi></td>
+          <td><bdi>{{ user.email }}</bdi></td>
+          <td>{{ user.roles.join(', ') || '—' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr><td colspan="3">{{ 'USERS.noUsers' | translate }}</td></tr>
+      </ng-template>
+    </p-table>
   </div>
-
-  <p-table
-    [value]="users"
-    [paginator]="true"
-    [lazy]="true"
-    [rows]="rows"
-    [totalRecords]="totalRecords"
-    [first]="first"
-    [loading]="loading"
-  >
-    <!-- Table header and body go here -->
-  </p-table>
-</div>
+</section>

@@ -46,12 +46,12 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
         [FromServices] IQueryHandler<GetMyTicketsResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetMyTicketsResponse>(
             message: ApiMessages.MyTicketsRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Tickets
@@ -87,19 +87,17 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
             CommentContent: form.CommentContent,
             Attachments: form.Attachments);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         var value = new ApiResponse<CreateTicketResponse>(
             message: ApiMessages.TicketCreated,
             time: dateTimeService,
-            data: result);
-
-        var ticketId = result.TicketId;
+            data: response);
 
         return CreatedAtRoute(
-            routeValues: new { ticketId },
+            routeValues: new { response.TicketId },
             value: value);
     }
 
@@ -138,12 +136,12 @@ public sealed class TicketController(IDateTimeService dateTimeService) : Control
             TicketStatusId: body.TicketStatusId,
             TicketRowVersion: body.TicketRowVersion);
 
-        var result = await handler.HandleAsync(command, cancellationToken);
+        var response = await handler.HandleAsync(command, cancellationToken);
 
         return Ok(new ApiResponse<UpdateTicketResponse>(
             message: ApiMessages.TicketUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Delete

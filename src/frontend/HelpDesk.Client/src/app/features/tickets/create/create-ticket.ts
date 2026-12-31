@@ -1,65 +1,78 @@
-import { RedirectService } from '@/core/auth/services/redirect.service';
 import { TicketService } from '@/core/business/services/ticket.service';
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { TextareaModule } from 'primeng/textarea';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-create-ticket',
   imports: [
     CardModule,
     InputTextModule,
+    TextareaModule,
     ReactiveFormsModule,
     ButtonModule,
-    SelectModule,
+    TranslatePipe,
   ],
   templateUrl: './create-ticket.html',
   styleUrl: './create-ticket.css',
 })
 export class CreateTicketComponent {
-  private fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder);
   private readonly ticketService = inject(TicketService);
-  private readonly redirectService = inject(RedirectService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  createTicketForm = this.fb.nonNullable.group({
-    ticketTitle: ['', [Validators.required]],
-    ticketSubject: ['', [Validators.required]],
+  readonly submitting = signal(false);
+  readonly submissionState = signal<'success' | 'error' | null>(null);
+  readonly createTicketForm = this.fb.nonNullable.group({
+    ticketTitle: ['', [Validators.required, Validators.maxLength(200)]],
+    ticketSubject: ['', [Validators.required, Validators.maxLength(1000)]],
+    commentContent: ['', [Validators.required, Validators.maxLength(4000)]],
+    attachments: this.fb.nonNullable.control<File[]>([]),
   });
 
+  onFilesSelected(event: Event): void {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+
+    const files = Array.from(input.files ?? []);
+    const attachments = this.createTicketForm.controls.attachments;
+    attachments.setValue([...attachments.value, ...files]);
+    input.value = '';
+  }
+
+  removeAttachment(index: number): void {
+    const attachments = this.createTicketForm.controls.attachments;
+    attachments.setValue(attachments.value.filter((_, position) => position !== index));
+  }
+
   onCreate(): void {
+    if (this.submitting()) return;
     if (this.createTicketForm.invalid) {
       this.createTicketForm.markAllAsTouched();
       return;
     }
 
-    this.ticketService
-      .createTicket(
-        this.createTicketForm
-          .getRawValue())
-      .subscribe({
-        next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
-          if (!response.data?.ticketData) {
-            this.handleCreateTicketError(
-              new Error('Create ticket response did not contain ticket data.')
-            );
-            return;
-          }
-
-          // this.redirectService.redirect();
-        },
-
-        error: (error) => this.handleCreateTicketError(error),
-      });
-  }
-
-  private handleCreateTicketError(error: unknown): void {
-    console.error('create ticket failed', error);
+    this.submissionState.set(null);
+    this.submitting.set(true);
+    this.ticketService.createTicket(this.createTicketForm.getRawValue()).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.submitting.set(false)),
+    ).subscribe({
+      next: (response) => {
+        if (!response.data?.ticketId) {
+          this.submissionState.set('error');
+          return;
+        }
+        this.createTicketForm.reset();
+        this.submissionState.set('success');
+      },
+      error: () => this.submissionState.set('error'),
+    });
   }
 }

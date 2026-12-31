@@ -29,24 +29,28 @@ public sealed class UserRepository(
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        await using var transaction =
-            await dbContext.Database.BeginTransactionAsync(
-                cancellationToken);
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
-        dbContext.UserSessions.Add(userSession);
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-        dbContext.RefreshTokens.Add(refreshToken);
+            dbContext.UserSessions.Add(userSession);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+            dbContext.RefreshTokens.Add(refreshToken);
 
-        await dbContext.Users
-            .Where(u => u.Id == userId)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(u => u.LastLoginAt, now),
-                cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
 
-        await transaction.CommitAsync(cancellationToken);
+            await dbContext.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(u => u.LastLoginAt, now),
+                    cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+        });
     }
+
 
     public async Task AddEmployeeAvailabilityAsync(
         EmployeeAvailability availability,
@@ -94,10 +98,12 @@ public sealed class UserRepository(
         string tempPassword,
         CancellationToken cancellationToken)
     {
-        using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
-        try
+        await strategy.ExecuteAsync(async () =>
         {
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
             dbContext.Employees.Add(employee);
 
             var userResult = await userManager.CreateAsync(
@@ -106,28 +112,21 @@ public sealed class UserRepository(
 
             if (!userResult.Succeeded)
             {
+                var errors = string.Join(
+                    ", ",
+                    userResult.Errors.Select(error => error.Description));
+
                 logger.LogWarning(
                     "Failed to create user. Errors: {Errors}",
-                    string.Join(
-                        ", ",
-                        userResult.Errors.First().Description));
+                    errors);
 
-                throw new InvalidOperationException(
-                    string.Join(
-                        ", ",
-                        userResult.Errors.First().Description));
+                throw new InvalidOperationException(errors);
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
 
             await transaction.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-
-            throw;
-        }
+        });
     }
 
     public async Task DeleteAsync(
@@ -136,39 +135,46 @@ public sealed class UserRepository(
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        user.IsDeleted = true;
-        user.StatusId = UserStatusIds.Deleted;
-        user.DeletedById = currentUserId;
-        user.DeletedAt = now;
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
-        if (user.Employee is not null)
+        await strategy.ExecuteAsync(async () =>
         {
-            var employee = await dbContext.Employees.FindAsync(
-                [user.Employee],
-                cancellationToken);
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            if (employee is not null)
+            user.IsDeleted = true;
+            user.StatusId = UserStatusIds.Deleted;
+            user.DeletedById = currentUserId;
+            user.DeletedAt = now;
+
+            if (user.Employee is not null)
             {
-                employee.IsDeleted = true;
-                employee.DeletedById = currentUserId;
-                employee.DeletedAt = now;
+                var employee = await dbContext.Employees.FindAsync(
+                    [user.Employee.Id],
+                    cancellationToken);
+
+                if (employee is not null)
+                {
+                    employee.IsDeleted = true;
+                    employee.DeletedById = currentUserId;
+                    employee.DeletedAt = now;
+                }
             }
-        }
 
-        using var transaction = await dbContext
-            .Database.BeginTransactionAsync(cancellationToken);
+            var userResult = await userManager.UpdateAsync(user);
 
-        try
-        {
-            await userManager.UpdateAsync(user);
+            if (!userResult.Succeeded)
+            {
+                var errors = string.Join(
+                    ", ",
+                    userResult.Errors.Select(error => error.Description));
+
+                throw new InvalidOperationException(errors);
+            }
+
             await dbContext.SaveChangesAsync(cancellationToken);
+
             await transaction.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            throw;
-        }
+        });
     }
 
     public async Task UpdateAsync(

@@ -82,8 +82,22 @@ export class AuthService {
     : Observable<ApiResponseWithData<TerminateUserSessionsResponse>> {
     return this.http
       .post<ApiResponseWithData<TerminateUserSessionsResponse>>(
-        `${environment.apiUrl}/auth/logout-all`,
+        `${environment.apiUrl}/auth/terminate-user-sessions`,
         null,
       );
   }
+
+
+
+
+
+  forgotPassword(): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>(
+      `${environment.apiUrl}/auth/forgot-password`,
+      null,
+    );
+  }
+
+
+
 }

@@ -1,7 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from 'primeng/card';
-import { InputText } from 'primeng/inputtext';
+import { PasswordModule } from 'primeng/password';
+import { InputPasswordModule } from 'primeng/inputpassword';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputTextModule } from 'primeng/inputtext';
 import { ButtonDirective } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -13,8 +17,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   imports: [
     Card,
-    InputText,
+    InputPasswordModule,
+    IconFieldModule,
+    InputIconModule,
+    InputTextModule,
     ReactiveFormsModule,
+    PasswordModule,
     ButtonDirective,
     Message,
     TranslatePipe,
@@ -35,11 +43,6 @@ export class LoginComponent {
   });
 
   onSubmit(): void {
-    if (!this.authState.isAuthenticated()) {
-      this.redirectService.redirect();
-      return;
-    }
-
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -71,6 +74,8 @@ export class LoginComponent {
       }
     });
   }
+
+  passwordMasked = true;
 
   get username() {
     return this.loginForm.controls.username;

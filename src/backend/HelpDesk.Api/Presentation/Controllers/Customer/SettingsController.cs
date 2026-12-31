@@ -50,12 +50,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetFullEnNameResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetFullEnNameResponse>(
             message: ApiMessages.FullEnNameRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // FullEnName
@@ -85,14 +85,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     {
         var command = new SetFullEnNameCommand(body.FullEnName);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetFullEnNameResponse>(
             message: ApiMessages.FullEnNameUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // FirstArName
@@ -108,12 +108,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetFullArNameResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetFullArNameResponse>(
             message: ApiMessages.FullArNameRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // FirstArName
@@ -132,14 +132,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     {
         var command = new SetFullArNameCommand(body.FullArName);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetFullArNameResponse>(
             message: ApiMessages.FullArNameUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // TimeZone
@@ -155,12 +155,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllTimeZonesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllTimeZonesResponse>(
             message: ApiMessages.TimeZonesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // TimeZone
@@ -177,14 +177,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     {
         var command = new SetTimeZoneCommand(body.TimeZoneId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetTimeZoneResponse>(
             message: ApiMessages.UserTimeZoneUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Languages
@@ -198,12 +198,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllLanguagesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllLanguagesResponse>(
             message: ApiMessages.LanguagesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Languages
@@ -221,14 +221,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         var command = new SetUserLanguageCommand(
             body.PreferredLanguageId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetUserLanguageResponse>(
             message: ApiMessages.UserLanguageUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Country
@@ -245,12 +245,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllCountriesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllCountriesResponse>(
             message: ApiMessages.CountriesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Country
@@ -269,14 +269,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     {
         var command = new SetCountryCommand(body.CountryId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetCountryResponse>(
             message: ApiMessages.UserCountryUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // PhoneNumber
@@ -293,13 +293,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     {
         var command = new SetPhoneNumberCommand(body.PhoneNumber);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetPhoneNumberResponse>(
             message: ApiMessages.UserPhoneNumberUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

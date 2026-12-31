@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { ApplicationInitStatus } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { TranslateLoader, TranslateNoOpLoader } from '@ngx-translate/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { environment } from '../environments/environment';
 import { authGuard } from './core/auth/guards/auth-guard';
@@ -17,6 +18,7 @@ describe('app initialization', () => {
             providers: [
                 ...appConfig.providers,
                 provideHttpClientTesting(),
+                { provide: TranslateLoader, useClass: TranslateNoOpLoader },
                 { provide: Location, useValue: { path: () => path } },
             ],
         });
@@ -29,7 +31,11 @@ describe('app initialization', () => {
     }
 
     afterEach(() => {
-        TestBed.inject(HttpTestingController).verify();
+        try {
+            TestBed.inject(HttpTestingController).verify();
+        } finally {
+            TestBed.resetTestingModule();
+        }
     });
 
     it('defers login-page hydration to the guest guard', async () => {

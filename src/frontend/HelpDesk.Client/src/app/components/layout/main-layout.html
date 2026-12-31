@@ -1,0 +1,20 @@
+<div
+  class="layout-wrapper"
+  [class.menu-open]="layoutService.layoutState().overlayMenuActive"
+  [class.compact]="isCompact()"
+>
+  <app-topbar />
+  @if (isCompact() && layoutService.layoutState().overlayMenuActive) {
+    <button
+      type="button"
+      class="drawer-backdrop"
+      tabindex="-1"
+      aria-hidden="true"
+      (click)="closeDrawer()"
+    ></button>
+  }
+  <app-sidebar [compact]="isCompact()" (drawerClosed)="closeDrawer()" />
+  <main class="layout-main" [inert]="isCompact() && layoutService.layoutState().overlayMenuActive">
+    <router-outlet />
+  </main>
+</div>

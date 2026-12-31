@@ -15,10 +15,6 @@ export class GetMyAccountComponent {
       .getCurrentUser()
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
           if (!response.data?.userAccountData) {
             this.handleGetCurrentUserUserError(
               new Error('Get Current user response did not contain user account data.')

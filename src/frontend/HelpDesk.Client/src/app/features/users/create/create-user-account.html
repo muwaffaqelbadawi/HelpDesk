@@ -4,6 +4,7 @@
   class="create-user-account-form"
 >
   <p-card
+    [pt]="{ body: { style: { padding: '1rem' } }, content: { style: { padding: '0' } } }"
     [header]="'USERS.CREATE_USER_ACCOUNT.TITLE' | translate"
     [style]="{ width: '100%', maxWidth: '900px' }"
   >
@@ -17,7 +18,6 @@
           type="text"
           pInputText
           formControlName="username"
-          class="w-full"
           name="username"
           autocomplete="username"
         />
@@ -32,17 +32,18 @@
           type="email"
           pInputText
           formControlName="email"
-          class="w-full"
           name="email"
           autocomplete="email"
+          [attr.aria-invalid]="showEmailError ? true : null"
+          [attr.aria-describedby]="showEmailError && (requiredEmailError || emailError) ? 'email-error' : null"
         />
         @if (showEmailError) {
         @if (requiredEmailError) {
-        <small class="block create-user-account-error">
+        <small id="email-error" class="create-user-account-error" role="alert">
           Email is required.
         </small>
         } @else if (emailError) {
-        <small class="block create-user-account-error">
+        <small id="email-error" class="create-user-account-error" role="alert">
           Email should be valid.
         </small>
         }
@@ -58,7 +59,6 @@
           type="tel"
           pInputText
           formControlName="phoneNumber"
-          class="w-full"
           name="phoneNumber"
           autocomplete="tel"
         />
@@ -73,7 +73,6 @@
           type="text"
           pInputText
           formControlName="fullEnName"
-          class="w-full"
           name="fullEnName"
           autocomplete="name"
         />
@@ -88,7 +87,6 @@
           type="text"
           pInputText
           formControlName="fullArName"
-          class="w-full"
           name="fullArName"
           autocomplete="off"
         />
@@ -103,16 +101,15 @@
           type="text"
           pInputText
           formControlName="jobTitle"
-          class="w-full"
           name="jobTitle"
           autocomplete="organization-title"
         />
       </div>
 
       <div class="field">
-        <span id="department-label">
+        <label for="departmentId" id="department-label">
           {{ 'USERS.CREATE_USER_ACCOUNT.DEPARTMENT' | translate }}
-        </span>
+        </label>
         <p-select
           inputId="departmentId"
           ariaLabelledBy="department-label"
@@ -120,14 +117,13 @@
           [options]="departments"
           optionLabel="name"
           optionValue="id"
-          class="w-full"
         />
       </div>
 
       <div class="field">
-        <span id="sector-label">
+        <label for="sectorId" id="sector-label">
           {{ 'USERS.CREATE_USER_ACCOUNT.SECTOR' | translate }}
-        </span>
+        </label>
         <p-select
           inputId="sectorId"
           ariaLabelledBy="sector-label"
@@ -135,14 +131,13 @@
           [options]="sectors"
           optionLabel="name"
           optionValue="id"
-          class="w-full"
         />
       </div>
 
       <div class="field">
-        <span id="country-label">
+        <label for="countryId" id="country-label">
           {{ 'USERS.CREATE_USER_ACCOUNT.COUNTRY' | translate }}
-        </span>
+        </label>
         <p-select
           inputId="countryId"
           ariaLabelledBy="country-label"
@@ -150,19 +145,17 @@
           [options]="countries"
           optionLabel="name"
           optionValue="id"
-          class="w-full"
         />
       </div>
 
-      <div class="create-user-account-button">
-        <p-button
-          type="submit"
-          styleClass="w-full"
-          [disabled]="createUserAccountForm.invalid"
-        >
-          <span pButtonLabel>{{ 'USERS.CREATE_USER_ACCOUNT.SUBMIT' | translate }}</span>
-        </p-button>
-      </div>
+    </div>
+
+    <div class="create-user-account-button">
+      <button
+        pButton
+        type="submit"
+        [disabled]="createUserAccountForm.invalid"
+      >{{ 'USERS.CREATE_USER_ACCOUNT.SUBMIT' | translate }}</button>
     </div>
   </p-card>
 </form>

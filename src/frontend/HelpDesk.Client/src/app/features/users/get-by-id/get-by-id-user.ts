@@ -26,10 +26,6 @@ export class GetByIdUserComponent {
       })
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
           if (!response.data?.userAccountData) {
             this.handleGetByIdUserError(
               new Error('Get by ID user response did not contain user data.')

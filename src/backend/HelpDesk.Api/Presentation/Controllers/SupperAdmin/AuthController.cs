@@ -188,14 +188,14 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     {
         var query = new GetAllUserRolesQuery(userId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllUserRolesResponse>(
             message: ApiMessages.RolesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Update user role
@@ -231,14 +231,14 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
             UserId: userId,
             RoleId: body.RoleId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<UpdateRoleResponse>(
             message: ApiMessages.RoleUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Remove user role
@@ -308,14 +308,14 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             new GetAllUserModulesQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllUserModulesResponse>(
             message: ApiMessages.ModulesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Retrieve user permissions
@@ -346,13 +346,13 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             new GetAllUserPermissionsQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllUserPermissionsResponse>(
             message: ApiMessages.PermissionsRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

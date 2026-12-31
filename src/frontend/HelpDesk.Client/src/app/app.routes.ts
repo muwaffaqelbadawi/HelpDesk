@@ -3,27 +3,63 @@ import { authGuard } from './core/auth/guards/auth-guard';
 import { guestGuard } from './core/auth/guards/guest.guard';
 
 export const routes: Routes = [
+  // Public authentication routes
   {
-    path: 'auth/login',
-    canActivate: [guestGuard],
-    loadComponent: () => import('./features/auth/login/login')
-      .then((m) => m.LoginComponent),
+    path: 'auth',
+    children: [
+      {
+        path: 'login',
+        canActivate: [guestGuard],
+        loadComponent: () =>
+          import('./features/auth/login/login')
+            .then((m) => m.LoginComponent),
+      },
+      {
+        path: 'change-password',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/auth/change-password/change-password')
+            .then((m) => m.ChangePasswordComponent),
+      },
+      {
+        path: 'logout',
+        loadComponent: () => import('./features/auth/logout/logout')
+          .then((m) => m.LogoutComponent),
+      },
+      {
+        path: 'revoke-token',
+        loadComponent: () =>
+          import('./features/auth/revoke-token/revoke-token')
+            .then((m) => m.RevokeTokenComponent),
+      },
+      {
+        path: 'refresh-token',
+        loadComponent: () =>
+          import('./features/auth/refresh-token/refresh-token')
+            .then((m) => m.RefreshTokenComponent),
+      },
+      {
+        path: 'forgot-password',
+        loadComponent: () =>
+          import('./features/auth/forgot-password/forgot-password')
+            .then((m) => m.ForgotPasswordComponent),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () =>
+          import('./features/auth/reset-password/reset-password')
+            .then((m) => m.ResetPasswordComponent),
+      },
+    ]
   },
-  {
-    path: 'auth/refresh-token',
-    loadComponent: () =>
-      import('./features/auth/refresh-token/refresh-token')
-        .then((m) => m.RefreshTokenComponent),
-  },
-  {
-    path: 'auth/change-password',
-    loadComponent: () =>
-      import('./features/auth/change-password/change-password')
-        .then((m) => m.ChangePasswordComponent),
-  },
+
+  // Authenticated application layout
   {
     path: '',
     canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/layout/main-layout')
+        .then((m) => m.MainLayoutComponent),
     children: [
       {
         path: 'home',
@@ -35,30 +71,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/dashboard/dashboard')
             .then((m) => m.AppDashboardComponent),
-      },
-      {
-        path: 'auth/forgot-password',
-        loadComponent: () =>
-          import('./features/auth/forgot-password/forgot-password')
-            .then((m) => m.ForgotPasswordComponent),
-      },
-      {
-        path: 'auth/logout',
-        loadComponent: () => import('./features/auth/logout/logout')
-          .then((m) => m.LogoutComponent),
-      },
-
-      {
-        path: 'auth/reset-password',
-        loadComponent: () =>
-          import('./features/auth/reset-password/reset-password')
-            .then((m) => m.ResetPasswordComponent),
-      },
-      {
-        path: 'auth/revoke-token',
-        loadComponent: () =>
-          import('./features/auth/revoke-token/revoke-token')
-            .then((m) => m.RevokeTokenComponent),
       },
       {
         path: 'admin/users',

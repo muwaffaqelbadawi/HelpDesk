@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
-import { Button, ButtonLabel } from 'primeng/button';
+import { ButtonDirective } from 'primeng/button';
 import { Select } from 'primeng/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStateService } from '../../../core/auth/services/auth-state.service';
@@ -14,8 +14,7 @@ import { UserService } from '@/core/business/services/user.service';
   imports: [
     Card,
     InputText,
-    Button,
-    ButtonLabel,
+    ButtonDirective,
     Select,
     ReactiveFormsModule,
     TranslatePipe,
@@ -57,10 +56,6 @@ export class CreateUserAccountComponent {
           .getRawValue())
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
           if (!response.data?.userAccountData) {
             this.handleCreateUserAccountError(
               new Error('Create user account response did not contain user account data.')

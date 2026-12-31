@@ -39,12 +39,12 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
         [FromServices] IQueryHandler<GetMyAccountResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetMyAccountResponse>(
             message: ApiMessages.UserRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Update
@@ -81,13 +81,13 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
             UserRowVersion: body.UserRowVersion,
             EmployeeRowVersion: body.EmployeeRowVersion);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<UpdateMyAccountResponse>(
             message: ApiMessages.UserRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

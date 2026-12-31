@@ -48,14 +48,14 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
         [FromServices] IQueryHandler<QueryParameters, GetAllUsersResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllUsersResponse>(
             message: ApiMessages.UsersRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // GetById
@@ -87,14 +87,14 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
     {
         var query = new GetByIdUserQuery(userId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<UserAccountData>(
             message: ApiMessages.UserRetrieved,
             time: dateTimeService,
-            data: result.UserAccountData));
+            data: response.UserAccountData));
     }
 
     // Create
@@ -185,14 +185,14 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
             body.UserRowVersion,
             body.EmployeeRowVersion);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<UpdateUserAccountResponse>(
             message: ApiMessages.UserUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Delete
@@ -260,12 +260,12 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
         [FromServices] IQueryHandler<GetEmployeeAvailabilityResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetEmployeeAvailabilityResponse>(
             message: ApiMessages.AvailabilityRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Create availability
@@ -302,13 +302,13 @@ public sealed class UserController(IDateTimeService dateTimeService) : Controlle
             EndsAt: body.EndsAt,
             Message: body.Message);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<CreateEmployeeAvailabilityResponse>(
             message: ApiMessages.AvailabilityCreated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

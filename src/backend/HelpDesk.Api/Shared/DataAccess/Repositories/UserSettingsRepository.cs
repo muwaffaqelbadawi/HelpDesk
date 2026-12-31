@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.Shared.DataAccess.Repositories;
 
-
 public sealed class UserSettingsRepository(AppDbContext dbContext) : IUserSettingsRepository
 {
     public async Task UpdateAsync(
@@ -27,75 +26,75 @@ public sealed class UserSettingsRepository(AppDbContext dbContext) : IUserSettin
             return;
         }
 
-        await using var transaction =
-            await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
-        var affectedRows = 0;
-
-        if (hasUserSettings)
+        await strategy.ExecuteAsync(async () =>
         {
-            affectedRows += await dbContext.Users
-                .Where(user => user.Id == command.UserId)
-                .ExecuteUpdateAsync(
-                    setters =>
-                    {
-                        if (command.PreferredLanguageId is Guid languageId)
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            if (hasUserSettings)
+            {
+                await dbContext.Users
+                    .Where(user => user.Id == command.UserId)
+                    .ExecuteUpdateAsync(
+                        setters =>
                         {
-                            setters.SetProperty(
-                                user => user.PreferredLanguageId,
-                                languageId);
-                        }
+                            if (command.PreferredLanguageId is Guid languageId)
+                            {
+                                setters.SetProperty(
+                                    user => user.PreferredLanguageId,
+                                    languageId);
+                            }
 
-                        if (command.PhoneNumber is { } phoneNumber)
+                            if (command.PhoneNumber is { } phoneNumber)
+                            {
+                                setters.SetProperty(
+                                    user => user.PhoneNumber,
+                                    phoneNumber);
+                            }
+
+                            if (command.TimeZoneId is Guid timeZoneId)
+                            {
+                                setters.SetProperty(
+                                    user => user.TimeZoneId,
+                                    timeZoneId);
+                            }
+                        },
+                        cancellationToken);
+            }
+
+            if (hasEmployeeSettings)
+            {
+                await dbContext.Employees
+                    .Where(employee => employee.UserId == command.UserId)
+                    .ExecuteUpdateAsync(
+                        setters =>
                         {
-                            setters.SetProperty(
-                                user => user.PhoneNumber,
-                                phoneNumber);
-                        }
+                            if (command.CountryId is Guid countryId)
+                            {
+                                setters.SetProperty(
+                                    employee => employee.CountryId,
+                                    countryId);
+                            }
 
-                        if (command.TimeZoneId is Guid timeZoneId)
-                        {
-                            setters.SetProperty(
-                                user => user.TimeZoneId,
-                                timeZoneId);
-                        }
-                    },
-                    cancellationToken);
-        }
+                            if (command.FullArName is { } fullArName)
+                            {
+                                setters.SetProperty(
+                                    employee => employee.FullArName,
+                                    fullArName);
+                            }
 
-        if (hasEmployeeSettings)
-        {
-            affectedRows += await dbContext.Employees
-                .Where(employee => employee.UserId == command.UserId)
-                .ExecuteUpdateAsync(
-                    setters =>
-                    {
-                        if (command.CountryId is Guid countryId)
-                        {
-                            setters.SetProperty(
-                                employee => employee.CountryId,
-                                countryId);
-                        }
+                            if (command.FullEnName is { } fullEnName)
+                            {
+                                setters.SetProperty(
+                                    employee => employee.FullEnName,
+                                    fullEnName);
+                            }
+                        },
+                        cancellationToken);
+            }
 
-                        if (command.FullArName is { } fullArName)
-                        {
-                            setters.SetProperty(
-                                employee => employee.FullArName,
-                                fullArName);
-                        }
-
-                        if (command.FullEnName is { } fullEnName)
-                        {
-                            setters.SetProperty(
-                                employee => employee.FullEnName,
-                                fullEnName);
-                        }
-                    },
-                    cancellationToken);
-        }
-
-        await transaction.CommitAsync(cancellationToken);
-
-        return;
+            await transaction.CommitAsync(cancellationToken);
+        });
     }
 }

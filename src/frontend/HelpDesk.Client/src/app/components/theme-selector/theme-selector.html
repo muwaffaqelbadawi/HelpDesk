@@ -1,0 +1,59 @@
+<div class="theme-selector">
+  <button
+    type="button"
+    class="layout-topbar-action theme-trigger"
+    aria-label="Select theme"
+    aria-haspopup="true"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggleDropdown()"
+  >
+    @if (themeService.isDarkMode()) {
+    <i class="pi pi-moon" aria-hidden="true"></i>
+    } @else {
+    <i class="pi pi-sun" aria-hidden="true"></i>
+    }
+  </button>
+
+  @if (isOpen()) {
+  <div class="theme-dropdown">
+    <button
+      type="button"
+      class="theme-item"
+      [class.active]="themeService.theme() === 'system'"
+      [attr.aria-pressed]="themeService.theme() === 'system'"
+      (click)="selectTheme('system')"
+    >
+      <span>System</span>
+      @if (themeService.theme() === 'system') {
+      <i class="pi pi-check" aria-hidden="true"></i>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="theme-item"
+      [class.active]="themeService.theme() === 'light'"
+      [attr.aria-pressed]="themeService.theme() === 'light'"
+      (click)="selectTheme('light')"
+    >
+      <span>Light</span>
+      @if (themeService.theme() === 'light') {
+      <i class="pi pi-check" aria-hidden="true"></i>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="theme-item"
+      [class.active]="themeService.theme() === 'dark'"
+      [attr.aria-pressed]="themeService.theme() === 'dark'"
+      (click)="selectTheme('dark')"
+    >
+      <span>Dark</span>
+      @if (themeService.theme() === 'dark') {
+      <i class="pi pi-check" aria-hidden="true"></i>
+      }
+    </button>
+  </div>
+  }
+</div>

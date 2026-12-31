@@ -1,5 +1,6 @@
 ﻿using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
+using HelpDesk.TestData;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
@@ -36,32 +37,24 @@ public sealed class ForgotPasswordTests
             .Setup(x => x.BuildAsync(It.IsAny<ApplicationUser>()))
             .ReturnsAsync("https://example.com/reset-password?token=abc123");
 
-        var userId = Guid.NewGuid();
 
-        var command = new ForgotPasswordCommand(
-            userId,
-            "test@example.com");
+        var command = new ForgotPasswordCommand("test@example.com");
 
-        var user = new ApplicationUser
-        {
-            Id = userId,
-            UserName = "testuser",
-            Email = "test@example.com"
-        };
+        var user = TestUser.CreateUser(Guid.NewGuid());
 
         userReader
             .Setup(x => x.GetUserByEmailAsync(command.Email))
             .ReturnsAsync(user);
 
         // Act
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             CancellationToken.None);
 
         // Assert
         Assert.Equal(
             "If the email is associated with an account, a password reset email has been sent.",
-            result.Message);
+            response.Message);
 
         dispatcher.Verify(
            x => x.DispatchAsync(
@@ -90,30 +83,23 @@ public sealed class ForgotPasswordTests
         var userId = Guid.NewGuid();
         var email = "user@example.com";
 
-        var user = new ApplicationUser
-        {
-            Id = userId,
-            UserName = null,
-            Email = email
-        };
+        var user = TestUser.CreateUser(Guid.NewGuid());
 
         userReader
             .Setup(x => x.GetUserAsync(userId.ToString()))
             .ReturnsAsync(user);
 
-        var command = new ForgotPasswordCommand(
-            userId,
-            email);
+        var command = new ForgotPasswordCommand(email);
 
         // Act
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             CancellationToken.None);
 
         // Assert
         Assert.Equal(
             "If the email is associated with an account, a password reset email has been sent.",
-            result.Message);
+            response.Message);
 
         dispatcher.Verify(
             x => x.DispatchAsync(

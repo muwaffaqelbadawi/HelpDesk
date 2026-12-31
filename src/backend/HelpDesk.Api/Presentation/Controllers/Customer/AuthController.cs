@@ -53,12 +53,12 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         [FromServices] IQueryHandler<GetAuthenticatedUserResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAuthenticatedUserResponse>(
             message: ApiMessages.Login,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // POST api/auth/login
@@ -208,7 +208,7 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     {
         var command = new TerminateAllUserSessionsCommand();
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
@@ -218,7 +218,7 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
         return Ok(new ApiResponse<TerminateAllUserSessionsResponse>(
             message: ApiMessages.TerminateAllOtherUserSessions,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // Refresh Token
@@ -324,7 +324,10 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
            time: dateTimeService));
     }
 
-    // Forgot Password
+
+
+
+    // GET api/auth/forgot-password
     [HttpPost("forgot-password")]
     [AllowAnonymous]
 
@@ -332,24 +335,29 @@ public sealed class AuthController(IDateTimeService dateTimeService) : Controlle
     [ProducesResponseType<ApiResponse>(
         statusCode: StatusCodes.Status200OK,
         contentType: ApiContentTypes.ApplicationJson,
-        Description = ApiEndpointsDescriptions.ForgetPassword)]
-    public async Task<ActionResult<ApiResponse>> ForgotPassword(
-        [FromServices] ICommandHandler<ForgotPasswordCommand> handler,
+        Description = ApiEndpointsDescriptions.ForgotPassword)]
+    public async Task<ActionResult<ApiResponse<ForgotPasswordResponse>>> ForgotPassword(
+        [FromServices] ICommandHandler<ForgotPasswordCommand, ForgotPasswordResponse> handler,
         [FromBody] ForgotPasswordBody body,
         CancellationToken cancellationToken)
     {
-        var command = new ForgotPasswordCommand(
-            body.UserId,
-            body.Email);
+        var command = new ForgotPasswordCommand(body.Email);
 
-        await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
-        return Ok(new ApiResponse(
+        return Ok(new ApiResponse<ForgotPasswordResponse>(
            message: ApiMessages.ForgotPassword,
-           time: dateTimeService));
+           time: dateTimeService,
+           data: response));
     }
+
+
+
+
+
+
 
     // Revoke token
     [HttpPost("revoke-token")]

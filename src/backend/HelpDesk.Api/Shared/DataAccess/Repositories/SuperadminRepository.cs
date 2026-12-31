@@ -2,6 +2,7 @@
 using HelpDesk.Infrastructure.Database.Identity.Auth.Entities;
 using HelpDesk.Shared.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace HelpDesk.Shared.DataAccess.Repositories;
 
@@ -17,28 +18,27 @@ public sealed class SuperadminRepository(
         ApplicationUserRole superadminRoleEntity,
         CancellationToken cancellationToken)
     {
-        using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var strategy = dbContext.Database.CreateExecutionStrategy();
 
-        try
+        await strategy.ExecuteAsync(async () =>
         {
-            // Create a new user
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
             var superadminResult = await userManager.CreateAsync(
                 superadmin,
                 tempPassword);
 
-            // Check for user creation success
             if (!superadminResult.Succeeded)
             {
+                var errors = string.Join(
+                    ", ",
+                    superadminResult.Errors.Select(error => error.Description));
+
                 logger.LogWarning(
                     "Failed to create superadmin. Errors: {Errors}",
-                    string.Join(
-                        ", ",
-                        superadminResult.Errors.First().Description));
+                    errors);
 
-                throw new InvalidOperationException(
-                    string.Join(
-                        ", ",
-                        superadminResult.Errors.First().Description));
+                throw new InvalidOperationException(errors);
             }
 
             dbContext.UserRoles.Add(superadminRoleEntity);
@@ -46,12 +46,6 @@ public sealed class SuperadminRepository(
             await dbContext.SaveChangesAsync(cancellationToken);
 
             await transaction.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            await transaction.RollbackAsync(cancellationToken);
-
-            throw;
-        }
+        });
     }
 }

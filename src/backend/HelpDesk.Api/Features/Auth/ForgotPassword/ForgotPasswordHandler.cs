@@ -39,8 +39,7 @@ public sealed class ForgotPasswordHandler
                 "Password reset requested for non-existent email");
 
             return new ForgotPasswordResponse(
-                Message: "If the email is associated with an account, " +
-                "a password reset email has been sent.");
+                Message: "If the email is associated with an account, a password reset email has been sent.");
         }
 
         // user ID
@@ -68,9 +67,6 @@ public sealed class ForgotPasswordHandler
         _logger.LogInformation("Password for user {UserId} has been reset successfully",
             userId);
 
-        // now
-        var now = _dateTimeService.UtcNow;
-
         // reset link
         var resetLink = await _resetPasswordLinkService.BuildAsync(user);
 
@@ -81,7 +77,7 @@ public sealed class ForgotPasswordHandler
                 username,
                 email,
                 resetLink,
-                now),
+                _dateTimeService.UtcNow),
             cancellationToken: cancellationToken);
 
         return new ForgotPasswordResponse(

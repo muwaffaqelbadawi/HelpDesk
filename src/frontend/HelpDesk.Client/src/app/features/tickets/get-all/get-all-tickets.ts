@@ -2,24 +2,22 @@ import { TicketData } from '@/core/business/model/ticket-data';
 import { DEFAULT_QUERY_PARAMETERS } from '@/core/business/pagination/default-query-parameters';
 import { QueryParameters } from '@/core/business/pagination/query-parameters';
 import { TicketService } from '@/core/business/services/ticket.service';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { DatePipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Button, ButtonLabel } from 'primeng/button';
-import { TableModule } from 'primeng/table';
+import { TableLazyLoadEvent, TableModule } from 'primeng/table';
 
 @Component({
   selector: 'app-get-all-tickets',
-  imports: [
-    Button,
-    ButtonLabel,
-    TableModule,
-    TranslatePipe
-  ],
+  imports: [TableModule, TranslatePipe, DatePipe],
   templateUrl: './get-all-tickets.html',
   styleUrl: './get-all-tickets.css',
 })
-export class GetAllTicketsComponent {
+export class GetAllTicketsComponent implements OnInit {
   private readonly ticketService = inject(TicketService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private pendingRequests = 0;
 
   tickets: TicketData[] = [];
 
@@ -28,22 +26,38 @@ export class GetAllTicketsComponent {
   first = 0;
   loading = false;
 
-  onGetAll(): void {
+  ngOnInit(): void {
+    this.onGetAll();
+  }
+
+  onPageChange(event: TableLazyLoadEvent): void {
+    const pageSize = event.rows ?? this.rows;
+    const pageNumber = Math.floor((event.first ?? 0) / pageSize) + 1;
+    this.onGetAll(pageNumber, pageSize);
+  }
+
+  onGetAll(pageNumber = DEFAULT_QUERY_PARAMETERS.pageNumber, pageSize = this.rows): void {
     const queryParameters: QueryParameters = {
       ...DEFAULT_QUERY_PARAMETERS,
+      pageNumber,
+      pageSize,
     };
+    this.pendingRequests++;
+    this.loading = true;
+    this.changeDetector.markForCheck();
 
     this.ticketService
       .getAllTickets(
         queryParameters,
       )
+      .pipe(finalize(() => {
+        this.pendingRequests--;
+        this.loading = this.pendingRequests > 0;
+        this.changeDetector.markForCheck();
+      }))
       .subscribe({
         next: (response) => {
-          console.log(response.time);
-          console.log(response.message);
-          console.log(response.data);
-
-          const pagedResult = response.data?.pagedResult;
+          const pagedResult = response?.data?.pagedResult;
 
           if (!pagedResult) {
             this.handleGetAllTicketError(
@@ -58,19 +72,15 @@ export class GetAllTicketsComponent {
           this.rows = pagedResult.pageSize;
           this.first = (pagedResult.pageNumber - 1) * pagedResult.pageSize;
 
-          this.loading = false;
         },
 
         error: (error) => {
-          this.loading = false;
           this.handleGetAllTicketError(error);
         },
       });
   }
 
   private handleGetAllTicketError(error: unknown): void {
-    this.loading = false;
-
     console.error('get all tickets failed:', error);
   }
 }

@@ -7,10 +7,9 @@ public sealed class ForgotPasswordValidator
 {
     public ForgotPasswordValidator()
     {
-        RuleFor(x => x.UserId)
-            .NotEmpty();
-
         RuleFor(x => x.Email)
-            .NotEmpty();
+            .NotEmpty()
+            .EmailAddress()
+            .MaximumLength(200);
     }
 }

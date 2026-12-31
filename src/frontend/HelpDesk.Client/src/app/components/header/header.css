@@ -1,13 +1,31 @@
-.header-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.5rem;
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1200;
 }
 
-.logo img {
-  display: block;
-  width: 2.5rem;
-  height: 2.5rem;
-  object-fit: contain;
+.global-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.brand {
+  color: var(--p-text-color);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }

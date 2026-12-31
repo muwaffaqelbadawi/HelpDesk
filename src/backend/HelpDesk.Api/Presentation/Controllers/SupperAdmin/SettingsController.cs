@@ -61,12 +61,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllBranchesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllBranchesResponse>(
             message: ApiMessages.BranchesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 2- Retrieve user branch:
@@ -97,14 +97,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             new GetUserBranchQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetUserBranchResponse>(
             message: ApiMessages.BranchesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 3- Update user branch:
@@ -143,14 +143,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             userId,
             body.BranchId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetBranchResponse>(
             message: ApiMessages.UserBranchUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 1- Retrieve all departments:
@@ -180,12 +180,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllDepartmentsResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllDepartmentsResponse>(
             message: ApiMessages.DepartmentsRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 2- Retrieve user department:
@@ -216,14 +216,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             new GetUserDepartmentQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetUserDepartmentResponse>(
             message: ApiMessages.UserDepartmentRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 3- Update user department:
@@ -259,14 +259,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             userId,
             body.DepartmentId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetDepartmentResponse>(
             message: ApiMessages.UserDepartmentUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 1- Retrieve all sectors:
@@ -296,12 +296,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllSectorsResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllSectorsResponse>(
             message: ApiMessages.SectorsRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 2- Retrieve user sector:
@@ -332,14 +332,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             new GetUserSectorQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetUserSectorResponse>(
             message: ApiMessages.UserSectorRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 3- Update user sector:
@@ -360,14 +360,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             userId,
             body.SectorId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetSectorResponse>(
             message: ApiMessages.UserSectorUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 1- Retrieve all companies:
@@ -397,12 +397,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllCompaniesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllCompaniesResponse>(
             message: ApiMessages.CompaniesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 2- Retrieve user companies:
@@ -431,14 +431,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromRoute] Guid userId,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             new GetUserCompanyQuery(userId),
             cancellationToken);
 
         return Ok(new ApiResponse<GetAllCompaniesResponse>(
             message: ApiMessages.CompaniesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 3- Update user company:
@@ -472,14 +472,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             userId,
             body.CompanyId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetCompanyResponse>(
             message: ApiMessages.UserCompanyUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 1- retrieve user ticket
@@ -515,14 +515,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             userId,
             ticketId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<GetUserTicketPriorityResponse>(
             message: ApiMessages.UserTicketRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 2- Retrieve all ticket priorities
@@ -552,12 +552,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllTicketPrioritiesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllTicketPrioritiesResponse>(
             message: ApiMessages.TicketPrioritiesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 3- Update user ticket priority
@@ -595,14 +595,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             ticketId,
             body.PriorityId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetTicketPriorityResponse>(
             message: ApiMessages.TicketPriorityUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 4- retrieve all ticket statuses
@@ -632,12 +632,12 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
         [FromServices] IQueryHandler<GetAllTicketStatusesResponse> handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var response = await handler.HandleAsync(cancellationToken);
 
         return Ok(new ApiResponse<GetAllTicketStatusesResponse>(
             message: ApiMessages.TicketStatusesRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // 5- Update user ticket status
@@ -675,14 +675,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             ticketId,
             body.StatusId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetTicketStatusResponse>(
             message: ApiMessages.TicketStatusUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // GET api/admin/users/{userId}/status
@@ -712,14 +712,14 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
     {
         var query = new GetUserStatusQuery(userId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             query,
             cancellationToken);
 
         return Ok(new ApiResponse<GetUserStatusResponse>(
             message: ApiMessages.UserStatusRetrieved,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 
     // PUT api/admin/users/{userId}/status
@@ -752,13 +752,13 @@ public sealed class SettingsController(IDateTimeService dateTimeService) : Contr
             userId,
             body.StatusId);
 
-        var result = await handler.HandleAsync(
+        var response = await handler.HandleAsync(
             command,
             cancellationToken);
 
         return Ok(new ApiResponse<SetUserStatusResponse>(
             message: ApiMessages.UserStatusUpdated,
             time: dateTimeService,
-            data: result));
+            data: response));
     }
 }

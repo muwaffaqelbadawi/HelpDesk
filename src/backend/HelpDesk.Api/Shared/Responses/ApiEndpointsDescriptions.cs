@@ -30,7 +30,7 @@ public static class ApiEndpointsDescriptions
     public const string ChangePassword = "Change the user password.";
 
     // Forget password
-    public const string ForgetPassword = "Forget the user password.";
+    public const string ForgotPassword = "Forgot the user password.";
 
     // Revoke Token
     public const string RevokeToken = "Revoke the user token.";

@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.layout-wrapper {
+  --toggle-row-height: 3.5rem;
+  --sidebar-rail-width: 4.5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sidebar-rail-width) minmax(0, 1fr);
+  grid-template-rows: var(--toggle-row-height) minmax(0, 1fr);
+  height: calc(100vh - var(--topbar-height));
+  height: calc(100dvh - var(--topbar-height));
+  overflow: hidden;
+}
+
+.layout-wrapper.menu-open:not(.compact) {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+app-topbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  z-index: 2;
+}
+
+app-sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  min-width: 0;
+}
+
+.layout-main {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.layout-wrapper.compact {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.compact app-sidebar {
+  position: absolute;
+  inset-block: var(--toggle-row-height) 0;
+  inset-inline-start: 0;
+  width: min(var(--sidebar-width), 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.compact.menu-open app-sidebar {
+  pointer-events: auto;
+}
+
+.drawer-backdrop {
+  position: absolute;
+  inset: var(--toggle-row-height) 0 0;
+  z-index: 1;
+  border: 0;
+  background: rgb(0 0 0 / 40%);
+  animation: appear 200ms ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-backdrop { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layout-wrapper:not(.compact) {
+    transition: grid-template-columns var(--layout-transition-duration) var(--layout-transition-easing);
+  }
+}

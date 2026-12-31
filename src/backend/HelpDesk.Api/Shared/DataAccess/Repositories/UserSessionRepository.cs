@@ -29,8 +29,7 @@ public sealed class UserSessionRepository(AppDbContext dbContext)
 
         return await strategy.ExecuteAsync(async () =>
         {
-            await using var transaction =
-                await dbContext.Database.BeginTransactionAsync(cancellationToken);
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
             var updatedRows = await dbContext.UserSessions
                 .Where(x =>
